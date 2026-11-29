@@ -72,7 +72,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.6-1 | Listing images are public CDN links to published media only | blocked | Server and CDN behaviour | P1 | medium |
 | §11.6-2 | Private attachments use short-lived signed URLs, never persisted | passing | `test/core/files/no_disk_persistence_test.dart::FileUrlCache is memory-only and clear() drops every URL` | | medium |
 | §11.6-3 | Type and size are checked in the app before upload | passing | `test/core/files/upload_limits_test.dart` | | low |
-| §11.6-4 | The server repeats the type and size checks | blocked | Support attachments were not implemented on the server (S5). Fix with tests on `onair-backend` branch `fix/guest-support-attachments` (`c604d0d`), not yet deployed | P2, 006 U2 | medium |
+| §11.6-4 | The server repeats the type and size checks | blocked | Support attachments were not implemented on the server (S5). Fixed with tests in `onair-backend` PR #42 (`ae94ee9`); the migration is on Staging since 2026-11-29, the `onair-api` Worker is not deployed yet | P2, 006 U2 | medium |
 | §11.6-5 | EXIF (including location) is stripped from photos | passing | `test/core/files/image_sanitizer_test.dart::re-encodes as JPEG at quality 80 within 2048 and strips EXIF` | | medium |
 
 ## §11.7 Build hardening
@@ -122,7 +122,7 @@ Read on 2026-11-29 from the local `onair-backend` checkout (`request/35-staff-ad
 | S2 | medium | `guest_submit_review` checks booking ownership but not that the profile is active, so a suspended guest could still review | 007 V2 |
 | S3 | medium | `guest_submit_review` takes three arguments and returns an id; the app sends an idempotency key and reads a review | 007 V2 |
 | S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29 | 006 U5 |
-| S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed on `fix/guest-support-attachments`; needs the migration and the Worker deployed | 006 U2 |
+| S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed in PR #42; the migration is on Staging, the Worker deploy is pending | 006 U2 |
 
 ## Isolation cases
 
