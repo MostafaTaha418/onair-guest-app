@@ -21,6 +21,7 @@ dependencies:
   # SPM-only 13.x line otherwise conflicts on GTMSessionFetcher.
   firebase_app_check: 0.4.9
   firebase_core: 4.15.1
+  firebase_crashlytics: 5.4.1
   firebase_messaging: 16.7.1
   flutter:
     sdk: flutter

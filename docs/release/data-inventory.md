@@ -1,0 +1,3 @@
+# Data Inventory
+
+## Data types

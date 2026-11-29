@@ -1,0 +1,5 @@
+# Store Screenshots
+
+## Procedure
+
+## Screens
