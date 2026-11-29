@@ -6,6 +6,7 @@ import 'package:on_air/features/bookings/domain/booking_parts.dart';
 import 'package:on_air/features/bookings/domain/booking_status.dart';
 import 'package:on_air/features/bookings/domain/booking_stay_parts.dart';
 import 'package:on_air/features/listings/domain/property_details.dart';
+import 'package:on_air/features/reviews/domain/guest_review.dart';
 
 /// Everything the booking details screen shows, straight from
 /// `guest_get_booking` (data-model §8). No amount is ever computed here.
@@ -40,6 +41,7 @@ final class BookingDetails {
     this.damageClaims = const [],
     this.replacementOffer,
     this.cancellation,
+    this.review,
   });
 
   factory BookingDetails.fromJson(Map<String, dynamic> json) => BookingDetails(
@@ -116,6 +118,12 @@ final class BookingDetails {
         : CancellationInfo.fromJson(
             Map<String, dynamic>.from(json['cancellation'] as Map),
           ),
+    // An unreadable review is hidden; it never breaks the whole booking.
+    review: json['review'] == null
+        ? null
+        : GuestReview.tryFromJson(
+            Map<String, dynamic>.from(json['review'] as Map),
+          ),
   );
 
   static PolicySummary? _termsFromJson(Map<String, dynamic> terms) =>
@@ -155,6 +163,9 @@ final class BookingDetails {
   final List<DamageClaimSummary> damageClaims;
   final ReplacementOffer? replacementOffer;
   final CancellationInfo? cancellation;
+
+  /// The guest's own review of this stay; null when none exists.
+  final GuestReview? review;
 
   /// The JSON cache never receives the arrival instructions (hard rule 11);
   /// they go only to the secure store.
@@ -196,6 +207,7 @@ final class BookingDetails {
     'damage_claims': [for (final claim in damageClaims) claim.toJson()],
     'replacement_offer': replacementOffer?.toJson(),
     'cancellation': cancellation?.toJson(),
+    'review': review?.toJson(),
   };
 
   BookingDetails copyWithoutInstructions() => BookingDetails(
@@ -227,6 +239,7 @@ final class BookingDetails {
     damageClaims: damageClaims,
     replacementOffer: replacementOffer,
     cancellation: cancellation,
+    review: review,
   );
 
   @override
@@ -259,7 +272,8 @@ final class BookingDetails {
       other.pendingRemainingPaymentId == pendingRemainingPaymentId &&
       listEquals(other.damageClaims, damageClaims) &&
       other.replacementOffer == replacementOffer &&
-      other.cancellation == cancellation;
+      other.cancellation == cancellation &&
+      other.review == review;
 
   @override
   int get hashCode => Object.hashAll([
@@ -291,5 +305,6 @@ final class BookingDetails {
     Object.hashAll(damageClaims),
     replacementOffer,
     cancellation,
+    review,
   ]);
 }

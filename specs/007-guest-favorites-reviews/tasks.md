@@ -34,9 +34,9 @@ in [contracts/supabase-reviews.md](contracts/supabase-reviews.md), implemented i
 
 **Purpose**: shared pieces US2 builds on. US1 and US3 do not depend on these and may proceed in parallel.
 
-- [ ] T002 [P] Add `BookingActionCode.submitReview = BookingActionCode('submit_review')` and a `BookingActionRegistry.g5()` (g3 set ∪ `{'submit_review'}`) in `lib/features/bookings/domain/booking_action.dart`; keep `firstGuestAction`/`needsActionCode` behavior unchanged.
-- [ ] T003 [P] Create `GuestReview` + `ReviewStatus { pending, published, rejected }` in `lib/features/reviews/domain/guest_review.dart`: `rating` int 1–5 (required), `comment` String? (**optional/nullable** per clarification), `status`, `createdOn` DateOnly; `fromJson` tolerant of a null `comment`.
-- [ ] T004 Add `review: GuestReview?` to `BookingDetails` in `lib/features/bookings/domain/booking_details.dart`, parsed from `guest_get_booking`'s `review` object (null when absent); keep `availableActions` shape unchanged (it may now contain `submit_review`). Update `toJson`/`==`/`hashCode`. (depends on T003)
+- [X] T002 [P] Add `BookingActionCode.submitReview = BookingActionCode('submit_review')` and a `BookingActionRegistry.g5()` (g3 set ∪ `{'submit_review'}`) in `lib/features/bookings/domain/booking_action.dart`; keep `firstGuestAction`/`needsActionCode` behavior unchanged.
+- [X] T003 [P] Create `GuestReview` + `ReviewStatus { pending, published, rejected }` in `lib/features/reviews/domain/guest_review.dart`: `rating` int 1–5 (required), `comment` String? (**optional/nullable** per clarification), `status`, `createdOn` DateOnly; `fromJson` tolerant of a null `comment`.
+- [X] T004 Add `review: GuestReview?` to `BookingDetails` in `lib/features/bookings/domain/booking_details.dart`, parsed from `guest_get_booking`'s `review` object (null when absent); keep `availableActions` shape unchanged (it may now contain `submit_review`). Update `toJson`/`==`/`hashCode`. (depends on T003)
 
 **Checkpoint**: shared types ready.
 
