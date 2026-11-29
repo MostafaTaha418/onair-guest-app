@@ -81,12 +81,14 @@ Future<void> pumpVisitorAppWithLinks(
   required UriLinkSource uriLinkSource,
   required String linkDomain,
   ListingsRepository? listingsRepository,
+  Duration? restoreDelay,
 }) async {
   await _pumpApp(
     tester,
     uriLinkSource: uriLinkSource,
     linkDomain: linkDomain,
     listingsRepository: listingsRepository,
+    restoreDelay: restoreDelay,
   );
 }
 
@@ -99,8 +101,12 @@ Future<void> _pumpApp(
   VersionGate? versionGate,
   ListingsRepository? listingsRepository,
   InAppBrowser? inAppBrowser,
+  Duration? restoreDelay,
 }) async {
   final auth = FakeAuthRepository()..account = account;
+  if (restoreDelay != null) {
+    auth.restoreBarrier = Future<void>.delayed(restoreDelay);
+  }
   addTearDown(auth.dispose);
   final bookingBackend = FakeBookingBackend();
   addTearDown(bookingBackend.dispose);

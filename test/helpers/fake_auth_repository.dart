@@ -40,8 +40,15 @@ final class FakeAuthRepository implements AuthRepository {
   }
 
   Future<void> dispose() => _changes.close();
+
+  /// Holds the session restore, like a slow keystore and network.
+  Future<void>? restoreBarrier;
+
   @override
-  Future<GuestAccount?> restoreSession() async => account;
+  Future<GuestAccount?> restoreSession() async {
+    await restoreBarrier;
+    return account;
+  }
 
   @override
   Future<GuestAccount?> refreshAccount() async {
