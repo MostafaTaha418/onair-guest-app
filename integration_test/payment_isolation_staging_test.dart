@@ -30,8 +30,8 @@ void main() {
 
       setUpAll(() async {
         CairoTime.initialize();
-        a = await StagingGuest.withPhone(phoneA, otpA);
-        b = await StagingGuest.withPhone(phoneB, otpB);
+        a = await StagingGuest.signIn(guestA);
+        b = await StagingGuest.signIn(guestB);
       });
 
       tearDownAll(() async {

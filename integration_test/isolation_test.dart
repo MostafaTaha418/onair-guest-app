@@ -9,8 +9,8 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   test('profiles are isolated by auth.uid()', () async {
-    final a = await StagingGuest.withPhone(phoneA, otpA);
-    final b = await StagingGuest.withPhone(phoneB, otpB);
+    final a = await StagingGuest.signIn(guestA);
+    final b = await StagingGuest.signIn(guestB);
     final visitor = StagingGuest.visitor();
     addTearDown(() async {
       await a.close();
@@ -23,6 +23,19 @@ void main() {
         .eq('id', b.id)
         .single();
     final before = await profileB();
+    final mine = await a.client
+        .from('profiles')
+        .select('full_name,locale')
+        .eq('id', a.id)
+        .single();
+    // The rename below is undone, so the seed keeps its name. Tear-downs run
+    // last in, first out: this one still has the session.
+    addTearDown(
+      () => a.rpc('common_update_profile', {
+        'p_full_name': mine['full_name'],
+        'p_locale': mine['locale'],
+      }),
+    );
 
     expect(
       await visibleRows(a.client.from('profiles').select('id').eq('id', b.id)),

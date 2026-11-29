@@ -21,8 +21,8 @@ void main() {
     late String caseId;
 
     setUpAll(() async {
-      a = await StagingGuest.withPhone(phoneA, otpA);
-      b = await StagingGuest.withPhone(phoneB, otpB);
+      a = await StagingGuest.signIn(guestA);
+      b = await StagingGuest.signIn(guestB);
       final created = Map<String, dynamic>.from(
         await b.rpc('common_create_support_case', {
               'p_type': 'other',

@@ -18,8 +18,8 @@ void main() {
       late StagingGuest b;
 
       setUpAll(() async {
-        a = await StagingGuest.withPhone(phoneA, otpA);
-        b = await StagingGuest.withPhone(phoneB, otpB);
+        a = await StagingGuest.signIn(guestA);
+        b = await StagingGuest.signIn(guestB);
       });
 
       tearDownAll(() async {

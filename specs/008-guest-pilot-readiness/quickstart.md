@@ -8,7 +8,7 @@ Contracts: [crash-reporting](contracts/crash-reporting.md), [app-links](contract
 ## 0. Prerequisites
 
 - `env/staging.json` locally (git-ignored). Run `env/production.json` only in CI.
-- Staging test accounts A/B/C and seed P4 for §1, with their `STAGING_TEST_PHONE_*` / `STAGING_TEST_OTP_*` values in a git-ignored `env/staging-test-accounts.json` (passed as a second `--dart-define-from-file`).
+- Staging test accounts A/B/C and seed P4 for §1, with their `STAGING_TEST_PHONE_*` / `STAGING_TEST_OTP_*` (or `STAGING_TEST_EMAIL_*` / `STAGING_TEST_PASSWORD_*`) values in a git-ignored `env/staging-test-accounts.json` (passed as a second `--dart-define-from-file`).
 - For §2 on Production: P1, P2 and P7. Until then, run §2 on the staging flavor (the staging Firebase
   project has Crashlytics too).
 

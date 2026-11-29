@@ -12,18 +12,13 @@ import 'helpers/isolation.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  const hasPhone = phoneC != '' && otpC != '';
-  const hasEmail = emailC != '' && passwordC != '';
-
   group(
     'incomplete account',
     () {
       late StagingGuest c;
 
       setUpAll(() async {
-        c = hasPhone
-            ? await StagingGuest.withPhone(phoneC, otpC)
-            : await StagingGuest.withPassword(emailC, passwordC);
+        c = await StagingGuest.signIn(guestC);
         final context = Map<String, dynamic>.from(
           await c.rpc('common_get_my_context', {}) as Map,
         );
@@ -130,8 +125,7 @@ void main() {
       'SUPABASE_URL': supabaseUrl,
       'SUPABASE_ANON_KEY': publishableKey,
       'SEED_PROPERTY_DEPOSIT_ID': seedPropertyId,
-      'STAGING_TEST_PHONE_C + OTP_C (or EMAIL_C + PASSWORD_C)':
-          hasPhone || hasEmail ? 'set' : '',
+      ...guestC.define('C'),
     }),
   );
 }

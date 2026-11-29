@@ -22,25 +22,59 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide ErrorCode;
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const publishableKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 const nodeApiBaseUrl = String.fromEnvironment('NODE_API_BASE_URL');
-const phoneA = String.fromEnvironment('STAGING_TEST_PHONE_A');
-const otpA = String.fromEnvironment('STAGING_TEST_OTP_A');
-const phoneB = String.fromEnvironment('STAGING_TEST_PHONE_B');
-const otpB = String.fromEnvironment('STAGING_TEST_OTP_B');
-const phoneC = String.fromEnvironment('STAGING_TEST_PHONE_C');
-const otpC = String.fromEnvironment('STAGING_TEST_OTP_C');
-const emailC = String.fromEnvironment('STAGING_TEST_EMAIL_C');
-const passwordC = String.fromEnvironment('STAGING_TEST_PASSWORD_C');
+
+/// Each account signs in with its phone defines or its email ones.
+const guestA = TestAccount(
+  phone: String.fromEnvironment('STAGING_TEST_PHONE_A'),
+  otp: String.fromEnvironment('STAGING_TEST_OTP_A'),
+  email: String.fromEnvironment('STAGING_TEST_EMAIL_A'),
+  password: String.fromEnvironment('STAGING_TEST_PASSWORD_A'),
+);
+const guestB = TestAccount(
+  phone: String.fromEnvironment('STAGING_TEST_PHONE_B'),
+  otp: String.fromEnvironment('STAGING_TEST_OTP_B'),
+  email: String.fromEnvironment('STAGING_TEST_EMAIL_B'),
+  password: String.fromEnvironment('STAGING_TEST_PASSWORD_B'),
+);
+const guestC = TestAccount(
+  phone: String.fromEnvironment('STAGING_TEST_PHONE_C'),
+  otp: String.fromEnvironment('STAGING_TEST_OTP_C'),
+  email: String.fromEnvironment('STAGING_TEST_EMAIL_C'),
+  password: String.fromEnvironment('STAGING_TEST_PASSWORD_C'),
+);
 const seedPropertyId = String.fromEnvironment('SEED_PROPERTY_DEPOSIT_ID');
 
 /// The defines every two-guest suite needs.
-const Map<String, String> twoGuestDefines = {
+Map<String, String> get twoGuestDefines => {
   'SUPABASE_URL': supabaseUrl,
   'SUPABASE_ANON_KEY': publishableKey,
-  'STAGING_TEST_PHONE_A': phoneA,
-  'STAGING_TEST_OTP_A': otpA,
-  'STAGING_TEST_PHONE_B': phoneB,
-  'STAGING_TEST_OTP_B': otpB,
+  ...guestA.define('A'),
+  ...guestB.define('B'),
 };
+
+/// One seeded account and how it signs in.
+final class TestAccount {
+  const TestAccount({
+    required this.phone,
+    required this.otp,
+    required this.email,
+    required this.password,
+  });
+
+  final String phone;
+  final String otp;
+  final String email;
+  final String password;
+
+  bool get hasPhone => phone.isNotEmpty && otp.isNotEmpty;
+  bool get hasEmail => email.isNotEmpty && password.isNotEmpty;
+
+  /// An entry for [missingDefines]: empty when neither way is configured.
+  Map<String, String> define(String letter) => {
+    'STAGING_TEST_EMAIL_$letter + PASSWORD_$letter (or PHONE + OTP)':
+        hasPhone || hasEmail ? 'set' : '',
+  };
+}
 
 /// The skip reason naming the empty defines, or null when all are set.
 String? missingDefines(Map<String, String> defines) {
@@ -61,29 +95,22 @@ final class StagingGuest {
   factory StagingGuest.visitor() =>
       StagingGuest._(SupabaseClient(supabaseUrl, publishableKey));
 
-  static Future<StagingGuest> withPhone(String phone, String otp) async {
+  static Future<StagingGuest> signIn(TestAccount account) async {
     final guest = StagingGuest.visitor();
-    await guest.client.auth.signInWithOtp(
-      phone: phone,
-      shouldCreateUser: false,
-    );
-    await guest.client.auth.verifyOTP(
-      phone: phone,
-      token: otp,
-      type: OtpType.sms,
-    );
-    return guest;
-  }
-
-  static Future<StagingGuest> withPassword(
-    String email,
-    String password,
-  ) async {
-    final guest = StagingGuest.visitor();
-    await guest.client.auth.signInWithPassword(
-      email: email,
-      password: password,
-    );
+    final auth = guest.client.auth;
+    if (account.hasPhone) {
+      await auth.signInWithOtp(phone: account.phone, shouldCreateUser: false);
+      await auth.verifyOTP(
+        phone: account.phone,
+        token: account.otp,
+        type: OtpType.sms,
+      );
+    } else {
+      await auth.signInWithPassword(
+        email: account.email,
+        password: account.password,
+      );
+    }
     return guest;
   }
 
