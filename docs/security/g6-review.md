@@ -1,8 +1,7 @@
 # G6 Security Review — Guest Plan §11
 
-**Sign-off: not signed off** (2026-11-29). Open `high` rows are `blocked`: two server gaps the
-Staging isolation run showed (S4, S6) and the incomplete-account suite (P4), the stay part of the
-release log capture (004) and the Production items (P1, P2, P5).
+**Sign-off: not signed off** (2026-11-29). Open `high` rows are `blocked`: the incomplete-account
+rules (S4, and its suite waits on P4), the stay part of the release log capture (004) and the Production items (P1, P2, P5).
 
 Statuses: `passing`, `fixed`, `blocked`, `accepted`. A `blocked` row names what it waits on: a
 P-item from [pilot-external-deltas.md](../../specs/008-guest-pilot-readiness/contracts/pilot-external-deltas.md),
@@ -32,7 +31,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.2-1 | No price, amount, status or permission sent by the app is trusted | passing | App sends only the quote id, terms hash and attempt key (`SupabaseBookingFlowRepository.startPayment`, manual 2026-11-29). Staging 2026-11-29: `payment_isolation_staging_test.dart::A cannot start a payment from B’s quote` | | high |
 | §11.2-2 | A hidden button is not security: unlisted actions are refused (AC-007) | passing | Staging 2026-11-29: `payment_isolation_staging_test.dart::an action the server did not list is refused` | | high |
 | §11.2-3 | RLS keeps every guest’s records private | passing | Staging 2026-11-29: the profile, booking, payment, review, favorite, notification and support case reads and writes in the isolation cases below showed and changed nothing of another guest | | high |
-| §11.2-4 | Repeated payment taps open one session (AC-023) | blocked | App side: `test/features/booking/presentation/payment_attempt_cubit_test.dart` (double tap). Staging 2026-11-29: five taps made one booking and one payment, but the retry on the live link failed (S6); fix in `onair-backend` PR #45, not merged or deployed | S6 | high |
+| §11.2-4 | Repeated payment taps open one session (AC-023) | passing | `test/features/booking/presentation/payment_attempt_cubit_test.dart` (double tap). Staging 2026-11-29, after the S6 fix: `payment_isolation_staging_test.dart::five taps with one attempt key open one payment session` | | high |
 | §11.2-5 | An incomplete account is refused every account action (FR-005) | blocked | Staging 2026-11-29, probe in a rolled-back statement: quote, booking, favorite, review, support case and profile update were all refused. The codes are not `PROFILE_INCOMPLETE` (S1) and account deletion cannot be requested (S4). `incomplete_account_staging_test.dart` itself not run: no incomplete account is seeded | 005 A7, 006 U5, P4 | high |
 | §11.2-6 | Only the publishable / anon key ships | passing | `test/core/env/env_config_production_guard_test.dart`; `tool/scan_build_for_secrets.py` on the production bundle, manual 2026-11-29 | | high |
 | §11.2-7 | The built app is scanned for forbidden keys | blocked | APK: `staging-build.yml` runs the scan. AAB / IPA support added (`tool/tests/test_scan_store_artifacts.py`); the production workflow that runs it does not exist yet | T036 | medium |
@@ -125,7 +124,7 @@ S5 was fixed afterwards.
 | S3 | high | `guest_submit_review` takes three arguments and returns an id; the app sends an idempotency key and reads a review. Confirmed on Staging 2026-11-29: the app’s call fails with an internal error, so a guest cannot submit a review | 007 V2 |
 | S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29 | 006 U5 |
 | S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed in `onair-backend` PR #42 (`ae94ee9`); migration and Worker (`6de66ca1`) on Staging 2026-11-29, image upload confirmed on the Infinix Note 50s | P1, P2 (Production) |
-| S6 | high | Retrying a payment while its link was still valid answered without `amount_minor` and `currency`, which the app and the contract require. Found by the isolation run; fix and test in `onair-backend` PR #45 (issue #43), waiting for merge and the Worker deploy | #43 |
+| S6 | high | Retrying a payment while its link was still valid answered without `amount_minor` and `currency`, which the app and the contract require. Found by the isolation run; fixed in `onair-backend` PR #45 (`d358c44`), Worker `3fab0ba3` on Staging 2026-11-29, suite rerun passed | P2 (Production) |
 
 ## Isolation cases
 
@@ -138,7 +137,7 @@ S5 was fixed afterwards.
 | booking | foreign_id (support case about it) | refused_no_data | 2026-11-29 Staging: pass | `support_isolation_staging_test.dart::A cannot open a case about B’s booking` |
 | payment | foreign_id | refused_no_data | 2026-11-29 Staging: pass | `payment_isolation_staging_test.dart::A cannot read or pay B’s booking, payment or receipt` |
 | payment | foreign_id (quote) | no_state_change | 2026-11-29 Staging: pass | `payment_isolation_staging_test.dart::A cannot start a payment from B’s quote` |
-| payment | repeated_tap | single_session | 2026-11-29 Staging: **fail** (S6); one booking and one payment | `payment_isolation_staging_test.dart::five taps with one attempt key open one payment session` |
+| payment | repeated_tap | single_session | 2026-11-29 Staging: pass (the first run failed on S6) | `payment_isolation_staging_test.dart::five taps with one attempt key open one payment session` |
 | booking | unlisted_action | no_state_change | 2026-11-29 Staging: pass | `payment_isolation_staging_test.dart::an action the server did not list is refused` |
 | review | foreign_id | refused_no_data | 2026-11-29 Staging: **fail** (S3); refused, nothing changed; server probe `NOT_FOUND` | `review_favorite_notification_isolation_staging_test.dart::A cannot read B’s reviews or review B’s booking` |
 | favorite | foreign_id | no_state_change | 2026-11-29 Staging: pass | `review_favorite_notification_isolation_staging_test.dart::A cannot list, add or remove B’s favorites` |
@@ -153,9 +152,10 @@ S5 was fixed afterwards.
 
 2026-11-29, on the host against Staging (the installed app on the test phone is not replaced).
 Guests A and B are the seeded `test-guest-alternate` and `test-guest-whatsapp` accounts, signed in
-by email (`STAGING_TEST_EMAIL_*` / `PASSWORD_*` defines). 9 tests passed, 2 failed on server gaps
-(S3, S6). The run left one unpaid booking for guest A, which expires, and one support case for
-guest B; guest A’s name was restored.
+by email (`STAGING_TEST_EMAIL_*` / `PASSWORD_*` defines). 10 tests passed and 2 failed on server gaps
+(S3, S6). The payment suite was rerun after the S6 fix was deployed: its 4 tests passed, leaving
+11 passing and 1 failing (S3). Each payment run left one unpaid booking for guest A, which expires. The first run also left one
+support case for guest B; guest A’s name was restored.
 
 Not run: `incomplete_account_staging_test.dart`, since no `incomplete` account is seeded (P4). Its
 server rules were probed inside one statement that created a temporary guest and was aborted, so
