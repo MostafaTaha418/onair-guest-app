@@ -26,7 +26,7 @@ in [contracts/supabase-reviews.md](contracts/supabase-reviews.md), implemented i
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the feature folders `lib/features/reviews/data/`, `lib/features/reviews/domain/`, `lib/features/reviews/presentation/` and `lib/features/reviews/presentation/widgets/`.
+- [X] T001 Create the feature folders `lib/features/reviews/data/`, `lib/features/reviews/domain/`, `lib/features/reviews/presentation/` and `lib/features/reviews/presentation/widgets/`.
 
 ---
 
