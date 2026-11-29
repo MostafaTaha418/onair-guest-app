@@ -11,6 +11,7 @@ import 'discovery_journey_test.dart' as discovery_journey;
 import 'discovery_rules_test.dart' as discovery_rules;
 import 'email_register_phone_mock_test.dart' as email_register_phone;
 import 'favorites_unavailable_mock_test.dart' as favorites_unavailable;
+import 'g5_quickstart_mock_test.dart' as g5_quickstart;
 import 'isolation_test.dart' as profile_isolation;
 import 'phone_otp_limits_mock_test.dart' as phone_otp_limits;
 import 'review_mock_test.dart' as review;
@@ -33,6 +34,7 @@ void main() {
   discovery_rules.main();
   email_register_phone.main();
   favorites_unavailable.main();
+  g5_quickstart.main();
   profile_isolation.main();
   phone_otp_limits.main();
   review.main();

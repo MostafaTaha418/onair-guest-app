@@ -77,6 +77,21 @@ flutter test integration_test/favorites_unavailable_mock_test.dart
 - SC-007: all new screens pass Arabic RTL + dark + 1.3× with full UX states and no hard-coded text.
 - SC-008: fully usable in mock mode; remote switch (V1–V4) needs no UI change.
 
+## Validation record — mock mode, 2026-11-29 (T032)
+
+Run headless on the Windows host: the full app on the mock repositories, driven by the journeys in
+`test/helpers/`. **Not run on a phone or emulator** (no device attached, and the local Android virtual
+devices have no system image). CI runs the same journeys on devices through
+`integration_test/device_suite_test.dart`.
+
+| Scenario | Steps | Result | Evidence |
+|---|---|---|---|
+| A — write a review | 1–7 | Pass | `review_journey.dart` (2–5), `g5_quickstart_journey.dart` (1, 6, 7), `review_golden_test.dart` (gradient) |
+| B — favorites | 1–4 | Pass | `g5_quickstart_journey.dart` (1, 2), `favorites_journey.dart` (3, empty state), `favorites_screen_failure_test.dart` (load failure and retry) |
+| C — read reviews | 1–3 | Pass | `reviews_visitor_journey.dart` |
+
+`flutter analyze`: no issues. `dart format`: no changes. `flutter test`: all pass.
+
 ## Staging (after V1–V4 ship in `onair-backend`)
 
 - Switch to remote (`BACKEND_MODE=remote`), seed a checked-out booking, submit a review, moderate it in

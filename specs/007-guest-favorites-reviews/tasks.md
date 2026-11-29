@@ -122,9 +122,11 @@ with none shows a neutral empty state; readable while signed out.
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T030 [P] Run `flutter analyze` and `dart format` on all new/changed files; fix issues.
+- [X] T030 [P] Run `flutter analyze` and `dart format` on all new/changed files; fix issues.
 - [ ] T031 [P] Accessibility pass on the review screen and the favorites unavailable card (TalkBack/VoiceOver, focus order in RTL, star/heart semantics, 48×48, 1.3× text).
-- [ ] T032 Run `quickstart.md` scenarios A, B and C end-to-end in mock mode and record the result.
+  - Done (2026-11-29): automated semantics, RTL/LTR reading order, 48×48, label, contrast and 1.3×/320 dp checks in `review_accessibility_test.dart` and `favorites_unavailable_accessibility_test.dart`; the comment field now has a screen-reader name.
+  - Pending: listening pass with TalkBack and VoiceOver on a physical device.
+- [X] T032 Run `quickstart.md` scenarios A, B and C end-to-end in mock mode and record the result. (Host run; see the validation record in `quickstart.md`.)
 
 ---
 

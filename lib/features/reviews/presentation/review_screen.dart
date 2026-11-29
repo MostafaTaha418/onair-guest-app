@@ -125,43 +125,52 @@ final class _ReviewScreenState extends State<ReviewScreen> {
                             ),
                             const SizedBox(height: Dimens.space20),
                             // Outside the field so it wraps instead of being
-                            // cut on narrow screens with large text.
-                            Text(
-                              l10n.reviewCommentLabel,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: colors.textPrimary),
+                            // cut on narrow screens with large text. A screen
+                            // reader hears it as the field's name instead.
+                            ExcludeSemantics(
+                              child: Text(
+                                l10n.reviewCommentLabel,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: colors.textPrimary),
+                              ),
                             ),
                             const SizedBox(height: Dimens.space8),
-                            OnAirTextField(
-                              key: const ValueKey('review-comment'),
-                              controller: _comment,
-                              enabled: editable,
-                              onChanged: cubit.setComment,
-                              minLines: 4,
-                              maxLines: 8,
-                              maxLength: _commentHintLength,
-                              maxLengthEnforcement: MaxLengthEnforcement.none,
-                              hint: l10n.reviewCommentHint,
-                              hintMaxLines: 4,
-                              buildCounter:
-                                  (
-                                    context, {
-                                    required currentLength,
-                                    required isFocused,
-                                    required maxLength,
-                                  }) => Text(
-                                    l10n.reviewCommentCounter(
-                                      currentLength,
-                                      _commentHintLength,
+                            Semantics(
+                              label: l10n.reviewCommentLabel,
+                              child: OnAirTextField(
+                                key: const ValueKey('review-comment'),
+                                controller: _comment,
+                                enabled: editable,
+                                onChanged: cubit.setComment,
+                                minLines: 4,
+                                maxLines: 8,
+                                maxLength: _commentHintLength,
+                                maxLengthEnforcement: MaxLengthEnforcement.none,
+                                hint: l10n.reviewCommentHint,
+                                hintMaxLines: 4,
+                                buildCounter:
+                                    (
+                                      context, {
+                                      required currentLength,
+                                      required isFocused,
+                                      required maxLength,
+                                    }) => Text(
+                                      l10n.reviewCommentCounter(
+                                        currentLength,
+                                        _commentHintLength,
+                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color:
+                                                currentLength >
+                                                    _commentHintLength
+                                                ? colors.errorText
+                                                : colors.textSecondary,
+                                          ),
                                     ),
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color:
-                                              currentLength > _commentHintLength
-                                              ? colors.errorText
-                                              : colors.textSecondary,
-                                        ),
-                                  ),
+                              ),
                             ),
                           ],
                         ),

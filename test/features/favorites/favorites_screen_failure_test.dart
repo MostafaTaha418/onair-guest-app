@@ -15,6 +15,56 @@ import '../../helpers/favorite_samples.dart';
 import '../../helpers/gated_favorites_repository.dart';
 
 void main() {
+  testWidgets('a failed load offers a retry that brings the list', (
+    tester,
+  ) async {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    final authRepository = FakeAuthRepository()
+      ..account = GuestAccount(
+        id: 'guest',
+        status: AccountStatus.incomplete,
+        email: 'guest@example.test',
+      );
+    final auth = AuthCubit(authRepository);
+    final repository = GatedFavoritesRepository(['only']);
+    final gate = repository.holdNextList();
+    final favorites = FavoritesCubit(
+      repository: repository,
+      listings: FakeListingsRepository()
+        ..propertyResponses.add(sampleFavoriteProperty('only')),
+      auth: auth,
+    );
+    addTearDown(authRepository.dispose);
+    addTearDown(auth.close);
+    addTearDown(favorites.close);
+    await auth.restore();
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthCubit>.value(value: auth),
+          BlocProvider<FavoritesCubit>.value(value: favorites),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: OnAirTheme.light,
+          home: const FavoritesScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    gate.completeError(Exception('offline'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.favoritesLoadFailed), findsOneWidget);
+
+    await tester.tap(find.text(l10n.retry));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.favoritesLoadFailed), findsNothing);
+    expect(find.byTooltip(l10n.favoriteRemove), findsOneWidget);
+  });
+
   testWidgets(
     'removing the last card empties the list at once; a failure brings it '
     'back with a message',
