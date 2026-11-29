@@ -80,9 +80,9 @@ flutter test integration_test/favorites_unavailable_mock_test.dart
 ## Validation record — mock mode, 2026-11-29 (T032)
 
 Run headless on the Windows host: the full app on the mock repositories, driven by the journeys in
-`test/helpers/`. **Not run on a phone or emulator** (no device attached, and the local Android virtual
-devices have no system image). CI runs the same journeys on devices through
-`integration_test/device_suite_test.dart`.
+`test/helpers/`. **The journeys were not run on a phone or emulator**; CI runs them on devices through
+`integration_test/device_suite_test.dart`. A separate accessibility check of the review screen and
+the unavailable favorite was done on an Android phone (see T031 in `tasks.md`).
 
 | Scenario | Steps | Result | Evidence |
 |---|---|---|---|

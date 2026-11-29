@@ -123,9 +123,10 @@ with none shows a neutral empty state; readable while signed out.
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T030 [P] Run `flutter analyze` and `dart format` on all new/changed files; fix issues.
-- [ ] T031 [P] Accessibility pass on the review screen and the favorites unavailable card (TalkBack/VoiceOver, focus order in RTL, star/heart semantics, 48×48, 1.3× text).
-  - Done (2026-11-29): automated semantics, RTL/LTR reading order, 48×48, label, contrast and 1.3×/320 dp checks in `review_accessibility_test.dart` and `favorites_unavailable_accessibility_test.dart`; the comment field now has a screen-reader name.
-  - Pending: listening pass with TalkBack and VoiceOver on a physical device.
+- [X] T031 [P] Accessibility pass on the review screen and the favorites unavailable card (TalkBack/VoiceOver, focus order in RTL, star/heart semantics, 48×48, 1.3× text).
+  - Automated (2026-11-29): semantics, RTL/LTR reading order, 48×48, label, contrast and 1.3×/320 dp checks in `review_accessibility_test.dart` and `favorites_unavailable_accessibility_test.dart`; the comment field now has a screen-reader name.
+  - Android device (2026-11-29, Infinix X6870, Android 16, mock mode, Arabic, dark): the accessibility tree of both surfaces matched (labels, order, selected star, disabled «إرسال», 48×48), and the project owner reported the TalkBack and larger-text walkthrough as correct.
+  - Deferred: VoiceOver — no iOS device was available. Constitution VI still requires it for the core journey before the pilot.
 - [X] T032 Run `quickstart.md` scenarios A, B and C end-to-end in mock mode and record the result. (Host run; see the validation record in `quickstart.md`.)
 
 ---
