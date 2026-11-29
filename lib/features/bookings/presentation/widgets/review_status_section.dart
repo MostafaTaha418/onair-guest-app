@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:on_air/design_system/components/booking_flow_kit.dart';
+import 'package:on_air/design_system/components/star_row.dart';
+import 'package:on_air/design_system/components/user_text.dart';
 import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
@@ -60,26 +62,14 @@ final class ReviewStatusSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: Dimens.space12),
-              Semantics(
-                label: l10n.reviewStarLabel(review.rating),
-                excludeSemantics: true,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var star = 1; star <= 5; star++)
-                      Icon(
-                        star <= review.rating
-                            ? AppIcons.starRounded
-                            : AppIcons.starOutline,
-                        size: Dimens.space20,
-                        color: colors['star'],
-                      ),
-                  ],
-                ),
+              StarRow(
+                rating: review.rating,
+                semanticsLabel: l10n.reviewStarLabel(review.rating),
+                size: Dimens.space20,
               ),
               if (review.comment case final comment?) ...[
                 const SizedBox(height: Dimens.space8),
-                Text(
+                UserText(
                   comment,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colors.textPrimary,
