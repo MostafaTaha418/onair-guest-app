@@ -113,8 +113,8 @@ visitors. **Already built**; this phase only verifies and fills any coverage gap
 **Independent Test**: a property with approved reviews shows the average/count + latest + «عرض الكل»; one
 with none shows a neutral empty state; readable while signed out.
 
-- [ ] T028 [P] [US3] Verify/confirm goldens exist for `property_reviews_section` and `ReviewsScreen` covering the approved list, abbreviated names, and the **no-approved-reviews** empty state (no misleading zero score) — add the missing case to `test/features/property/` if absent.
-- [ ] T029 [P] [US3] Confirm an `integration_test` opens `/property/:id/reviews` as a visitor (signed out) and paginates; add the visitor case if missing.
+- [X] T028 [P] [US3] Verify/confirm goldens exist for `property_reviews_section` and `ReviewsScreen` covering the approved list, abbreviated names, and the **no-approved-reviews** empty state (no misleading zero score) — add the missing case to `test/features/property/` if absent.
+- [X] T029 [P] [US3] Confirm an `integration_test` opens `/property/:id/reviews` as a visitor (signed out) and paginates; add the visitor case if missing.
 
 **Checkpoint**: US3 verified.
 

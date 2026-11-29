@@ -14,6 +14,7 @@ import 'favorites_unavailable_mock_test.dart' as favorites_unavailable;
 import 'isolation_test.dart' as profile_isolation;
 import 'phone_otp_limits_mock_test.dart' as phone_otp_limits;
 import 'review_mock_test.dart' as review;
+import 'reviews_visitor_mock_test.dart' as reviews_visitor;
 import 'sign_out_test.dart' as sign_out;
 import 'social_sign_in_mock_test.dart' as social_sign_in;
 import 'stay_journey_mock_test.dart' as stay_journey;
@@ -35,6 +36,7 @@ void main() {
   profile_isolation.main();
   phone_otp_limits.main();
   review.main();
+  reviews_visitor.main();
   sign_out.main();
   social_sign_in.main();
   stay_journey.main();
