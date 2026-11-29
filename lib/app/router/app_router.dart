@@ -119,6 +119,13 @@ BookingTab _tabFrom(String? raw) => switch (raw) {
   _ => BookingTab.current,
 };
 
+/// go_router keys a page by its route pattern, so `go` from `/property/A` to
+/// `/property/B` updates the same elements: nothing created for A (a cubit,
+/// a `State`) is created again. Every screen built from path parameters takes
+/// this key. The query is left out on purpose: stripping the resume keys or
+/// adding `focus` must keep the screen.
+Key _pathKey(GoRouterState state) => ValueKey(state.matchedLocation);
+
 /// The booking flow shares one draft across verify → dates → summary, so
 /// the routes live under one shell that owns `BookingFlowCubit`; leaving
 /// the branch disposes the draft (contracts/app-routes-g2.md §1).
@@ -272,6 +279,7 @@ GoRouter createAppRouter({
         final id = state.pathParameters['id']!;
         final query = state.uri.queryParameters;
         return BlocProvider<PropertyCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = PropertyCubit(
               repo: context.read<ListingsRepository>(),
@@ -313,6 +321,7 @@ GoRouter createAppRouter({
           path: 'gallery',
           name: 'property-gallery',
           builder: (context, state) => GalleryScreen(
+            key: _pathKey(state),
             propertyId: state.pathParameters['id']!,
             initialIndex:
                 int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
@@ -326,8 +335,10 @@ GoRouter createAppRouter({
         GoRoute(
           path: 'reviews',
           name: 'property-reviews',
-          builder: (context, state) =>
-              ReviewsScreen(propertyId: state.pathParameters['id']!),
+          builder: (context, state) => ReviewsScreen(
+            key: _pathKey(state),
+            propertyId: state.pathParameters['id']!,
+          ),
         ),
       ],
     ),
@@ -368,14 +379,18 @@ GoRouter createAppRouter({
         GoRoute(
           path: AppRoutes.bookingEntryPattern,
           name: 'booking-dates',
-          builder: (_, state) =>
-              DatesScreen(propertyId: state.pathParameters['propertyId']!),
+          builder: (_, state) => DatesScreen(
+            key: _pathKey(state),
+            propertyId: state.pathParameters['propertyId']!,
+          ),
         ),
         GoRoute(
           path: AppRoutes.bookingSummaryPattern,
           name: 'booking-summary',
-          builder: (_, state) =>
-              SummaryScreen(propertyId: state.pathParameters['propertyId']!),
+          builder: (_, state) => SummaryScreen(
+            key: _pathKey(state),
+            propertyId: state.pathParameters['propertyId']!,
+          ),
         ),
         GoRoute(
           path: AppRoutes.bookingVerifyPattern,
@@ -512,6 +527,7 @@ GoRouter createAppRouter({
       builder: (context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<BookingDetailsCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = BookingDetailsCubit(
               bookings: context.read<BookingsRepository>(),
@@ -542,6 +558,7 @@ GoRouter createAppRouter({
       builder: (context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<RemainingPaymentCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = RemainingPaymentCubit(
               bookings: context.read<BookingsRepository>(),
@@ -563,6 +580,7 @@ GoRouter createAppRouter({
         final bookingId = state.pathParameters['id']!;
         final claimId = state.pathParameters['claimId']!;
         return BlocProvider<DamageClaimCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = DamageClaimCubit(
               stay: context.read<StayRepository>(),
@@ -587,6 +605,7 @@ GoRouter createAppRouter({
       builder: (context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<CashConfirmCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = CashConfirmCubit(
               bookings: context.read<BookingsRepository>(),
@@ -611,6 +630,7 @@ GoRouter createAppRouter({
         final bookingId = state.pathParameters['id']!;
         final paymentId = state.pathParameters['paymentId']!;
         return BlocProvider<CashReceiptCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = CashReceiptCubit(
               bookings: context.read<BookingsRepository>(),
@@ -632,6 +652,7 @@ GoRouter createAppRouter({
       builder: (context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<CancellationCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = CancellationCubit(
               stay: context.read<StayRepository>(),
@@ -650,8 +671,10 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.damageClaimResolverPattern,
       name: 'damage-claim-resolver',
-      builder: (_, state) =>
-          DamageClaimResolverScreen(claimId: state.pathParameters['claimId']!),
+      builder: (_, state) => DamageClaimResolverScreen(
+        key: _pathKey(state),
+        claimId: state.pathParameters['claimId']!,
+      ),
     ),
     GoRoute(
       path: AppRoutes.bookingReviewPattern,
@@ -665,6 +688,7 @@ GoRouter createAppRouter({
         final caseId = state.pathParameters['caseId'] ?? '';
         if (!AppRoutes.isUuidV4(caseId)) return const NotAvailableScreen();
         return BlocProvider<CaseDetailsCubit>(
+          key: _pathKey(state),
           create: (context) {
             final cubit = CaseDetailsCubit(
               caseId: caseId,

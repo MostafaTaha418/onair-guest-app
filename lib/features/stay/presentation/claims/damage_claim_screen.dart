@@ -40,9 +40,7 @@ final class DamageClaimScreen extends StatefulWidget {
 }
 
 final class _DamageClaimScreenState extends State<DamageClaimScreen> {
-  late final FileUrlCache _urls = FileUrlCache(
-    context.read(),
-  );
+  late final FileUrlCache _urls;
   final TextEditingController _note = TextEditingController();
 
   /// Set once the server accepted the guest's answer. Going back then pops
@@ -50,6 +48,14 @@ final class _DamageClaimScreenState extends State<DamageClaimScreen> {
   /// the «respond» action instead of showing a stale «waiting for you».
   var _answered = false;
   var _submitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Not lazy: a screen left before any evidence rendered would otherwise
+    // look the repository up from `dispose`.
+    _urls = FileUrlCache(context.read());
+  }
 
   @override
   void dispose() {

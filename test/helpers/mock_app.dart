@@ -57,6 +57,7 @@ Future<MockAuthRepository> bootMockApp(
   MockPhoneVerificationRepository? phoneVerification,
   MockSupportServer? support,
   AttachmentPicker? attachmentPicker,
+  FakeBookingBackend? backend,
   bool resetPreferences = true,
 }) async {
   CairoTime.initialize();
@@ -90,7 +91,7 @@ Future<MockAuthRepository> bootMockApp(
         auth: auth,
         deviceIdentity: const MemoryDeviceIdentity(),
       );
-  final bookingBackend = FakeBookingBackend();
+  final bookingBackend = backend ?? FakeBookingBackend();
   addTearDown(bookingBackend.dispose);
   final supportPicker = attachmentPicker ?? const EmptyAttachmentPicker();
   final accountServer = MockAccountServer(auth: auth);
