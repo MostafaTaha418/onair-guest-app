@@ -26,6 +26,7 @@ import 'package:on_air/core/logging/app_logger.dart';
 import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:on_air/core/logging/crashlytics_crash_reporter.dart';
 import 'package:on_air/core/network/dio_factory.dart';
+import 'package:on_air/core/network/request_id_client.dart';
 import 'package:on_air/core/network/supabase_token_source.dart';
 import 'package:on_air/core/network/user_agent.dart';
 import 'package:on_air/core/push/firebase_push_token_source.dart';
@@ -96,6 +97,9 @@ Future<void> bootstrap(String flavor) async {
     throw StateError('Entrypoint flavor does not match FLAVOR');
   }
   CairoTime.initialize();
+  // Only AppLogger's redacted warnings and errors reach a release log
+  // (Guest Plan §11.5).
+  if (kReleaseMode) debugPrint = (message, {wrapWidth}) {};
   final logger = AppLogger();
   _routeErrors(logger, const NoopCrashReporter());
   const appSettingsStore = AppSettingsStore();
@@ -261,16 +265,14 @@ Future<void> bootstrap(String flavor) async {
         reviewsRepository: backend.reviews,
         signOutCoordinator: signOutCoordinator,
         sessionEventSource: sessionEventSource,
-        personalDataResetter: CompositePersonalDataResetter([
-          bookingsCache.clear,
-          paymentAttemptStore.clear,
-          arrivalInstructions.clearAll,
-          actionAttempts.clearAll,
-          backend.signals.stop,
-          // Private signed URLs live in memory only (T099); sign-out
-          // drops them with the rest of the personal data.
-          () async => fileUrls.clear(),
-        ]),
+        personalDataResetter: personalDataPurge(
+          bookingsCache: bookingsCache,
+          paymentAttempts: paymentAttemptStore,
+          arrivalInstructions: arrivalInstructions,
+          actionAttempts: actionAttempts,
+          signals: backend.signals,
+          fileUrls: fileUrls,
+        ),
         deviceRegistrationService: deviceRegistrationService,
         uriLinkSource: uriLinkSource,
         linkDomain: environment.linkDomain,
@@ -278,6 +280,27 @@ Future<void> bootstrap(String flavor) async {
     ),
   );
 }
+
+/// Everything personal the app keeps on the device or in memory. Sign-out and
+/// a session the server ended both run it (specs/008 FR-008).
+@visibleForTesting
+PersonalDataResetter personalDataPurge({
+  required BookingsCache bookingsCache,
+  required PaymentAttemptStore paymentAttempts,
+  required ArrivalInstructionsStore arrivalInstructions,
+  required ActionAttemptStore actionAttempts,
+  required NotificationSignalSource signals,
+  required FileUrlCache fileUrls,
+}) => CompositePersonalDataResetter([
+  bookingsCache.clear,
+  paymentAttempts.clear,
+  arrivalInstructions.clearAll,
+  actionAttempts.clearAll,
+  signals.stop,
+  // Private signed URLs live in memory only (T099); sign-out drops them with
+  // the rest of the personal data.
+  () async => fileUrls.clear(),
+]);
 
 /// Creates the crash reporter and routes uncaught errors to it. The guest's
 /// preference is read before anything can be sent, and mock mode never
@@ -290,6 +313,7 @@ Future<CrashReporter> startCrashReporting({
   required AppSettingsStore store,
   required AppLogger logger,
   CrashlyticsClient Function() client = FirebaseCrashlyticsClient.new,
+  bool release = kReleaseMode,
 }) async {
   final CrashReporter reporter;
   if (backendMode == BackendMode.mock) {
@@ -303,22 +327,27 @@ Future<CrashReporter> startCrashReporting({
       logger.warning('Crash reporting did not start: ${error.runtimeType}');
     }
   }
-  _routeErrors(logger, reporter);
+  _routeErrors(logger, reporter, release: release);
   return reporter;
 }
 
-void _routeErrors(AppLogger logger, CrashReporter reporter) {
+void _routeErrors(
+  AppLogger logger,
+  CrashReporter reporter, {
+  bool release = kReleaseMode,
+}) {
   FlutterError.onError = (details) {
-    logger.error('${details.exception}\n${details.stack}');
+    logger.error('${RedactedError(details.exception)}\n${details.stack}');
     reporter.record(
       details.exception,
       details.stack ?? StackTrace.current,
       fatal: true,
     );
-    FlutterError.presentError(details);
+    // The framework's own dump prints the raw message, even in release.
+    if (!release) FlutterError.presentError(details);
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    logger.error('$error\n$stack');
+    logger.error('${RedactedError(error)}\n$stack');
     reporter.record(error, stack, fatal: true);
     return true;
   };
@@ -370,6 +399,7 @@ Future<_Backend> _remoteBackend(EnvConfig environment) async {
     publishableKey: environment.supabaseAnonKey,
     authOptions: FlutterAuthClientOptions(localStorage: SecureSessionStorage()),
     headers: {'User-Agent': userAgent},
+    httpClient: RequestIdClient(),
   );
   final client = Supabase.instance.client;
   Future<dynamic> rpc(String fn, Map<String, dynamic> params) =>

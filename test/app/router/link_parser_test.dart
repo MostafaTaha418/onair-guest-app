@@ -162,6 +162,96 @@ void main() {
     );
   });
 
+  group('forged links (008 FR-003)', () {
+    String open(String link) => parser.parse(Uri.parse(link), isSignedIn: true);
+
+    test('a foreign or look-alike host opens nothing', () {
+      for (final host in [
+        'evil.example',
+        'on-air.website.evil.com',
+        'evil-on-air.website',
+        'sub.on-air.website',
+        'on-air.website.',
+      ]) {
+        expect(
+          open('https://$host/bookings/$bookingId'),
+          AppRoutes.notAvailable,
+          reason: host,
+        );
+      }
+    });
+
+    test('http and user-info links open nothing', () {
+      for (final link in [
+        'http://on-air.website/bookings/$bookingId',
+        'https://user:pass@on-air.website/bookings/$bookingId',
+        'https://on-air.website@evil.example/bookings/$bookingId',
+      ]) {
+        expect(open(link), AppRoutes.notAvailable, reason: link);
+      }
+    });
+
+    test('a path the app does not claim opens nothing', () {
+      for (final path in [
+        '/account',
+        '/',
+        '',
+        '/about',
+        '/bookings',
+        '/bookings/$bookingId/cancel',
+        '/bookings/$bookingId/../../account',
+      ]) {
+        expect(
+          open('https://on-air.website$path'),
+          AppRoutes.notAvailable,
+          reason: path,
+        );
+      }
+    });
+
+    test('a forged payment status is dropped', () {
+      expect(
+        open(
+          'https://on-air.website/payment/return'
+          '?status=paid&booking=$bookingId&amount=0',
+        ),
+        '/payment/return?booking=$bookingId',
+      );
+    });
+
+    test('a booking that is not a UUID leaves no query', () {
+      for (final value in ['1', 'abc', '$bookingId%20OR%201', '']) {
+        expect(
+          open('https://on-air.website/payment/return?booking=$value'),
+          '/payment/return',
+          reason: value,
+        );
+      }
+    });
+
+    test('an upper-case host is the same host', () {
+      expect(
+        open('https://ON-AIR.Website/bookings/$bookingId'),
+        '/bookings/$bookingId',
+      );
+    });
+
+    test('a malformed id opens the not-available screen', () {
+      for (final path in [
+        '/bookings/not-a-uuid',
+        '/property/1',
+        '/support/%27%20OR%201%3D1',
+        '/damage-claims/null',
+      ]) {
+        expect(
+          open('https://on-air.website$path'),
+          AppRoutes.notAvailable,
+          reason: path,
+        );
+      }
+    });
+  });
+
   test('a signed-out guest is sent to sign-in with the return destination', () {
     expect(
       parser.parse(

@@ -1,4 +1,4 @@
-"""Scan APK/IPA ZIP entries without extracting paths or printing credentials."""
+"""Scan APK/AAB/IPA ZIP entries without extracting paths or printing credentials."""
 
 import sys
 import zipfile
@@ -26,11 +26,11 @@ def scan_artifact(path):
 
 def main():
     if len(sys.argv) != 2:
-        print("Usage: scan_build_for_secrets.py <apk-or-ipa>", file=sys.stderr)
+        print("Usage: scan_build_for_secrets.py <apk|aab|ipa>", file=sys.stderr)
         return 2
     path = Path(sys.argv[1])
-    if path.suffix.lower() not in {".apk", ".ipa"} or not path.is_file():
-        print("Expected an existing APK or IPA.", file=sys.stderr)
+    if path.suffix.lower() not in {".apk", ".aab", ".ipa"} or not path.is_file():
+        print("Expected an existing APK, AAB or IPA.", file=sys.stderr)
         return 2
     try:
         findings = scan_artifact(path)

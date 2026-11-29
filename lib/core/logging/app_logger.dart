@@ -5,7 +5,9 @@ enum LogLevel { debug, info, warning, error }
 final class AppLogger {
   AppLogger({bool? release, void Function(String)? sink})
     : _release = release ?? kReleaseMode,
-      _sink = sink ?? debugPrint;
+      // A release build silences `debugPrint` for everyone else, so the
+      // logger writes past it there.
+      _sink = sink ?? (kReleaseMode ? debugPrintThrottled : debugPrint);
 
   final bool _release;
   final void Function(String) _sink;

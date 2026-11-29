@@ -90,6 +90,41 @@ void main() {
     expect(logged, hasLength(2));
   });
 
+  test('a release log never carries the raw error message', () async {
+    SharedPreferences.setMockInitialValues({'crash_reports_enabled': false});
+    final presented = <FlutterErrorDetails>[];
+    final present = FlutterError.presentError;
+    FlutterError.presentError = presented.add;
+    addTearDown(() => FlutterError.presentError = present);
+    await startCrashReporting(
+      backendMode: BackendMode.remote,
+      flavor: 'staging',
+      store: const AppSettingsStore(),
+      logger: AppLogger(release: true, sink: logged.add),
+      client: () => client,
+      release: true,
+    );
+    final error = StateError(
+      "'Mona Adel' +201001234567 guest@example.com /search/results?q=zamalek",
+    );
+
+    FlutterError.onError!(
+      FlutterErrorDetails(exception: error, stack: StackTrace.current),
+    );
+    PlatformDispatcher.instance.onError!(error, StackTrace.current);
+
+    expect(logged, hasLength(2));
+    for (final secret in [
+      'Mona',
+      '01001234567',
+      'guest@example.com',
+      'zamalek',
+    ]) {
+      expect(logged.join(), isNot(contains(secret)), reason: secret);
+    }
+    expect(presented, isEmpty);
+  });
+
   test('an unreadable preference leaves reporting off', () async {
     await startCrashReporting(
       backendMode: BackendMode.remote,
