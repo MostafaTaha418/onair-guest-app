@@ -5,7 +5,7 @@
 
 Statuses: `passing`, `fixed`, `blocked`, `accepted`. A `blocked` row names what it waits on: a
 P-item from [pilot-external-deltas.md](../../specs/008-guest-pilot-readiness/contracts/pilot-external-deltas.md),
-a 005–007 server delta, or a task in this feature. "Manual 2026-11-29" means the file was read or the
+a 004–007 server delta, or a task in this feature. "Manual 2026-11-29" means the file was read or the
 command run on that date. Accepted rows still need the project owner's confirmation.
 
 ## §11.1 Session and authentication
