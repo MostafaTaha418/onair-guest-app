@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:on_air/app/router/parent_back.dart';
 import 'package:on_air/app/router/redirect.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/app/shell/app_shell.dart';
@@ -115,6 +116,14 @@ int? _boundedGuests(String? raw) {
   return value == null || value < 1 || value > 50 ? null : value;
 }
 
+/// A screen that can be opened with nothing under it: back leads to its
+/// parent (`AppRoutes.parentOf`).
+GoRouterWidgetBuilder _rooted(GoRouterWidgetBuilder builder) =>
+    (context, state) => ParentBack(
+      parent: AppRoutes.parentOf(state.matchedLocation)!,
+      child: builder(context, state),
+    );
+
 /// The bookings tab from a `/bookings?tab=` query; anything else is current.
 BookingTab _tabFrom(String? raw) => switch (raw) {
   'past' => BookingTab.past,
@@ -157,12 +166,17 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.login,
       name: 'login',
-      builder: (_, _) => const LoginScreen(),
+      builder: (_, state) => ParentBack(
+        parent: resolveAuthCancelDestination(
+          state.uri.queryParameters['cancelTo'],
+        ),
+        child: const LoginScreen(),
+      ),
     ),
     GoRoute(
       path: AppRoutes.register,
       name: 'register',
-      builder: (_, _) => const RegisterScreen(),
+      builder: _rooted((_, _) => const RegisterScreen()),
     ),
     GoRoute(
       path: AppRoutes.otp,
@@ -215,46 +229,48 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.accountPhone,
       name: 'account-phone',
-      builder: (context, state) => Builder(
-        builder: (builderContext) {
-          final locale = AppLocalizations.of(builderContext).localeName;
-          final phoneRepository = builderContext
-              .read<PhoneVerificationRepository>();
-          final clock = phoneRepository is MockPhoneVerificationRepository
-              ? phoneRepository.clock
-              : null;
-          return BlocProvider<PhoneVerificationCubit>(
-            create: (context) => PhoneVerificationCubit(
-              phoneRepository,
-              purpose: PhoneVerificationPurpose.change,
-              needsName: false,
-              needsTerms: false,
-              locale: locale,
-              currentTermsVersion: null,
-              clock: clock,
-            ),
-            child: ConfirmPhoneScreen(
-              purpose: PhoneVerificationPurpose.change,
-              clock: clock,
-            ),
-          );
-        },
+      builder: _rooted(
+        (context, state) => Builder(
+          builder: (builderContext) {
+            final locale = AppLocalizations.of(builderContext).localeName;
+            final phoneRepository = builderContext
+                .read<PhoneVerificationRepository>();
+            final clock = phoneRepository is MockPhoneVerificationRepository
+                ? phoneRepository.clock
+                : null;
+            return BlocProvider<PhoneVerificationCubit>(
+              create: (context) => PhoneVerificationCubit(
+                phoneRepository,
+                purpose: PhoneVerificationPurpose.change,
+                needsName: false,
+                needsTerms: false,
+                locale: locale,
+                currentTermsVersion: null,
+                clock: clock,
+              ),
+              child: ConfirmPhoneScreen(
+                purpose: PhoneVerificationPurpose.change,
+                clock: clock,
+              ),
+            );
+          },
+        ),
       ),
     ),
     GoRoute(
       path: AppRoutes.forgotPassword,
       name: 'forgot-password',
-      builder: (_, _) => const ForgotPasswordScreen(),
+      builder: _rooted((_, _) => const ForgotPasswordScreen()),
     ),
     GoRoute(
       path: AppRoutes.newPassword,
       name: 'new-password',
-      builder: (_, _) => const NewPasswordScreen(),
+      builder: _rooted((_, _) => const NewPasswordScreen()),
     ),
     GoRoute(
       path: AppRoutes.notAvailable,
       name: 'not-available',
-      builder: (_, _) => const NotAvailableScreen(),
+      builder: _rooted((_, _) => const NotAvailableScreen()),
     ),
     // A suspended/deleted account keeps its session but sees this notice on
     // account-gated routes (review fix 6).
@@ -271,7 +287,7 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.propertyPattern,
       name: 'property',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final id = state.pathParameters['id']!;
         final query = state.uri.queryParameters;
         return BlocProvider<PropertyCubit>(
@@ -310,7 +326,7 @@ GoRouter createAppRouter({
             },
           ),
         );
-      },
+      }),
       routes: [
         GoRoute(
           path: 'gallery',
@@ -339,32 +355,36 @@ GoRouter createAppRouter({
       builder: (context, state, child) {
         final propertyId = state.pathParameters['propertyId']!;
         final query = state.uri.queryParameters;
-        return BlocProvider<BookingFlowCubit>(
-          key: ValueKey(propertyId),
-          create: (context) {
-            final cubit = BookingFlowCubit(
-              listings: context.read<ListingsRepository>(),
-              flow: context.read<BookingFlowRepository>(),
-              connectivity: context.read<ConnectivityCubit>(),
-              propertyId: propertyId,
-              termsHash: query['terms'] ?? '',
-              // The dates screen starts with an empty calendar from search
-              // or the details page — the stay is picked there with two
-              // explicit taps. The carried dates only return from a payment
-              // retry, which restores the guest's picked stay.
-              initialStay: query['restore'] == 'stay'
-                  ? StayRange.tryCreate(
-                      DateOnly.tryParse(query['checkIn']),
-                      DateOnly.tryParse(query['checkOut']),
-                      CairoTime.today(),
-                    )
-                  : null,
-              initialGuests: _boundedGuests(query['guests']),
-            );
-            unawaited(cubit.load());
-            return cubit;
-          },
-          child: child,
+        // The flow's steps share this one route on the root navigator.
+        return ParentBack(
+          parent: AppRoutes.property(propertyId),
+          child: BlocProvider<BookingFlowCubit>(
+            key: ValueKey(propertyId),
+            create: (context) {
+              final cubit = BookingFlowCubit(
+                listings: context.read<ListingsRepository>(),
+                flow: context.read<BookingFlowRepository>(),
+                connectivity: context.read<ConnectivityCubit>(),
+                propertyId: propertyId,
+                termsHash: query['terms'] ?? '',
+                // The dates screen starts with an empty calendar from search
+                // or the details page — the stay is picked there with two
+                // explicit taps. The carried dates only return from a payment
+                // retry, which restores the guest's picked stay.
+                initialStay: query['restore'] == 'stay'
+                    ? StayRange.tryCreate(
+                        DateOnly.tryParse(query['checkIn']),
+                        DateOnly.tryParse(query['checkOut']),
+                        CairoTime.today(),
+                      )
+                    : null,
+                initialGuests: _boundedGuests(query['guests']),
+              );
+              unawaited(cubit.load());
+              return cubit;
+            },
+            child: child,
+          ),
         );
       },
       routes: [
@@ -400,38 +420,42 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.support,
       name: 'support',
-      builder: (context, _) => BlocProvider<SupportHomeCubit>(
-        create: (context) {
-          final cubit = SupportHomeCubit(
-            repository: context.read<SupportRepository>(),
-            signals: context.read<NotificationSignalSource>(),
-            connection: context.read<ConnectivityCubit>(),
-          );
-          unawaited(cubit.load());
-          return cubit;
-        },
-        child: const SupportHomeScreen(),
+      builder: _rooted(
+        (context, _) => BlocProvider<SupportHomeCubit>(
+          create: (context) {
+            final cubit = SupportHomeCubit(
+              repository: context.read<SupportRepository>(),
+              signals: context.read<NotificationSignalSource>(),
+              connection: context.read<ConnectivityCubit>(),
+            );
+            unawaited(cubit.load());
+            return cubit;
+          },
+          child: const SupportHomeScreen(),
+        ),
       ),
     ),
     GoRoute(
       path: AppRoutes.supportFaq,
       name: 'support-faq',
-      builder: (context, _) => BlocProvider<FaqCubit>(
-        create: (context) {
-          final cubit = FaqCubit(
-            repository: context.read<SupportRepository>(),
-            cache: context.read<FaqCache>(),
-          );
-          unawaited(cubit.load());
-          return cubit;
-        },
-        child: const FaqScreen(),
+      builder: _rooted(
+        (context, _) => BlocProvider<FaqCubit>(
+          create: (context) {
+            final cubit = FaqCubit(
+              repository: context.read<SupportRepository>(),
+              cache: context.read<FaqCache>(),
+            );
+            unawaited(cubit.load());
+            return cubit;
+          },
+          child: const FaqScreen(),
+        ),
       ),
     ),
     GoRoute(
       path: AppRoutes.supportNew,
       name: 'support-new',
-      builder: (_, state) {
+      builder: _rooted((_, state) {
         String? validUuid(String? value) =>
             value != null && AppRoutes.isUuidV4(value) ? value : null;
         return BlocProvider<NewCaseCubit>(
@@ -451,18 +475,20 @@ GoRouter createAppRouter({
               ),
           child: const NewCaseScreen(),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.accountSecurity,
       name: 'account-security',
-      builder: (context, _) => BlocProvider<SecurityCubit>(
-        create: (context) {
-          final cubit = SecurityCubit(context.read<AccountRepository>());
-          unawaited(cubit.load());
-          return cubit;
-        },
-        child: const SecurityScreen(),
+      builder: _rooted(
+        (context, _) => BlocProvider<SecurityCubit>(
+          create: (context) {
+            final cubit = SecurityCubit(context.read<AccountRepository>());
+            unawaited(cubit.load());
+            return cubit;
+          },
+          child: const SecurityScreen(),
+        ),
       ),
     ),
     GoRoute(
@@ -474,45 +500,51 @@ GoRouter createAppRouter({
             ? AppRoutes.accountSecurity
             : null;
       },
-      builder: (context, _) => BlocProvider<ChangePasswordCubit>(
-        create: (context) => ChangePasswordCubit(
-          context.read<AccountRepository>(),
+      builder: _rooted(
+        (context, _) => BlocProvider<ChangePasswordCubit>(
+          create: (context) => ChangePasswordCubit(
+            context.read<AccountRepository>(),
+          ),
+          child: const ChangePasswordScreen(),
         ),
-        child: const ChangePasswordScreen(),
       ),
     ),
     GoRoute(
       path: AppRoutes.accountNotifications,
       name: 'account-notifications',
-      builder: (context, _) => BlocProvider<PreferencesCubit>(
-        create: (context) {
-          final cubit = PreferencesCubit(
-            context.read<AccountRepository>(),
-            deviceNotificationsBlocked: context
-                .read<PushPermissionCoordinator>()
-                .shouldShowOffNotice,
-          );
-          unawaited(cubit.load());
-          return cubit;
-        },
-        child: const PreferencesScreen(),
+      builder: _rooted(
+        (context, _) => BlocProvider<PreferencesCubit>(
+          create: (context) {
+            final cubit = PreferencesCubit(
+              context.read<AccountRepository>(),
+              deviceNotificationsBlocked: context
+                  .read<PushPermissionCoordinator>()
+                  .shouldShowOffNotice,
+            );
+            unawaited(cubit.load());
+            return cubit;
+          },
+          child: const PreferencesScreen(),
+        ),
       ),
     ),
     GoRoute(
       path: AppRoutes.accountDelete,
       name: 'account-delete',
-      builder: (context, _) => BlocProvider<DeleteAccountCubit>(
-        create: (context) => DeleteAccountCubit(
-          repository: context.read<AccountRepository>(),
-          auth: context.read<AuthCubit>(),
+      builder: _rooted(
+        (context, _) => BlocProvider<DeleteAccountCubit>(
+          create: (context) => DeleteAccountCubit(
+            repository: context.read<AccountRepository>(),
+            auth: context.read<AuthCubit>(),
+          ),
+          child: const DeleteAccountScreen(),
         ),
-        child: const DeleteAccountScreen(),
       ),
     ),
     GoRoute(
       path: AppRoutes.bookingDetailsPattern,
       name: 'booking-details',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<BookingDetailsCubit>(
           create: (context) {
@@ -537,12 +569,12 @@ GoRouter createAppRouter({
             },
           ),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.remainingPaymentPattern,
       name: 'linked-remaining-payment',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<RemainingPaymentCubit>(
           create: (context) {
@@ -557,12 +589,12 @@ GoRouter createAppRouter({
           },
           child: RemainingPaymentScreen(bookingId: bookingId),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.damageClaimPattern,
       name: 'linked-damage-claim',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final bookingId = state.pathParameters['id']!;
         final claimId = state.pathParameters['claimId']!;
         return BlocProvider<DamageClaimCubit>(
@@ -582,12 +614,12 @@ GoRouter createAppRouter({
           },
           child: DamageClaimScreen(bookingId: bookingId, claimId: claimId),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.cashConfirmPattern,
       name: 'cash-confirm',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<CashConfirmCubit>(
           create: (context) {
@@ -605,12 +637,12 @@ GoRouter createAppRouter({
           },
           child: CashConfirmScreen(bookingId: bookingId),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.receiptPattern,
       name: 'cash-receipt',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final bookingId = state.pathParameters['id']!;
         final paymentId = state.pathParameters['paymentId']!;
         return BlocProvider<CashReceiptCubit>(
@@ -627,12 +659,12 @@ GoRouter createAppRouter({
           },
           child: CashReceiptScreen(bookingId: bookingId, paymentId: paymentId),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.cancelBookingPattern,
       name: 'cancel-booking',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final bookingId = state.pathParameters['id']!;
         return BlocProvider<CancellationCubit>(
           create: (context) {
@@ -648,18 +680,21 @@ GoRouter createAppRouter({
           },
           child: CancellationScreen(bookingId: bookingId),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.damageClaimResolverPattern,
       name: 'damage-claim-resolver',
-      builder: (_, state) =>
-          DamageClaimResolverScreen(claimId: state.pathParameters['claimId']!),
+      builder: _rooted(
+        (_, state) => DamageClaimResolverScreen(
+          claimId: state.pathParameters['claimId']!,
+        ),
+      ),
     ),
     GoRoute(
       path: AppRoutes.bookingReviewPattern,
       name: 'linked-booking-review',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final bookingId = state.pathParameters['id'] ?? '';
         if (!AppRoutes.isUuidV4(bookingId)) return const NotAvailableScreen();
         return BlocProvider<ReviewCubit>(
@@ -669,12 +704,12 @@ GoRouter createAppRouter({
           ),
           child: ReviewScreen(bookingId: bookingId),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.supportCasePattern,
       name: 'linked-support-case',
-      builder: (context, state) {
+      builder: _rooted((context, state) {
         final caseId = state.pathParameters['caseId'] ?? '';
         if (!AppRoutes.isUuidV4(caseId)) return const NotAvailableScreen();
         return BlocProvider<CaseDetailsCubit>(
@@ -688,33 +723,37 @@ GoRouter createAppRouter({
           },
           child: CaseDetailsScreen(caseId: caseId),
         );
-      },
+      }),
     ),
     GoRoute(
       path: AppRoutes.paymentReturnPath,
       name: 'payment-return',
-      builder: (_, state) => PaymentReturnScreen(
-        bookingIdFromLink: state.uri.queryParameters['booking'],
+      builder: _rooted(
+        (_, state) => PaymentReturnScreen(
+          bookingIdFromLink: state.uri.queryParameters['booking'],
+        ),
       ),
     ),
     GoRoute(
       path: AppRoutes.favorites,
       name: 'favorites',
-      builder: (_, _) => const FavoritesScreen(),
+      builder: _rooted((_, _) => const FavoritesScreen()),
     ),
     GoRoute(
       path: AppRoutes.filterResults,
       name: 'filter-results',
-      builder: (context, state) => BlocProvider<SearchCubit>(
-        create: (context) => SearchCubit(
-          repo: context.read<ListingsRepository>(),
-          lastSearch: context.read<LastSearchStore>(),
-          connectivity: context.read<ConnectivityCubit>(),
-          rememberLastSearch: false,
-        ),
-        child: _ResultsQueryOpener(
-          query: state.uri.queryParameters,
-          filterMode: true,
+      builder: _rooted(
+        (context, state) => BlocProvider<SearchCubit>(
+          create: (context) => SearchCubit(
+            repo: context.read<ListingsRepository>(),
+            lastSearch: context.read<LastSearchStore>(),
+            connectivity: context.read<ConnectivityCubit>(),
+            rememberLastSearch: false,
+          ),
+          child: _ResultsQueryOpener(
+            query: state.uri.queryParameters,
+            filterMode: true,
+          ),
         ),
       ),
     ),
@@ -724,14 +763,16 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.areaResults,
       name: 'area-results',
-      builder: (context, state) => BlocProvider<SearchCubit>(
-        create: (context) => SearchCubit(
-          repo: context.read<ListingsRepository>(),
-          lastSearch: context.read<LastSearchStore>(),
-          connectivity: context.read<ConnectivityCubit>(),
-          rememberLastSearch: false,
+      builder: _rooted(
+        (context, state) => BlocProvider<SearchCubit>(
+          create: (context) => SearchCubit(
+            repo: context.read<ListingsRepository>(),
+            lastSearch: context.read<LastSearchStore>(),
+            connectivity: context.read<ConnectivityCubit>(),
+            rememberLastSearch: false,
+          ),
+          child: _ResultsQueryOpener(query: state.uri.queryParameters),
         ),
-        child: _ResultsQueryOpener(query: state.uri.queryParameters),
       ),
     ),
     for (final collection in HomeCollection.values)
@@ -741,7 +782,9 @@ GoRouter createAppRouter({
           HomeCollection.today => AppRoutes.homeToday,
           HomeCollection.newest => AppRoutes.homeNewest,
         },
-        builder: (_, _) => HomeCollectionScreen(collection: collection),
+        builder: _rooted(
+          (_, _) => HomeCollectionScreen(collection: collection),
+        ),
       ),
     StatefulShellRoute.indexedStack(
       builder: (context, _, shell) => BlocProvider<SearchCubit>.value(

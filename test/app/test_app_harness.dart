@@ -9,6 +9,9 @@ import 'package:on_air/core/config/app_config.dart';
 import 'package:on_air/core/config/app_config_repository.dart';
 import 'package:on_air/core/config/version_gate.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
+import 'package:on_air/core/files/attachment_picker.dart';
+import 'package:on_air/core/files/image_sanitizer.dart';
+import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/logging/app_logger.dart';
 import 'package:on_air/core/payments/in_app_browser.dart';
 import 'package:on_air/core/push/notification_permission.dart';
@@ -23,6 +26,7 @@ import 'package:on_air/features/listings/data/reference_data_cache.dart';
 import 'package:on_air/features/listings/domain/listings_repository.dart';
 import 'package:on_air/features/notifications/presentation/push_permission_coordinator.dart';
 import 'package:on_air/features/search/domain/last_search_store.dart';
+import 'package:on_air/features/support/domain/support_case.dart';
 import 'package:on_air/features/support/domain/support_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,6 +36,7 @@ import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_booking_backend.dart';
 import '../helpers/fake_listings_repository.dart';
 import '../helpers/fake_share_service.dart';
+import '../helpers/fake_support_files.dart';
 import '../helpers/fake_support_repository.dart';
 
 Future<void> pumpVisitorApp(
@@ -99,7 +104,8 @@ Future<void> _pumpApp(
   addTearDown(auth.dispose);
   final bookingBackend = FakeBookingBackend();
   addTearDown(bookingBackend.dispose);
-  final support = FakeSupportRepository();
+  final support = FakeSupportRepository()
+    ..pages.add(const CasePage(items: [], nextCursor: null));
   addTearDown(support.changes.close);
   addTearDown(support.connected.close);
   final config = FakeAppConfigRepository(
@@ -155,6 +161,15 @@ Future<void> _pumpApp(
           ),
         ),
         RepositoryProvider<SupportRepository>.value(value: support),
+        RepositoryProvider<AttachmentPicker>.value(
+          value: const EmptyAttachmentPicker(),
+        ),
+        RepositoryProvider<ImageSanitizer>.value(
+          value: fakeSupportSanitizer(),
+        ),
+        RepositoryProvider<PrivateFileUploader>.value(
+          value: fakeSupportUploader,
+        ),
       ],
       child: OnAirApp(
         connectivityCubit: connectivityCubit,

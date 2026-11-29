@@ -10,9 +10,9 @@ import 'package:on_air/core/time/cairo_date_time_formatter.dart';
 import 'package:on_air/core/time/countdown.dart';
 import 'package:on_air/design_system/components/countdown_text.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
+import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
-import 'package:on_air/features/app_update/presentation/not_available_screen.dart';
 import 'package:on_air/features/booking/domain/payment_attempt.dart';
 import 'package:on_air/features/booking/domain/verification_outcome.dart';
 import 'package:on_air/features/booking/presentation/payment_attempt_cubit.dart';
@@ -156,7 +156,11 @@ final class _ReturnBodyState extends State<_ReturnBody> {
             VerificationOutcome.waiting => _Waiting(l10n: l10n),
           },
           VerifyTimeout() => _Timeout(l10n: l10n),
-          VerifyNotAvailable() => const NotAvailableScreen(),
+          // The content only: a second scaffold would add a second app bar.
+          VerifyNotAvailable() => EmptyView(
+            icon: AppIcons.infoOutline,
+            message: l10n.notAvailable,
+          ),
         },
       ),
     );
