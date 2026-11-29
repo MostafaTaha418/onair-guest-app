@@ -33,7 +33,7 @@ final class PropertyGalleryHeader extends StatefulWidget {
   /// the results list (research R9, SC-006). Null on a deep link.
   final String? heroTag;
 
-  /// Slot for the app-bar actions; US5 adds Share here.
+  /// Slot for the app-bar actions (share, favorite), in reading order.
   final List<Widget> actions;
 
   @override
@@ -127,12 +127,14 @@ final class _PropertyGalleryHeaderState extends State<PropertyGalleryHeader> {
                     ),
                   ),
                   const Spacer(),
-                  for (final action in widget.actions)
+                  for (final (index, action) in widget.actions.indexed) ...[
+                    if (index > 0) const SizedBox(width: Dimens.space8),
                     Material(
                       color: colors.surface,
                       shape: const CircleBorder(),
                       child: action,
                     ),
+                  ],
                 ],
               ),
             ),

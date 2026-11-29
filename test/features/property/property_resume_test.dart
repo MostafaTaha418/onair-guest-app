@@ -19,6 +19,8 @@ import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/features/auth/domain/account_enums.dart';
 import 'package:on_air/features/auth/domain/guest_account.dart';
 import 'package:on_air/features/auth/presentation/auth_cubit.dart';
+import 'package:on_air/features/favorites/data/memory_favorites_repository.dart';
+import 'package:on_air/features/favorites/presentation/favorites_cubit.dart';
 import 'package:on_air/features/listings/data/reference_data_cache.dart';
 import 'package:on_air/features/listings/domain/listings_repository.dart';
 import 'package:on_air/features/listings/domain/property_details.dart';
@@ -141,6 +143,12 @@ void main() {
     final authCubit = AuthCubit(auth);
     unawaited(authCubit.restore());
     addTearDown(authCubit.close);
+    final favoritesCubit = FavoritesCubit(
+      repository: MemoryFavoritesRepository(),
+      listings: FakeListingsRepository(),
+      auth: authCubit,
+    );
+    addTearDown(favoritesCubit.close);
     final router = GoRouter(
       initialLocation: Uri(
         path: '/property/p1',
@@ -211,6 +219,7 @@ void main() {
         child: MultiBlocProvider(
           providers: [
             BlocProvider<AuthCubit>.value(value: authCubit),
+            BlocProvider<FavoritesCubit>.value(value: favoritesCubit),
             BlocProvider<ConnectivityCubit>.value(
               value: connectivity.createCubit(),
             ),

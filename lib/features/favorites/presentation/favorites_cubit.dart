@@ -121,21 +121,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
   Future<FavoriteEntry> _entry(String id) async {
     try {
       final property = await listings.property(id);
-      return FavoriteEntry(
-        id,
-        card: ListingCard(
-          id: property.id,
-          title: property.title,
-          propertyType: property.propertyType,
-          areaName: property.areaName,
-          cityName: property.cityName,
-          cover: property.images.firstOrNull,
-          nightlyPrice: property.nightlyPrice,
-          ratingAvg: property.ratingAvg,
-          reviewCount: property.reviewCount,
-          stay: null,
-        ),
-      );
+      return FavoriteEntry(id, card: ListingCard.fromDetails(property));
     } on AppFailure catch (failure) {
       final code = failure.error.code;
       if (code != ErrorCode.notFound &&

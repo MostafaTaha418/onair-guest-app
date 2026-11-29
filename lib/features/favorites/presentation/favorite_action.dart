@@ -10,8 +10,17 @@ import 'package:on_air/features/favorites/presentation/favorites_cubit.dart';
 import 'package:on_air/features/listings/domain/listing_card.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
 
+/// Set until the sign-in a heart opened is on screen, so a second quick tap
+/// cannot stack another one.
+bool _openingSignIn = false;
+
 void toggleFavorite(BuildContext context, ListingCard card) {
   if (context.read<AuthCubit>().state is! SignedIn) {
+    if (_openingSignIn) return;
+    _openingSignIn = true;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _openingSignIn = false,
+    );
     final origin = GoRouterState.of(context).uri.toString();
     unawaited(
       context.push<void>(

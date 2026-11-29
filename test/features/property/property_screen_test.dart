@@ -23,6 +23,9 @@ import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/features/auth/domain/account_enums.dart';
 import 'package:on_air/features/auth/domain/guest_account.dart';
 import 'package:on_air/features/auth/presentation/auth_cubit.dart';
+import 'package:on_air/features/favorites/data/memory_favorites_repository.dart';
+import 'package:on_air/features/favorites/domain/favorites_repository.dart';
+import 'package:on_air/features/favorites/presentation/favorites_cubit.dart';
 import 'package:on_air/features/listings/data/reference_data_cache.dart';
 import 'package:on_air/features/listings/domain/approved_review.dart';
 import 'package:on_air/features/listings/domain/listing_image.dart';
@@ -38,6 +41,7 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_connectivity.dart';
 import '../../helpers/fake_listings_repository.dart';
 import '../../helpers/fake_share_service.dart';
+import '../../helpers/gated_favorites_repository.dart';
 
 void main() {
   late FakeListingsRepository listings;
@@ -122,8 +126,10 @@ void main() {
     Map<String, String> query = const {},
     double height = 3000,
     FakeShareService? shareService,
+    FavoritesRepository? favoritesRepository,
+    double width = 400,
   }) async {
-    tester.view.physicalSize = Size(400, height);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final router = GoRouter(
@@ -189,6 +195,14 @@ void main() {
     final authCubit = AuthCubit(auth);
     unawaited(authCubit.restore());
     addTearDown(authCubit.close);
+    // Its own listings fake, so the favorites load never takes the
+    // screen's queued responses.
+    final favoritesCubit = FavoritesCubit(
+      repository: favoritesRepository ?? MemoryFavoritesRepository(),
+      listings: FakeListingsRepository(),
+      auth: authCubit,
+    );
+    addTearDown(favoritesCubit.close);
     final cacheDirectory = Directory.systemTemp.createTempSync(
       'on_air_property_test',
     );
@@ -216,6 +230,7 @@ void main() {
         child: MultiBlocProvider(
           providers: [
             BlocProvider<AuthCubit>.value(value: authCubit),
+            BlocProvider<FavoritesCubit>.value(value: favoritesCubit),
             BlocProvider<ConnectivityCubit>.value(
               value: connectivity.createCubit(),
             ),
@@ -415,6 +430,97 @@ void main() {
     expect(share.shared, [
       'شقة 3 غرف بإطلالة\nhttps://on-air.website/property/p1',
     ]);
+  });
+
+  IconButton heart(WidgetTester tester, String tooltip) => tester.widget(
+    find.ancestor(
+      of: find.byTooltip(tooltip),
+      matching: find.byType(IconButton),
+    ),
+  );
+
+  testWidgets('the heart saves and removes at once (FR-001)', (tester) async {
+    listings.propertyResponses.add(details());
+    final favorites = GatedFavoritesRepository([]);
+    await pumpProperty(tester, signedIn: true, favoritesRepository: favorites);
+
+    await tester.tap(find.byTooltip(l10n.favoriteAdd));
+    await tester.pump();
+    // Filled before the server answers, and locked until it does.
+    expect(heart(tester, l10n.favoriteRemove).onPressed, isNull);
+    favorites.succeed('p1');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip(l10n.favoriteRemove));
+    await tester.pump();
+    expect(find.byTooltip(l10n.favoriteAdd), findsOneWidget);
+    favorites.succeed('p1');
+    await tester.pump();
+    expect(favorites.calls, ['add p1', 'remove p1']);
+  });
+
+  testWidgets('a saved apartment opens with a filled heart', (tester) async {
+    listings.propertyResponses.add(details());
+    await pumpProperty(
+      tester,
+      signedIn: true,
+      favoritesRepository: GatedFavoritesRepository(['p1']),
+    );
+
+    expect(find.byTooltip(l10n.favoriteRemove), findsOneWidget);
+  });
+
+  testWidgets('a failed save empties the heart and says so', (tester) async {
+    listings.propertyResponses.add(details());
+    final favorites = GatedFavoritesRepository([]);
+    await pumpProperty(tester, signedIn: true, favoritesRepository: favorites);
+
+    await tester.tap(find.byTooltip(l10n.favoriteAdd));
+    await tester.pump();
+    favorites.fail('p1');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byTooltip(l10n.favoriteAdd), findsOneWidget);
+    expect(find.text(l10n.favoriteSaveFailed), findsOneWidget);
+  });
+
+  testWidgets('rapid visitor heart taps open sign-in once', (tester) async {
+    listings.propertyResponses.add(details());
+    final favorites = GatedFavoritesRepository([]);
+    await pumpProperty(
+      tester,
+      signedIn: false,
+      favoritesRepository: favorites,
+    );
+
+    await tester.tap(find.byTooltip(l10n.favoriteAdd));
+    await tester.tap(find.byTooltip(l10n.favoriteAdd));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('login-stub', skipOffstage: false), findsOneWidget);
+    expect(favorites.calls, isEmpty);
+  });
+
+  testWidgets('back, share and the heart fit a narrow screen', (tester) async {
+    listings.propertyResponses.add(details());
+    await pumpProperty(tester, signedIn: true, width: 320);
+
+    // The whole button, including the padding around its 40 dp circle.
+    Rect button(String tooltip) => tester.getRect(
+      find.ancestor(
+        of: find.byTooltip(tooltip),
+        matching: find.byType(IconButton),
+      ),
+    );
+    final shareBox = button(l10n.propertyShare);
+    final heartBox = button(l10n.favoriteAdd);
+    expect(heartBox.width, greaterThanOrEqualTo(48));
+    expect(heartBox.height, greaterThanOrEqualTo(48));
+    expect(heartBox.overlaps(shareBox), isFalse);
+    expect(heartBox.left, greaterThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('share is disabled offline', (tester) async {

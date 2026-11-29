@@ -14,6 +14,9 @@ import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/core/time/date_only.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
+import 'package:on_air/features/auth/presentation/auth_cubit.dart';
+import 'package:on_air/features/favorites/data/memory_favorites_repository.dart';
+import 'package:on_air/features/favorites/presentation/favorites_cubit.dart';
 import 'package:on_air/features/listings/data/reference_data_cache.dart';
 import 'package:on_air/features/listings/domain/approved_review.dart';
 import 'package:on_air/features/listings/domain/listing_image.dart';
@@ -24,6 +27,7 @@ import 'package:on_air/features/property/presentation/property_cubit.dart';
 import 'package:on_air/features/property/presentation/property_screen.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
 
+import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/fake_connectivity.dart';
 import '../../../helpers/fake_listings_repository.dart';
 
@@ -113,6 +117,21 @@ PropertyDetails _details() => PropertyDetails(
   termsVersion: 't1',
 );
 
+/// A visitor's favorites: every heart is empty.
+FavoritesCubit _visitorFavorites(FakeListingsRepository listings) {
+  final authRepository = FakeAuthRepository();
+  final auth = AuthCubit(authRepository);
+  final favorites = FavoritesCubit(
+    repository: MemoryFavoritesRepository(),
+    listings: listings,
+    auth: auth,
+  );
+  addTearDown(authRepository.dispose);
+  addTearDown(auth.close);
+  addTearDown(favorites.close);
+  return favorites;
+}
+
 /// The ready details screen; the repository answers inside the two
 /// `pumpBeforeTest` frames, so the captured frame shows the ready state.
 Widget _readyChild() {
@@ -141,6 +160,9 @@ Widget _readyChild() {
     child: MultiBlocProvider(
       providers: [
         BlocProvider<PropertyCubit>.value(value: cubit),
+        BlocProvider<FavoritesCubit>.value(
+          value: _visitorFavorites(listings),
+        ),
         BlocProvider<ConnectivityCubit>.value(
           value: connectivity.createCubit(),
         ),
@@ -178,6 +200,9 @@ Widget _loadingChild() {
     child: MultiBlocProvider(
       providers: [
         BlocProvider<PropertyCubit>.value(value: cubit),
+        BlocProvider<FavoritesCubit>.value(
+          value: _visitorFavorites(listings),
+        ),
         BlocProvider<ConnectivityCubit>.value(
           value: connectivity.createCubit(),
         ),
