@@ -70,7 +70,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | id | requirement | status | evidence | blockedBy | severity |
 |---|---|---|---|---|---|
 | §11.6-1 | Listing images are public CDN links to published media only | blocked | Server and CDN behaviour | P1 | medium |
-| §11.6-2 | Private attachments use short-lived signed URLs, never persisted | passing | `test/core/files/no_disk_persistence_test.dart::FileUrlCache is memory-only and clear() drops every URL` | | medium |
+| §11.6-2 | Private attachments use short-lived signed URLs, never persisted; stored files stay private and leave with the session | passing | `test/core/files/no_disk_persistence_test.dart::FileUrlCache is memory-only and clear() drops every URL`; `private_file_store_test.dart`; `sign_out_purge_test.dart`; backup exclusion in §11.7-3. Constitution 2.2.0 second-developer review pending | | medium |
 | §11.6-3 | Type and size are checked in the app before upload | passing | `test/core/files/upload_limits_test.dart` | | low |
 | §11.6-4 | The server repeats the type and size checks | blocked | Staging, 2026-11-29: support attachment checks deployed (S5); refusals covered by `onair-backend` `110_support_draft_uploads.test.sql` and the Worker tests. Production not deployed | P1, P2 | medium |
 | §11.6-5 | EXIF (including location) is stripped from photos | passing | `test/core/files/image_sanitizer_test.dart::re-encodes as JPEG at quality 80 within 2048 and strips EXIF` | | medium |

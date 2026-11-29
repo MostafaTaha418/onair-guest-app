@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:on_air/core/cache/json_file_cache.dart';
+import 'package:on_air/core/files/private_file_store.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
 import 'package:on_air/core/storage/secure_store.dart';
 import 'package:on_air/features/booking/data/payment_attempt_store.dart';
@@ -17,6 +18,8 @@ import 'package:on_air/features/notifications/domain/notifications_repository.da
 import 'package:on_air/features/stay/data/action_attempt_store.dart';
 import 'package:on_air/features/stay/data/mock_stay_server.dart';
 import 'package:on_air/features/stay/domain/stay_repository.dart';
+
+import 'fake_private_files.dart';
 
 /// The whole mock backend for booking tests: a [MockBookingServer] over the
 /// real JSON fixtures on disk, a controllable signal source, and the three
@@ -72,7 +75,16 @@ final class FakeBookingBackend {
         schema: 1,
       ),
     );
+    privateFiles = fileServer.store(
+      Directory(
+        '${_tempDirectory.path}${Platform.pathSeparator}private_files',
+      ),
+    );
   }
+
+  /// Counts what private photos cost: signed links and downloads.
+  final FakePrivateFileServer fileServer = FakePrivateFileServer();
+  late final PrivateFileStore privateFiles;
 
   late final MockListingsRepository listings;
   late final ControllableNotificationSignalSource signals;
@@ -111,6 +123,7 @@ final class FakeBookingBackend {
     ),
     RepositoryProvider<MockBookingServer?>.value(value: server),
     RepositoryProvider<StayRepository>.value(value: stay),
+    RepositoryProvider<PrivateFileStore>.value(value: privateFiles),
     RepositoryProvider<MockStayServer?>.value(value: stay),
     RepositoryProvider<ActionAttemptStore>.value(value: actionAttempts),
   ];

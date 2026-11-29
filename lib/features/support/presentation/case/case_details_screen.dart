@@ -9,7 +9,10 @@ import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/errors/error_message.dart';
 import 'package:on_air/core/files/attachment_picker.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
+import 'package:on_air/core/files/private_file_image.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
+import 'package:on_air/core/files/private_image_viewer.dart';
+import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
 import 'package:on_air/design_system/components/attachment_tile.dart';
 import 'package:on_air/design_system/components/booking_flow_kit.dart';
@@ -161,22 +164,61 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                 MessageSendState.sending => design.MessageSendState.sending,
                 MessageSendState.failed => design.MessageSendState.failed,
               },
-              attachments: [
-                for (final attachment in messages[i].attachments)
-                  AttachmentTile(
-                    kind: attachment.kind.name == 'pdf'
-                        ? AttachmentTileKind.pdf
-                        : AttachmentTileKind.image,
-                    name: attachment.kind.name,
-                    sizeLabel: '${(attachment.sizeBytes / 1024).ceil()} KB',
-                  ),
-              ],
+              attachments: _attachmentTiles(context, messages[i]),
             ),
           ],
           const SizedBox(height: Dimens.space16),
         ],
       ),
     );
+  }
+
+  static const double _photoSize = 120;
+
+  /// Photos show in the bubble and open full screen; a PDF is listed only.
+  List<Widget> _attachmentTiles(BuildContext context, CaseMessage message) {
+    final l10n = AppLocalizations.of(context);
+    final photos = [
+      for (final attachment in message.attachments)
+        if (attachment.kind == AttachmentKind.image) attachment.id,
+    ];
+    return [
+      for (final attachment in message.attachments)
+        if (attachment.kind == AttachmentKind.image)
+          AttachmentTile(
+            key: ValueKey(attachment.id),
+            kind: AttachmentTileKind.image,
+            // «Photo 1 of 2», what the screen reader says for the button.
+            name: l10n.claimEvidencePhoto(
+              '${photos.indexOf(attachment.id) + 1}',
+              '${photos.length}',
+            ),
+            sizeLabel: '${(attachment.sizeBytes / 1024).ceil()} KB',
+            size: _photoSize,
+            imageBuilder: (context) => Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => PrivateImageViewer.open(
+                  context,
+                  attachmentIds: photos,
+                  initialIndex: photos.indexOf(attachment.id),
+                ),
+                child: PrivateFileImage(
+                  attachmentId: attachment.id,
+                  logicalWidth: _photoSize,
+                ),
+              ),
+            ),
+          )
+        else
+          AttachmentTile(
+            key: ValueKey(attachment.id),
+            kind: AttachmentTileKind.pdf,
+            // Short enough for the tile at every text size.
+            name: 'PDF',
+            sizeLabel: '${(attachment.sizeBytes / 1024).ceil()} KB',
+          ),
+    ];
   }
 
   Widget? _bottom(BuildContext context, CaseDetailsReady ready) {

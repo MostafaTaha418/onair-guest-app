@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/files/attachment_picker.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
+import 'package:on_air/core/files/private_file_store.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
@@ -20,6 +22,7 @@ import 'package:on_air/features/support/presentation/case/case_details_screen.da
 import 'package:on_air/l10n/generated/app_localizations.dart';
 
 import '../../../helpers/fake_connectivity.dart';
+import '../../../helpers/fake_private_files.dart';
 import '../../../helpers/fake_support_files.dart';
 import '../../../helpers/fake_support_repository.dart';
 
@@ -81,6 +84,11 @@ void main() {
           ),
           RepositoryProvider<MockSupportServer?>.value(
             value: MockSupportServer(latency: Duration.zero),
+          ),
+          RepositoryProvider<PrivateFileStore>.value(
+            value: FakePrivateFileServer().store(
+              Directory.systemTemp.createTempSync('on_air_case_golden'),
+            ),
           ),
         ],
         child: BlocProvider<ConnectivityCubit>.value(
@@ -147,6 +155,7 @@ void main() {
                 pumpBeforeTest: (tester) async {
                   await tester.pump();
                   await tester.pump(const Duration(milliseconds: 300));
+                  await settlePrivateImages(tester);
                 },
                 builder: () => GoldenTestScenario(
                   name: '$stateName/$variant',

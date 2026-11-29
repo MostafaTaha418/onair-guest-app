@@ -5,7 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/errors/error_message.dart';
-import 'package:on_air/core/files/file_url_cache.dart';
+import 'package:on_air/core/files/private_file_image.dart';
+import 'package:on_air/core/files/private_image_viewer.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/design_system/components/amount_row.dart';
 import 'package:on_air/design_system/components/bottom_action_bar.dart';
@@ -22,7 +23,6 @@ import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/stay/domain/damage_claim.dart';
 import 'package:on_air/features/stay/presentation/claims/claim_texts.dart';
 import 'package:on_air/features/stay/presentation/claims/damage_claim_cubit.dart';
-import 'package:on_air/features/stay/presentation/claims/evidence_viewer.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
 
 final class DamageClaimScreen extends StatefulWidget {
@@ -40,9 +40,6 @@ final class DamageClaimScreen extends StatefulWidget {
 }
 
 final class _DamageClaimScreenState extends State<DamageClaimScreen> {
-  late final FileUrlCache _urls = FileUrlCache(
-    context.read(),
-  );
   final TextEditingController _note = TextEditingController();
 
   /// Set once the server accepted the guest's answer. Going back then pops
@@ -53,8 +50,6 @@ final class _DamageClaimScreenState extends State<DamageClaimScreen> {
 
   @override
   void dispose() {
-    // Evidence URLs are memory-only and die with the screen.
-    _urls.clear();
     _note.dispose();
     super.dispose();
   }
@@ -160,7 +155,6 @@ final class _DamageClaimScreenState extends State<DamageClaimScreen> {
             body: switch (state) {
               ClaimReady() || ClaimSubmitting() => _ReadyBody(
                 state: ready!,
-                urls: _urls,
                 noteController: _note,
               ),
               ClaimFailed() => ErrorView(
@@ -187,14 +181,9 @@ final class _DamageClaimScreenState extends State<DamageClaimScreen> {
 }
 
 final class _ReadyBody extends StatelessWidget {
-  const _ReadyBody({
-    required this.state,
-    required this.urls,
-    required this.noteController,
-  });
+  const _ReadyBody({required this.state, required this.noteController});
 
   final ClaimReady state;
-  final FileUrlCache urls;
   final TextEditingController noteController;
 
   @override
@@ -258,11 +247,8 @@ final class _ReadyBody extends StatelessWidget {
                       itemCount: claim.evidence.length,
                       separatorBuilder: (_, _) =>
                           const SizedBox(width: Dimens.space8),
-                      itemBuilder: (context, index) => _Thumb(
-                        evidence: claim.evidence,
-                        index: index,
-                        urls: urls,
-                      ),
+                      itemBuilder: (context, index) =>
+                          _Thumb(evidence: claim.evidence, index: index),
                     ),
                   ),
                 ],
@@ -344,32 +330,11 @@ final class _ReadyBody extends StatelessWidget {
   }
 }
 
-final class _Thumb extends StatefulWidget {
-  const _Thumb({
-    required this.evidence,
-    required this.index,
-    required this.urls,
-  });
+final class _Thumb extends StatelessWidget {
+  const _Thumb({required this.evidence, required this.index});
 
   final List<EvidenceRef> evidence;
   final int index;
-  final FileUrlCache urls;
-
-  @override
-  State<_Thumb> createState() => _ThumbState();
-}
-
-final class _ThumbState extends State<_Thumb> {
-  EvidenceRef get _ref => widget.evidence[widget.index];
-
-  late Future<Uri> _future = widget.urls.urlFor(_ref.attachmentId);
-
-  void _retry() {
-    widget.urls.invalidate(_ref.attachmentId);
-    setState(() {
-      _future = widget.urls.urlFor(_ref.attachmentId);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -380,70 +345,24 @@ final class _ThumbState extends State<_Thumb> {
       child: Semantics(
         button: true,
         label: l10n.claimEvidencePhoto(
-          '${widget.index + 1}',
-          '${widget.evidence.length}',
+          '${index + 1}',
+          '${evidence.length}',
         ),
         child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              fullscreenDialog: true,
-              builder: (_) => EvidenceViewer(
-                evidence: widget.evidence,
-                initialIndex: widget.index,
-                cache: widget.urls,
-              ),
-            ),
+          onTap: () => PrivateImageViewer.open(
+            context,
+            attachmentIds: [for (final ref in evidence) ref.attachmentId],
+            initialIndex: index,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Dimens.radiusField),
-            child: FutureBuilder<Uri>(
-              future: _future,
-              builder: (context, snapshot) {
-                final uri = snapshot.data;
-                if (uri == null) {
-                  if (snapshot.hasError) {
-                    return _ThumbError(onRetry: _retry);
-                  }
-                  return ColoredBox(
-                    color: context.colors['detailCard'],
-                    child: const SizedBox.expand(),
-                  );
-                }
-                return Image.network(
-                  uri.toString(),
-                  width: 96,
-                  height: 96,
-                  fit: BoxFit.cover,
-                  cacheWidth: (96 * MediaQuery.devicePixelRatioOf(context))
-                      .round(),
-                  errorBuilder: (_, _, _) => _ThumbError(onRetry: _retry),
-                );
-              },
+            child: PrivateFileImage(
+              attachmentId: evidence[index].attachmentId,
+              logicalWidth: 96,
             ),
           ),
         ),
       ),
     );
   }
-}
-
-final class _ThumbError extends StatelessWidget {
-  const _ThumbError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: context.colors['detailCard'],
-    child: SizedBox.expand(
-      child: Tooltip(
-        message: AppLocalizations.of(context).claimPhotoFailed,
-        child: IconButton(
-          tooltip: AppLocalizations.of(context).claimPhotoFailed,
-          onPressed: onRetry,
-          icon: const Icon(AppIcons.imageNotSupportedOutlined),
-        ),
-      ),
-    ),
-  );
 }

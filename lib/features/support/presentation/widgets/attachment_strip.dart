@@ -233,6 +233,8 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
   void _remove(String localId) {
     final item = _items.where((value) => value.localId == localId).firstOrNull;
     item?.cancelToken?.cancel();
+    final uploaded = item?.state.attachmentId;
+    if (uploaded != null) unawaited(widget.uploader.discard(uploaded));
     _removed.add(localId);
     _items = _items
         .where((value) => value.localId != localId)

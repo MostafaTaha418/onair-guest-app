@@ -5,6 +5,7 @@ import 'package:on_air/bootstrap.dart';
 import 'package:on_air/core/cache/json_file_cache.dart';
 import 'package:on_air/core/config/mock_backend.dart';
 import 'package:on_air/core/files/file_url_cache.dart';
+import 'package:on_air/core/files/private_file_store.dart';
 import 'package:on_air/core/push/push_token_source.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
 import 'package:on_air/core/storage/secure_store.dart';
@@ -58,6 +59,14 @@ Future<void> expectSignOutLeavesNothingPersonal({
   final files = _Files();
   final fileUrls = FileUrlCache(files);
   await fileUrls.urlFor('attachment');
+  final privateDirectory = Directory(
+    '${cacheDirectory.path}${Platform.pathSeparator}private_files',
+  );
+  final privateFiles = PrivateFileStore(
+    urls: fileUrls,
+    directory: () async => privateDirectory,
+  );
+  await privateFiles.keep('attachment', file.path);
 
   final devices = MockDeviceTokenRepository();
   await devices.registerDeviceToken(
@@ -67,6 +76,7 @@ Future<void> expectSignOutLeavesNothingPersonal({
   );
   expect(devices.registeredTokens, contains(_pushToken));
   expect(file.existsSync(), isTrue);
+  expect(privateDirectory.listSync(), hasLength(1));
 
   await SignOutService(
     devices: devices,
@@ -82,10 +92,16 @@ Future<void> expectSignOutLeavesNothingPersonal({
     actionAttempts: ActionAttemptStore(secureStore),
     signals: signals,
     fileUrls: fileUrls,
+    privateFiles: privateFiles,
   ).resetPersonalData();
 
   expect(devices.registeredTokens, isEmpty, reason: 'the device row');
   expect(file.existsSync(), isFalse, reason: 'the bookings cache');
+  expect(
+    privateDirectory.existsSync(),
+    isFalse,
+    reason: 'the private files',
+  );
   for (final key in personalKeys) {
     expect(await secureStore.read(key), isNull, reason: key);
   }

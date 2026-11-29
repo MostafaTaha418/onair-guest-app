@@ -21,6 +21,7 @@ import 'package:on_air/core/env/env_config.dart';
 import 'package:on_air/core/files/attachment_picker.dart';
 import 'package:on_air/core/files/file_url_cache.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
+import 'package:on_air/core/files/private_file_store.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/logging/app_logger.dart';
 import 'package:on_air/core/logging/crash_reporter.dart';
@@ -170,6 +171,7 @@ Future<void> bootstrap(String flavor) async {
   );
   final notificationPermission = backend.permission;
   final fileUrls = FileUrlCache(backend.stay);
+  final privateFiles = PrivateFileStore(urls: fileUrls);
   final pushPermissionCoordinator = PushPermissionCoordinator(
     permission: notificationPermission,
     devices: deviceRegistrationService,
@@ -235,9 +237,10 @@ Future<void> bootstrap(String flavor) async {
         ),
         RepositoryProvider<ImageSanitizer>.value(value: ImageSanitizer()),
         RepositoryProvider<PrivateFileUploader>.value(
-          value: backend.uploader,
+          value: backend.uploader.keepingCopiesIn(privateFiles),
         ),
         RepositoryProvider<FileUrlCache>.value(value: fileUrls),
+        RepositoryProvider<PrivateFileStore>.value(value: privateFiles),
         RepositoryProvider<FaqCache>.value(value: faqCache),
         RepositoryProvider<AccountRepository>.value(value: backend.account),
         RepositoryProvider<MockAccountServer?>.value(
@@ -272,6 +275,7 @@ Future<void> bootstrap(String flavor) async {
           actionAttempts: actionAttempts,
           signals: backend.signals,
           fileUrls: fileUrls,
+          privateFiles: privateFiles,
         ),
         deviceRegistrationService: deviceRegistrationService,
         uriLinkSource: uriLinkSource,
@@ -291,15 +295,17 @@ PersonalDataResetter personalDataPurge({
   required ActionAttemptStore actionAttempts,
   required NotificationSignalSource signals,
   required FileUrlCache fileUrls,
+  required PrivateFileStore privateFiles,
 }) => CompositePersonalDataResetter([
   bookingsCache.clear,
   paymentAttempts.clear,
   arrivalInstructions.clearAll,
   actionAttempts.clearAll,
   signals.stop,
-  // Private signed URLs live in memory only (T099); sign-out drops them with
-  // the rest of the personal data.
+  // Private signed URLs live in memory only (T099) and the private files in
+  // app storage; sign-out drops both with the rest of the personal data.
   () async => fileUrls.clear(),
+  privateFiles.clear,
 ]);
 
 /// Creates the crash reporter and routes uncaught errors to it. The guest's

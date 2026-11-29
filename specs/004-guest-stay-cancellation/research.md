@@ -139,6 +139,9 @@ Decisions behind [plan.md](plan.md). Sources: [spec.md](spec.md) and its Clarifi
 - **Alternatives considered**: Returning signed URLs inside the RPC was rejected, because the
   RPC cannot sign storage URLs safely and they would expire in the JSON cache.
 
+**Amended 2026-11-29 (constitution 2.2.0)**: evidence photos are now kept in app-private storage by
+`PrivateFileStore`, so each is downloaded once; sign-out deletes them. Signed URLs stay in memory.
+
 ## R8. Damage claim answer: written reason only
 
 - **Decision**:

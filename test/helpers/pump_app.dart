@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/cache/json_file_cache.dart';
 import 'package:on_air/core/config/app_config_repository.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
+import 'package:on_air/core/files/private_file_store.dart';
 import 'package:on_air/core/logging/app_logger.dart';
 import 'package:on_air/core/push/notification_permission.dart';
 import 'package:on_air/core/push/push_messages.dart';
@@ -115,6 +116,9 @@ extension PumpOnAirApp on WidgetTester {
             value: backend.actionRegistry ?? BookingActionRegistry.g2(),
           ),
           RepositoryProvider<StayRepository>.value(value: backend.stay),
+          RepositoryProvider<PrivateFileStore>.value(
+            value: backend.privateFiles,
+          ),
           RepositoryProvider<MockStayServer?>.value(value: backend.stay),
           RepositoryProvider<ActionAttemptStore>.value(
             value: backend.actionAttempts,
