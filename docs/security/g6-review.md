@@ -119,9 +119,9 @@ S5 was fixed afterwards.
 
 | id | severity | finding | waits on |
 |---|---|---|---|
-| S1 | low | An incomplete account is refused by `guest_quote_booking`, `guest_start_booking`, `common_create_support_case` and `common_update_profile` with `ACCOUNT_SUSPENDED`, not `PROFILE_INCOMPLETE`. Confirmed on Staging 2026-11-29 | 005 A7 |
-| S2 | medium | `guest_submit_review` checks booking ownership but not that the profile is active, so a suspended guest could still review | 007 V2 |
-| S3 | high | `guest_submit_review` takes three arguments and returns an id; the app sends an idempotency key and reads a review. Confirmed on Staging 2026-11-29: the app’s call fails with an internal error, so a guest cannot submit a review | 007 V2 |
+| S1 | low | An incomplete account is refused by `guest_quote_booking`, `guest_start_booking`, `common_create_support_case` and `common_update_profile` with `ACCOUNT_SUSPENDED`, not `PROFILE_INCOMPLETE`. Confirmed on Staging 2026-11-29; `guest_submit_review` answers `PROFILE_INCOMPLETE` since #47 | 005 A7 |
+| S2 | medium | `guest_submit_review` did not check that the profile is active. Fixed in `onair-backend` PR #48 (`4416ee5`), on Staging 2026-11-29 | P1 (Production) |
+| S3 | high | The app’s review call did not match the server (signature, answer, action name, refusal codes), so a guest could not submit a review. Fixed in `onair-backend` PR #48 (`4416ee5`) and app commit `cfa0e4a`; on Staging 2026-11-29 | P1 (Production) |
 | S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29 | 006 U5 |
 | S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed in `onair-backend` PR #42 (`ae94ee9`); migration and Worker (`6de66ca1`) on Staging 2026-11-29, image upload confirmed on the Infinix Note 50s | P1, P2 (Production) |
 | S6 | high | Retrying a payment while its link was still valid answered without `amount_minor` and `currency`, which the app and the contract require. Found by the isolation run; fixed in `onair-backend` PR #45 (`d358c44`), Worker `3fab0ba3` on Staging 2026-11-29, suite rerun passed | P2 (Production) |
@@ -139,7 +139,7 @@ S5 was fixed afterwards.
 | payment | foreign_id (quote) | no_state_change | 2026-11-29 Staging: pass | `payment_isolation_staging_test.dart::A cannot start a payment from B’s quote` |
 | payment | repeated_tap | single_session | 2026-11-29 Staging: pass (the first run failed on S6) | `payment_isolation_staging_test.dart::five taps with one attempt key open one payment session` |
 | booking | unlisted_action | no_state_change | 2026-11-29 Staging: pass | `payment_isolation_staging_test.dart::an action the server did not list is refused` |
-| review | foreign_id | refused_no_data | 2026-11-29 Staging: **fail** (S3); refused, nothing changed; server probe `NOT_FOUND` | `review_favorite_notification_isolation_staging_test.dart::A cannot read B’s reviews or review B’s booking` |
+| review | foreign_id | refused_no_data | 2026-11-29 Staging: pass (the first run failed on S3) | `review_favorite_notification_isolation_staging_test.dart::A cannot read B’s reviews or review B’s booking` |
 | favorite | foreign_id | no_state_change | 2026-11-29 Staging: pass | `review_favorite_notification_isolation_staging_test.dart::A cannot list, add or remove B’s favorites` |
 | notification | foreign_id | no_state_change | 2026-11-29 Staging: pass | `review_favorite_notification_isolation_staging_test.dart::A cannot read or mark B’s notifications` |
 | support_case | foreign_id | refused_no_data | 2026-11-29 Staging: pass | `support_isolation_staging_test.dart::A cannot read B’s case by id or in a list` |
@@ -154,7 +154,8 @@ S5 was fixed afterwards.
 Guests A and B are the seeded `test-guest-alternate` and `test-guest-whatsapp` accounts, signed in
 by email (`STAGING_TEST_EMAIL_*` / `PASSWORD_*` defines). 10 tests passed and 2 failed on server gaps
 (S3, S6). The payment suite was rerun after the S6 fix was deployed: its 4 tests passed, leaving
-11 passing and 1 failing (S3). Each payment run left one unpaid booking for guest A, which expires. The first run also left one
+11 passing and 1 failing (S3). After the S3 fix was deployed, the review, favorite and
+notification suite was rerun (3 passed), so all 12 tests have passed. Each payment run left one unpaid booking for guest A, which expires. The first run also left one
 support case for guest B; guest A’s name was restored.
 
 Not run: `incomplete_account_staging_test.dart`, since no `incomplete` account is seeded (P4). Its
