@@ -1,7 +1,7 @@
 # G6 Security Review — Guest Plan §11
 
 **Sign-off: not signed off** (2026-11-29). Open `high` rows are `blocked`: the Staging isolation run
-(P4), the device checks (T023, T024) and the Production items (P1, P2, P5) have not happened.
+(P4), the release log capture (T023) and the Production items (P1, P2, P5) have not happened.
 
 Statuses: `passing`, `fixed`, `blocked`, `accepted`. A `blocked` row names what it waits on: a
 P-item from [pilot-external-deltas.md](../../specs/008-guest-pilot-readiness/contracts/pilot-external-deltas.md),
@@ -15,7 +15,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.1-1 | Session kept only in Keychain / Keystore (`first_unlock_this_device`) | passing | `test/core/auth/secure_session_storage_test.dart`; manual 2026-11-29 `lib/core/auth/secure_session_storage.dart` | | high |
 | §11.1-2 | Token refresh, one retry on 401 | passing | `test/core/network/interceptors_test.dart::adds UUID v4 and bearer token; refreshes and retries one 401`, `::second 401 surfaces UNAUTHENTICATED without another refresh` | | medium |
 | §11.1-3 | Sign-out removes the session, device token, caches and personal state | fixed (F2) | `test/features/account_gate/application/sign_out_purge_test.dart`, `sign_out_service_test.dart`, `presentation/session_ended_test.dart::personal data resets only after sign-out cleanup` | | high |
-| §11.1-4 | The same on a real device (keystore and cache file) | blocked | `integration_test/sign_out_test.dart` written, not yet run on a device | T024 | medium |
+| §11.1-4 | The same on a real device (keystore and cache file) | passing | `integration_test/sign_out_test.dart::sign-out leaves nothing personal on the device`, passed on the Infinix Note 50s (Android 16, staging debug build) on 2026-11-29. The device row and the notification signal are asserted against fakes in the same run; the server side of the row is §11.1-6/7 | | medium |
 | §11.1-5 | Refresh failure signs out, says so, and returns to the same screen | passing | `test/features/account_gate/presentation/session_ended_test.dart` | | medium |
 | §11.1-6 | 30-day idle expiry and server-side session termination | blocked | Server behaviour; not verified from the app | P1 | medium |
 | §11.1-7 | Active sessions can be listed and ended | blocked | App side: `test/features/account/presentation/security_cubit_test.dart`. Server side (006 U6) not verified on Staging | P1 | medium |
@@ -72,7 +72,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.6-1 | Listing images are public CDN links to published media only | blocked | Server and CDN behaviour | P1 | medium |
 | §11.6-2 | Private attachments use short-lived signed URLs, never persisted | passing | `test/core/files/no_disk_persistence_test.dart::FileUrlCache is memory-only and clear() drops every URL` | | medium |
 | §11.6-3 | Type and size are checked in the app before upload | passing | `test/core/files/upload_limits_test.dart` | | low |
-| §11.6-4 | The server repeats the type and size checks | blocked | Worker behaviour | P2 | medium |
+| §11.6-4 | The server repeats the type and size checks | blocked | Support attachments were not implemented on the server (S5). Fix with tests on `onair-backend` branch `fix/guest-support-attachments` (`c604d0d`), not yet deployed | P2, 006 U2 | medium |
 | §11.6-5 | EXIF (including location) is stripped from photos | passing | `test/core/files/image_sanitizer_test.dart::re-encodes as JPEG at quality 80 within 2048 and strips EXIF` | | medium |
 
 ## §11.7 Build hardening
@@ -91,7 +91,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | id | requirement | status | evidence | blockedBy | severity |
 |---|---|---|---|---|---|
 | §11.8-1 | No location permission | passing | `tool/audit_permissions.py` on the merged production manifest and `ios/Runner/Info.plist`, manual 2026-11-29. The built iOS plist is checked in the release workflow (T036) | | high |
-| §11.8-2 | No permission the app does not use | fixed (F5) | Same audit. Secure storage without the removed biometric permissions is not yet run on a device (T024) | | medium |
+| §11.8-2 | No permission the app does not use | fixed (F5) | Same audit. Secure storage writes, reads and deletes without the removed biometric permissions: `sign_out_test.dart` on the Infinix Note 50s, 2026-11-29 | | medium |
 | §11.8-3 | No ad tracking | passing | `AD_ID` removed and audited; no analytics package in `pubspec.yaml`, manual 2026-11-29 | | high |
 | §11.8-4 | The privacy policy names the Meta/WhatsApp phone use and the hashed device id | blocked | Policy text not published | P8 | high |
 | §11.8-5 | Privacy manifest and Data safety match what the app does | blocked | Not written yet | T056–T059, P7 | high |
@@ -121,7 +121,8 @@ Read on 2026-11-29 from the local `onair-backend` checkout (`request/35-staff-ad
 | S1 | low | An incomplete account is refused by `guest_quote_booking`, `guest_start_booking`, `common_create_support_case` and `common_update_profile` with `ACCOUNT_SUSPENDED`, not `PROFILE_INCOMPLETE` | 005 A7 |
 | S2 | medium | `guest_submit_review` checks booking ownership but not that the profile is active, so a suspended guest could still review | 007 V2 |
 | S3 | medium | `guest_submit_review` takes three arguments and returns an id; the app sends an idempotency key and reads a review | 007 V2 |
-| S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work | 006 U5 |
+| S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29 | 006 U5 |
+| S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed on `fix/guest-support-attachments`; needs the migration and the Worker deployed | 006 U2 |
 
 ## Isolation cases
 
