@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/errors/error_message.dart';
+import 'package:on_air/core/time/relative_time.dart';
 import 'package:on_air/design_system/components/booking_flow_kit.dart';
 import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
@@ -526,9 +527,10 @@ final class _CaseCard extends StatelessWidget {
                           _MetaLine(
                             icon: Icons.schedule,
                             text: l10n.supportLastUpdate(
-                              supportRelativeTime(
+                              relativeTimeLabel(
                                 item.lastActivityAt,
                                 now?.call() ?? DateTime.now(),
+                                l10n,
                               ),
                             ),
                           ),

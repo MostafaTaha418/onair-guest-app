@@ -618,6 +618,7 @@
   },
   "bookingMsgCheckedIn": "نتمنى لك إقامة سعيدة.",
   "bookingMsgCompleted": "اكتملت إقامتك. شاركنا رأيك!",
+  "bookingMsgCompletedNoReview": "اكتملت إقامتك.",
   "bookingMsgRejected": "اعتذر المالك عن قبول الطلب. سيتم رد كامل المبلغ ({amount}). سيتواصل معك فريق OnAir وقد يقترح بديلًا إن رغبت.",
   "@bookingMsgRejected": {
     "placeholders": {
@@ -709,7 +710,7 @@
       }
     }
   },
-  "notificationsDaysAgo": "من {count} أيام",
+  "notificationsDaysAgo": "{count, plural, =1{من يوم} =2{من يومين} few{من {count} أيام} other{من {count} يوم}}",
   "@notificationsDaysAgo": {
     "placeholders": {
       "count": {
@@ -717,7 +718,7 @@
       }
     }
   },
-  "notificationsWeeksAgo": "من {count} أسابيع",
+  "notificationsWeeksAgo": "{count, plural, =1{من أسبوع} =2{من أسبوعين} few{من {count} أسابيع} other{من {count} أسبوع}}",
   "@notificationsWeeksAgo": {
     "placeholders": {
       "count": {

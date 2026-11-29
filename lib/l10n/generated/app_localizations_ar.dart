@@ -1106,6 +1106,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingMsgCompleted => 'اكتملت إقامتك. شاركنا رأيك!';
 
   @override
+  String get bookingMsgCompletedNoReview => 'اكتملت إقامتك.';
+
+  @override
   String bookingMsgRejected(String amount) {
     return 'اعتذر المالك عن قبول الطلب. سيتم رد كامل المبلغ ($amount). سيتواصل معك فريق OnAir وقد يقترح بديلًا إن رغبت.';
   }
@@ -1290,12 +1293,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notificationsDaysAgo(int count) {
-    return 'من $count أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count يوم',
+      few: 'من $count أيام',
+      two: 'من يومين',
+      one: 'من يوم',
+    );
+    return '$_temp0';
   }
 
   @override
   String notificationsWeeksAgo(int count) {
-    return 'من $count أسابيع';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count أسبوع',
+      few: 'من $count أسابيع',
+      two: 'من أسبوعين',
+      one: 'من أسبوع',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -532,6 +532,7 @@
   "bookingMsgConfirmedWithRemaining": "Your booking is confirmed! {amount} must be paid before check-in.",
   "bookingMsgCheckedIn": "Enjoy your stay.",
   "bookingMsgCompleted": "Your stay is complete. Tell us how it went!",
+  "bookingMsgCompletedNoReview": "Your stay is complete.",
   "bookingMsgRejected": "The owner declined. You will get a full refund ({amount}). The OnAir team may contact you with an alternative.",
   "bookingMsgExpired": "The owner did not reply within 24 hours. You will get a full refund ({amount}).",
   "bookingMsgCancelled": "The booking was cancelled.",
@@ -602,7 +603,7 @@
       }
     }
   },
-  "notificationsDaysAgo": "{count} days ago",
+  "notificationsDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "@notificationsDaysAgo": {
     "placeholders": {
       "count": {
@@ -610,7 +611,7 @@
       }
     }
   },
-  "notificationsWeeksAgo": "{count} weeks ago",
+  "notificationsWeeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
   "@notificationsWeeksAgo": {
     "placeholders": {
       "count": {

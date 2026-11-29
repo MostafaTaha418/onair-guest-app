@@ -8,6 +8,7 @@ import 'package:on_air/core/errors/error_message.dart';
 import 'package:on_air/core/files/private_file_image.dart';
 import 'package:on_air/core/files/private_image_viewer.dart';
 import 'package:on_air/core/money/money.dart';
+import 'package:on_air/design_system/components/above_keyboard.dart';
 import 'package:on_air/design_system/components/amount_row.dart';
 import 'package:on_air/design_system/components/bottom_action_bar.dart';
 import 'package:on_air/design_system/components/info_banner.dart';
@@ -108,24 +109,28 @@ final class _DamageClaimScreenState extends State<DamageClaimScreen> {
             bottomNavigationBar: ready == null || !ready.canRespond
                 ? null
                 : ready.disputeOpen
-                ? SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.all(Dimens.space12),
-                      child: OutlinedButton(
-                        key: const ValueKey('claim-send-dispute'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: context.colors.errorText,
-                          side: BorderSide(color: context.colors.errorText),
-                          minimumSize: const Size.fromHeight(
-                            Dimens.minTouchTarget,
-                          ),
+                ? AboveKeyboard(
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.all(
+                          Dimens.space12,
                         ),
-                        onPressed: submitting
-                            ? null
-                            : () => context.read<DamageClaimCubit>().dispute(
-                                _note.text,
-                              ),
-                        child: Text(l10n.claimDisputeSend),
+                        child: OutlinedButton(
+                          key: const ValueKey('claim-send-dispute'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: context.colors.errorText,
+                            side: BorderSide(color: context.colors.errorText),
+                            minimumSize: const Size.fromHeight(
+                              Dimens.minTouchTarget,
+                            ),
+                          ),
+                          onPressed: submitting
+                              ? null
+                              : () => context.read<DamageClaimCubit>().dispute(
+                                  _note.text,
+                                ),
+                          child: Text(l10n.claimDisputeSend),
+                        ),
                       ),
                     ),
                   )

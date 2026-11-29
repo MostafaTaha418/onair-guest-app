@@ -210,6 +210,38 @@ void main() {
     expect(files.downloads, 3);
   });
 
+  for (final (name, size, keyboard) in [
+    ('portrait', const Size(400, 800), 320.0),
+    ('landscape', const Size(800, 360), 220.0),
+  ]) {
+    testWidgets('the reply box stays above the keyboard in $name', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester);
+      await tester.pump();
+
+      // Rotating and opening the keyboard happen once the conversation and its
+      // reply box are there.
+      tester.view.physicalSize = size;
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pump();
+
+      final top = size.height - keyboard;
+      expect(
+        tester.getRect(find.byIcon(Icons.send_rounded)).bottom,
+        lessThanOrEqualTo(top),
+      );
+      expect(
+        tester.getRect(find.byType(TextField)).bottom,
+        lessThanOrEqualTo(top),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('shows loading then conversation success', (tester) async {
     await pump(tester);
     expect(find.byType(LoadingView), findsOneWidget);

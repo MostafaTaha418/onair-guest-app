@@ -14,6 +14,7 @@ import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/files/private_image_viewer.dart';
 import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
+import 'package:on_air/design_system/components/above_keyboard.dart';
 import 'package:on_air/design_system/components/attachment_tile.dart';
 import 'package:on_air/design_system/components/booking_flow_kit.dart';
 import 'package:on_air/design_system/components/message_bubble.dart' as design;
@@ -87,7 +88,9 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
               ],
             ),
             body: _body(context, state),
-            bottomNavigationBar: ready != null ? _bottom(context, ready) : null,
+            bottomNavigationBar: ready != null
+                ? AboveKeyboard(child: _bottom(context, ready))
+                : null,
           );
         },
       );
@@ -221,7 +224,7 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
     ];
   }
 
-  Widget? _bottom(BuildContext context, CaseDetailsReady ready) {
+  Widget _bottom(BuildContext context, CaseDetailsReady ready) {
     final l10n = AppLocalizations.of(context);
     final supportCase = ready.details.supportCase;
     if (supportCase.status == CaseStatus.closed) {

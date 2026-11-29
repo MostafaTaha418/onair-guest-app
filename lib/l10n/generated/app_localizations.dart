@@ -1958,6 +1958,12 @@ abstract class AppLocalizations {
   /// **'اكتملت إقامتك. شاركنا رأيك!'**
   String get bookingMsgCompleted;
 
+  /// No description provided for @bookingMsgCompletedNoReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت إقامتك.'**
+  String get bookingMsgCompletedNoReview;
+
   /// No description provided for @bookingMsgRejected.
   ///
   /// In ar, this message translates to:
@@ -2297,13 +2303,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsDaysAgo.
   ///
   /// In ar, this message translates to:
-  /// **'من {count} أيام'**
+  /// **'{count, plural, =1{من يوم} =2{من يومين} few{من {count} أيام} other{من {count} يوم}}'**
   String notificationsDaysAgo(int count);
 
   /// No description provided for @notificationsWeeksAgo.
   ///
   /// In ar, this message translates to:
-  /// **'من {count} أسابيع'**
+  /// **'{count, plural, =1{من أسبوع} =2{من أسبوعين} few{من {count} أسابيع} other{من {count} أسبوع}}'**
   String notificationsWeeksAgo(int count);
 
   /// No description provided for @notificationsEmpty.

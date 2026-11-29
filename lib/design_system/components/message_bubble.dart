@@ -51,19 +51,23 @@ final class MessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isGuest)
-            Text(
-              l10n.supportOnAir,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: colors.primary,
-                fontWeight: FontWeight.w700,
+            ExcludeSemantics(
+              child: Text(
+                l10n.supportOnAir,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           if (!isGuest) const SizedBox(height: Dimens.space4),
-          Text(
-            body,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: foreground),
+          ExcludeSemantics(
+            child: Text(
+              body,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: foreground),
+            ),
           ),
           if (attachments.isNotEmpty) ...[
             const SizedBox(height: Dimens.space8),
@@ -77,12 +81,14 @@ final class MessageBubble extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                timeLabel,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: isGuest
-                      ? colors.onPrimary.withValues(alpha: .78)
-                      : colors.textSecondary,
+              ExcludeSemantics(
+                child: Text(
+                  timeLabel,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: isGuest
+                        ? colors.onPrimary.withValues(alpha: .78)
+                        : colors.textSecondary,
+                  ),
                 ),
               ),
               if (sendState == MessageSendState.sending) ...[

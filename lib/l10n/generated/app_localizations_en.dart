@@ -1113,6 +1113,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your stay is complete. Tell us how it went!';
 
   @override
+  String get bookingMsgCompletedNoReview => 'Your stay is complete.';
+
+  @override
   String bookingMsgRejected(String amount) {
     return 'The owner declined. You will get a full refund ($amount). The OnAir team may contact you with an alternative.';
   }
@@ -1298,12 +1301,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationsDaysAgo(int count) {
-    return '$count days ago';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
   }
 
   @override
   String notificationsWeeksAgo(int count) {
-    return '$count weeks ago';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks ago',
+      one: '1 week ago',
+    );
+    return '$_temp0';
   }
 
   @override

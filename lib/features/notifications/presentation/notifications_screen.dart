@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:on_air/core/errors/error_message.dart';
-import 'package:on_air/core/time/cairo_time.dart';
+import 'package:on_air/core/time/relative_time.dart';
 import 'package:on_air/design_system/components/notice_card.dart';
 import 'package:on_air/design_system/components/skeletons.dart';
 import 'package:on_air/design_system/components/state_views.dart';
@@ -405,7 +404,7 @@ final class _NotificationCard extends StatelessWidget {
                         ),
                         const SizedBox(width: Dimens.space8),
                         Text(
-                          _relativeTime(item.createdAt, now, l10n),
+                          relativeTimeLabel(item.createdAt, now, l10n),
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
                                 color: colors.textSecondary,
@@ -469,27 +468,6 @@ final class _NotificationCard extends StatelessWidget {
     colors['settingsBlueBg'],
     colors['settingsBlueIcon'],
   );
-}
-
-String _relativeTime(DateTime date, DateTime now, AppLocalizations l10n) {
-  final elapsed = now.difference(date);
-  if (elapsed.isNegative || elapsed.inMinutes < 1) {
-    return l10n.notificationsJustNow;
-  }
-  if (elapsed.inHours < 1) {
-    return l10n.notificationsMinutesAgo(elapsed.inMinutes);
-  }
-  if (elapsed.inDays < 1) {
-    return l10n.notificationsHoursAgo(elapsed.inHours);
-  }
-  if (elapsed.inDays < 7) return l10n.notificationsDaysAgo(elapsed.inDays);
-  if (elapsed.inDays < 28) {
-    return l10n.notificationsWeeksAgo(elapsed.inDays ~/ 7);
-  }
-  return DateFormat(
-    'd MMM – HH:mm',
-    l10n.localeName,
-  ).format(CairoTime.inCairo(date));
 }
 
 final class _NotificationsSkeleton extends StatelessWidget {

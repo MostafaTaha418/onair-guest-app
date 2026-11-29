@@ -2,6 +2,7 @@ import 'package:on_air/core/money/money.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
 import 'package:on_air/design_system/components/acknowledgement_tracker.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
+import 'package:on_air/features/bookings/domain/booking_action.dart';
 import 'package:on_air/features/bookings/domain/booking_details.dart';
 import 'package:on_air/features/bookings/domain/booking_status.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -111,7 +112,10 @@ String bookingStatusMessage(BookingDetails details, AppLocalizations l10n) {
             )
           : l10n.bookingMsgConfirmed,
     BookingStatus.checkedIn => l10n.bookingMsgCheckedIn,
-    BookingStatus.completed => l10n.bookingMsgCompleted,
+    BookingStatus.completed =>
+      details.availableActions.contains(BookingActionCode.submitReview.value)
+          ? l10n.bookingMsgCompleted
+          : l10n.bookingMsgCompletedNoReview,
     BookingStatus.rejected => l10n.bookingMsgRejected(
       MoneyFormatter().format(details.paid),
     ),

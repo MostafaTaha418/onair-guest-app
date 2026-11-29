@@ -7,6 +7,7 @@ import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/errors/error_message.dart';
 import 'package:on_air/core/money/money.dart';
+import 'package:on_air/design_system/components/above_keyboard.dart';
 import 'package:on_air/design_system/components/amount_row.dart';
 import 'package:on_air/design_system/components/info_banner.dart';
 import 'package:on_air/design_system/components/notice_card.dart';
@@ -225,35 +226,37 @@ final class _CancelBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(Dimens.space12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            OutlinedButton(
-              key: const ValueKey('cancel-confirm'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: context.colors.errorText,
-                side: BorderSide(color: context.colors.errorText),
-                minimumSize: const Size.fromHeight(Dimens.minTouchTarget),
+    return AboveKeyboard(
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(Dimens.space12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton(
+                key: const ValueKey('cancel-confirm'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.colors.errorText,
+                  side: BorderSide(color: context.colors.errorText),
+                  minimumSize: const Size.fromHeight(Dimens.minTouchTarget),
+                ),
+                onPressed: submitting ? null : () => _confirm(context),
+                child: submitting
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.actionCancelBooking),
               ),
-              onPressed: submitting ? null : () => _confirm(context),
-              child: submitting
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.actionCancelBooking),
-            ),
-            TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size(64, Dimens.minTouchTarget),
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(64, Dimens.minTouchTarget),
+                ),
+                onPressed: () => context.pop(false),
+                child: Text(l10n.cancelKeep),
               ),
-              onPressed: () => context.pop(false),
-              child: Text(l10n.cancelKeep),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
