@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/core/time/date_only.dart';
 import 'package:on_air/core/time/stay_range.dart';
+import 'package:on_air/features/bookings/domain/booking_action.dart';
 import 'package:on_air/features/bookings/domain/booking_parts.dart';
 import 'package:on_air/features/bookings/domain/booking_status.dart';
 import 'package:on_air/features/bookings/domain/booking_stay_parts.dart';
@@ -86,7 +87,7 @@ final class BookingDetails {
     accessInstructions: json['access_instructions'] as String?,
     availableActions: [
       for (final code in json['available_actions'] as List? ?? const [])
-        code as String,
+        bookingActionFromWire(code as String),
     ],
     events: [
       for (final raw in json['events'] as List? ?? const [])

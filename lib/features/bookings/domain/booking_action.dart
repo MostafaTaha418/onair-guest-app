@@ -30,6 +30,11 @@ final class BookingActionCode {
   int get hashCode => value.hashCode;
 }
 
+/// The server's name for an action, in the app's codes. The backend lists
+/// «write a review» as `write_review`.
+String bookingActionFromWire(String code) =>
+    code == 'write_review' ? BookingActionCode.submitReview.value : code;
+
 /// Which action codes this phase can act on. G3/G5 add their codes to
 /// `supported`; nothing else changes (FR-023). Codes outside `supported` are
 /// dropped silently — no disabled button, no "coming soon".

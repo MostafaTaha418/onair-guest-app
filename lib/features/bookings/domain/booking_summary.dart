@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:on_air/core/time/date_only.dart';
 import 'package:on_air/core/time/stay_range.dart';
+import 'package:on_air/features/bookings/domain/booking_action.dart';
 import 'package:on_air/features/bookings/domain/booking_status.dart';
 import 'package:on_air/features/listings/domain/listing_image.dart';
 
@@ -49,7 +50,7 @@ final class BookingSummary {
     createdAt: DateTime.parse(json['created_at'] as String),
     availableActions: [
       for (final action in json['available_actions'] as List? ?? const [])
-        action as String,
+        bookingActionFromWire(action as String),
     ],
   );
 

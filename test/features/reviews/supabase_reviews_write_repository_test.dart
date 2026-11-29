@@ -38,6 +38,35 @@ void main() {
     expect(review.status, ReviewStatus.pending);
   });
 
+  for (final (raised, reason, expected) in [
+    ('REVIEW_NOT_ALLOWED', 'already_reviewed', ErrorCode.alreadyReviewed),
+    ('REVIEW_NOT_ALLOWED', 'not_completed', ErrorCode.checkoutNotConfirmed),
+    ('VALIDATION_FAILED', 'comment_too_short', ErrorCode.commentTooShort),
+    ('VALIDATION_FAILED', 'comment_too_long', ErrorCode.commentTooLong),
+  ]) {
+    test('reads the reason «$reason» of «$raised»', () async {
+      final repository = SupabaseReviewsWriteRepository(
+        rpc: (_, _) async => throw PostgrestException(
+          message: raised,
+          code: 'P0001',
+          details: '{"reason":"$reason"}',
+        ),
+      );
+
+      await expectLater(
+        repository.submit(
+          bookingId: 'booking',
+          rating: 4,
+          comment: 'x',
+          idempotencyKey: 'key',
+        ),
+        throwsA(
+          isA<AppFailure>().having((f) => f.error.code, 'code', expected),
+        ),
+      );
+    });
+  }
+
   for (final (raised, expected) in [
     ('ALREADY_REVIEWED', ErrorCode.alreadyReviewed),
     ('CHECKOUT_NOT_CONFIRMED', ErrorCode.checkoutNotConfirmed),
