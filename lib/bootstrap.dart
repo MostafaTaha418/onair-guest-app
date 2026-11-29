@@ -23,6 +23,8 @@ import 'package:on_air/core/files/file_url_cache.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
+import 'package:on_air/core/logging/crashlytics_crash_reporter.dart';
 import 'package:on_air/core/network/dio_factory.dart';
 import 'package:on_air/core/network/supabase_token_source.dart';
 import 'package:on_air/core/network/user_agent.dart';
@@ -95,14 +97,22 @@ Future<void> bootstrap(String flavor) async {
   }
   CairoTime.initialize();
   final logger = AppLogger();
-  FlutterError.onError = (details) {
-    logger.error('${details.exception}\n${details.stack}');
-    FlutterError.presentError(details);
-  };
-  PlatformDispatcher.instance.onError = (error, stack) {
-    logger.error('$error\n$stack');
-    return true;
-  };
+  _routeErrors(logger, const NoopCrashReporter());
+  const appSettingsStore = AppSettingsStore();
+  if (environment.backendMode == BackendMode.remote) {
+    // Native Firebase configuration is supplied by the flavor-specific
+    // google-services.json / GoogleService-Info.plist. This reuses Android's
+    // auto-created [DEFAULT] app and lets Apple initialize from its plist;
+    // supplying generated options here duplicates [DEFAULT] in Android
+    // release.
+    await Firebase.initializeApp();
+  }
+  final crashReporter = await startCrashReporting(
+    backendMode: environment.backendMode,
+    flavor: environment.flavor,
+    store: appSettingsStore,
+    logger: logger,
+  );
   final backend = switch (environment.backendMode) {
     BackendMode.remote => await _remoteBackend(environment),
     BackendMode.mock => _mockBackend(),
@@ -112,7 +122,6 @@ Future<void> bootstrap(String flavor) async {
       ? SupabaseFavoritesRepository(Supabase.instance.client)
       : MemoryFavoritesRepository();
   final configSource = backend.config;
-  const appSettingsStore = AppSettingsStore();
   final authRepository = backend.auth;
   final pushTokens = backend.pushTokens;
   final devices = backend.devices;
@@ -166,6 +175,7 @@ Future<void> bootstrap(String flavor) async {
       providers: [
         RepositoryProvider<EnvConfig>.value(value: environment),
         RepositoryProvider<AppLogger>.value(value: logger),
+        RepositoryProvider<CrashReporter>.value(value: crashReporter),
         // Needed later by the mock OTP server (US5) and the send interceptor.
         RepositoryProvider<DeviceIdentity>.value(value: deviceIdentity),
         RepositoryProvider<PhoneVerificationRepository>.value(
@@ -269,6 +279,51 @@ Future<void> bootstrap(String flavor) async {
   );
 }
 
+/// Creates the crash reporter and routes uncaught errors to it. The guest's
+/// preference is read before anything can be sent, and mock mode never
+/// reaches Crashlytics (contracts/crash-reporting.md). Remote mode needs
+/// Firebase to be initialized first.
+@visibleForTesting
+Future<CrashReporter> startCrashReporting({
+  required BackendMode backendMode,
+  required String flavor,
+  required AppSettingsStore store,
+  required AppLogger logger,
+  CrashlyticsClient Function() client = FirebaseCrashlyticsClient.new,
+}) async {
+  final CrashReporter reporter;
+  if (backendMode == BackendMode.mock) {
+    reporter = const NoopCrashReporter();
+  } else {
+    reporter = CrashlyticsCrashReporter(client: client(), flavor: flavor);
+    try {
+      await reporter.setEnabled((await store.read()).crashReportsEnabled);
+    } on Object catch (error) {
+      // The app starts anyway; the reporter stays off.
+      logger.warning('Crash reporting did not start: ${error.runtimeType}');
+    }
+  }
+  _routeErrors(logger, reporter);
+  return reporter;
+}
+
+void _routeErrors(AppLogger logger, CrashReporter reporter) {
+  FlutterError.onError = (details) {
+    logger.error('${details.exception}\n${details.stack}');
+    reporter.record(
+      details.exception,
+      details.stack ?? StackTrace.current,
+      fatal: true,
+    );
+    FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    logger.error('$error\n$stack');
+    reporter.record(error, stack, fatal: true);
+    return true;
+  };
+}
+
 /// The repositories the app runs on, chosen by `BACKEND_MODE`
 /// (Guest Plan §2.6). Screens only see the interfaces.
 typedef _Backend = ({
@@ -299,11 +354,6 @@ typedef _Backend = ({
 });
 
 Future<_Backend> _remoteBackend(EnvConfig environment) async {
-  // Native Firebase configuration is supplied by the flavor-specific
-  // google-services.json / GoogleService-Info.plist. This reuses Android's
-  // auto-created [DEFAULT] app and lets Apple initialize from its plist;
-  // supplying generated options here duplicates [DEFAULT] in Android release.
-  await Firebase.initializeApp();
   // Play Integrity / App Attest protect the WhatsApp OTP send route (R3);
   // debug builds use the debug providers so emulators can run.
   await FirebaseAppCheck.instance.activate(

@@ -1,3 +1,4 @@
+import 'package:on_air/app/settings/app_settings_store.dart';
 import 'package:on_air/core/config/app_config_repository.dart';
 import 'package:on_air/core/push/push_token_source.dart';
 import 'package:on_air/features/account_gate/data/device_repository.dart';
@@ -66,6 +67,8 @@ final class SignOutService implements SignOutCoordinator {
     'last_search_v1',
     // The push sheet shows once per install; it holds no personal data.
     PushPermissionCoordinator.askedKey,
+    // A crash report opt-out belongs to the device, not to the account.
+    AppSettingsStore.crashReportsKey,
   };
 
   final DeviceTokenRepository devices;

@@ -1,0 +1,121 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:on_air/app/settings/app_settings_store.dart';
+import 'package:on_air/bootstrap.dart';
+import 'package:on_air/core/env/env_config.dart';
+import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fake_crashlytics_client.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeCrashlyticsClient client;
+  late List<String> logged;
+  late FlutterExceptionHandler? flutterHandler;
+  late ErrorCallback? platformHandler;
+  late DebugPrintCallback printer;
+
+  setUp(() {
+    client = FakeCrashlyticsClient();
+    logged = [];
+    flutterHandler = FlutterError.onError;
+    platformHandler = PlatformDispatcher.instance.onError;
+    // FlutterError.presentError dumps the thrown test errors.
+    printer = debugPrint;
+    debugPrint = (_, {wrapWidth}) {};
+  });
+
+  tearDown(() {
+    FlutterError.onError = flutterHandler;
+    PlatformDispatcher.instance.onError = platformHandler;
+    debugPrint = printer;
+  });
+
+  Future<CrashReporter> start({BackendMode mode = BackendMode.remote}) =>
+      startCrashReporting(
+        backendMode: mode,
+        flavor: 'staging',
+        store: const AppSettingsStore(),
+        logger: AppLogger(sink: logged.add),
+        client: () => client,
+      );
+
+  Future<void> throwBothWays() async {
+    FlutterError.onError!(
+      FlutterErrorDetails(
+        exception: StateError('widget'),
+        stack: StackTrace.current,
+      ),
+    );
+    final handled = PlatformDispatcher.instance.onError!(
+      StateError('async'),
+      StackTrace.current,
+    );
+    expect(handled, isTrue);
+    await pumpEventQueue();
+  }
+
+  test('an opted-out guest sends nothing, before or after an error', () async {
+    SharedPreferences.setMockInitialValues({'crash_reports_enabled': false});
+
+    await start();
+    await pumpEventQueue();
+    expect(client.sends, isEmpty);
+    expect(client.collection, [false]);
+
+    await throwBothWays();
+
+    expect(client.sends, isEmpty);
+    expect(client.collection, [false]);
+    expect(logged.join(), contains('widget'));
+    expect(logged.join(), contains('async'));
+  });
+
+  test('by default uncaught errors are fatal reports', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    await start();
+    await throwBothWays();
+
+    expect(client.collection, [true]);
+    expect(client.keys, [('flavor', 'staging')]);
+    expect(client.errors.map((error) => error.fatal), [true, true]);
+    expect(client.errors.first.text, contains('widget'));
+    expect(client.errors.last.text, contains('async'));
+    expect(logged, hasLength(2));
+  });
+
+  test('an unreadable preference leaves reporting off', () async {
+    await startCrashReporting(
+      backendMode: BackendMode.remote,
+      flavor: 'staging',
+      store: AppSettingsStore(
+        preferences: () async => throw StateError('storage'),
+      ),
+      logger: AppLogger(sink: logged.add),
+      client: () => client,
+    );
+    await throwBothWays();
+
+    expect(client.calls, isEmpty);
+  });
+
+  test('mock mode never creates the client', () async {
+    final reporter = await startCrashReporting(
+      backendMode: BackendMode.mock,
+      flavor: 'staging',
+      store: const AppSettingsStore(),
+      logger: AppLogger(sink: logged.add),
+      client: () => fail('mock mode must not reach Crashlytics'),
+    );
+    await throwBothWays();
+
+    expect(reporter, isA<NoopCrashReporter>());
+    expect(logged, hasLength(2));
+  });
+}

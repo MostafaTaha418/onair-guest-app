@@ -92,6 +92,8 @@ void main() {
         'last_search_v1',
         // The push sheet's once-per-install flag (US5, T089).
         PushPermissionCoordinator.askedKey,
+        // The crash report opt-out (G6).
+        'crash_reports_enabled',
       });
     },
   );

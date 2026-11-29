@@ -10,7 +10,10 @@ final class AppLogger {
   final bool _release;
   final void Function(String) _sink;
 
-  static final _phone = RegExp(r'(?<!\d)(?:\+20|0)1[0125]\d{8}(?!\d)');
+  // The auth server also writes a phone as 2010… with no plus sign.
+  static final _phone = RegExp(
+    r'(?<!\d)(?:\+20|0020|20|0)1[0125]\d{8}(?!\d)',
+  );
   static final _email = RegExp(
     r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b',
   );
