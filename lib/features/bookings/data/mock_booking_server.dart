@@ -204,8 +204,22 @@ final class MockBookingServer
     return BookingDetails.fromJson({
       ...json,
       'access_instructions': visible ? json['access_instructions'] : null,
+      // Contract V3: the server alone says whether a review may be sent.
+      'available_actions': [
+        ...?(json['available_actions'] as List?),
+        if (acceptsReview(json)) 'submit_review',
+      ],
     });
   });
+
+  /// Mock-only mark that a rejected review may be sent again.
+  static const reviewResubmitKey = 'mock_review_resubmit';
+
+  /// A confirmed check-out with no review, or with a rejected one the mock
+  /// allows to be redone (contracts V2 and V3).
+  static bool acceptsReview(Map<String, dynamic> booking) =>
+      booking['status'] == 'completed' &&
+      (booking['review'] == null || booking[reviewResubmitKey] == true);
 
   // -- BookingFlowRepository -------------------------------------------------
 

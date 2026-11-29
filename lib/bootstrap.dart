@@ -71,6 +71,9 @@ import 'package:on_air/features/listings/domain/listings_repository.dart';
 import 'package:on_air/features/notifications/data/supabase_notifications_repository.dart';
 import 'package:on_air/features/notifications/domain/notifications_repository.dart';
 import 'package:on_air/features/notifications/presentation/push_permission_coordinator.dart';
+import 'package:on_air/features/reviews/data/memory_reviews_write_repository.dart';
+import 'package:on_air/features/reviews/data/supabase_reviews_write_repository.dart';
+import 'package:on_air/features/reviews/domain/reviews_write_repository.dart';
 import 'package:on_air/features/search/domain/last_search_store.dart';
 import 'package:on_air/features/stay/data/action_attempt_store.dart';
 import 'package:on_air/features/stay/data/mock_stay_server.dart';
@@ -203,7 +206,7 @@ Future<void> bootstrap(String flavor) async {
         ),
         RepositoryProvider<BookingsCache>.value(value: bookingsCache),
         RepositoryProvider<BookingActionRegistry>.value(
-          value: BookingActionRegistry.g3(),
+          value: BookingActionRegistry.g5(),
         ),
         RepositoryProvider<MockBookingServer?>.value(
           value: backend.mockServer,
@@ -245,6 +248,7 @@ Future<void> bootstrap(String flavor) async {
             backend.account.updateProfile(locale: locale),
         heartbeat: backend.account.heartbeat,
         favoritesRepository: favorites,
+        reviewsRepository: backend.reviews,
         signOutCoordinator: signOutCoordinator,
         sessionEventSource: sessionEventSource,
         personalDataResetter: CompositePersonalDataResetter([
@@ -284,6 +288,7 @@ typedef _Backend = ({
   MockBookingServer? mockServer,
   StayRepository stay,
   MockStayServer? mockStay,
+  ReviewsWriteRepository reviews,
   SupportRepository support,
   MockSupportServer? mockSupport,
   AccountRepository account,
@@ -361,6 +366,7 @@ Future<_Backend> _remoteBackend(EnvConfig environment) async {
     mockServer: null,
     stay: SupabaseStayRepository(rpc: rpc, node: FallbackClient(dio)),
     mockStay: null,
+    reviews: SupabaseReviewsWriteRepository(rpc: rpc),
     support: SupabaseSupportRepository(
       rpc: rpc,
       live: SupabaseCaseLiveChannel(client),
@@ -433,6 +439,7 @@ _Backend _mockBackend() {
     mockServer: server,
     stay: stay,
     mockStay: stay,
+    reviews: MemoryReviewsWriteRepository(bookings: server),
     support: support,
     mockSupport: support,
     account: accountServer,

@@ -78,6 +78,41 @@
   "favoriteSaveFailed": "تعذّر تحديث المفضلة. جرّب مرة أخرى.",
   "favoritesLoadFailed": "تعذّر تحميل المفضلة. جرّب مرة أخرى.",
   "favoritesUnavailable": "غير متاحة حاليًا",
+  "actionRateStay": "قيّم إقامتك",
+  "reviewTitle": "قيّم إقامتك",
+  "reviewPrompt": "إيه رأيك في إقامتك؟",
+  "reviewStarLabel": "{rating} من 5",
+  "@reviewStarLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCommentLabel": "تعليقك (اختياري)",
+  "reviewCommentHint": "احكي لنا عن المكان والنظافة والاستضافة.",
+  "reviewCommentCounter": "{count}/{max} حرف",
+  "@reviewCommentCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSubmit": "إرسال",
+  "reviewThanks": "شكرًا! هيظهر تقييمك بعد المراجعة",
+  "reviewYourReview": "تقييمك",
+  "reviewStatusPending": "قيد المراجعة",
+  "reviewStatusPublished": "منشور",
+  "reviewStatusRejected": "غير مقبول",
+  "reviewBackToBooking": "ارجع للحجز",
+  "reviewCheckoutNotConfirmed": "تقدر تقيّم بعد تأكيد انتهاء إقامتك.",
+  "reviewAlreadySubmitted": "قيّمت الإقامة دي قبل كده.",
+  "reviewCommentTooLong": "التعليق أطول من المسموح. اختصره وجرّب تاني.",
+  "reviewCommentTooShort": "التعليق قصير. زوّده أو سيبه فاضي.",
   "accountEmpty": "بيانات حسابك هتظهر هنا.",
   "authLoginTitle": "أهلًا بيك في OnAir",
   "authRegisterTitle": "أنشئ حسابك",

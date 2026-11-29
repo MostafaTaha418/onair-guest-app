@@ -126,6 +126,13 @@ abstract final class ErrorMapper {
       ErrorCode.accountHasActiveBookings,
       'accountHasActiveBookings',
     ),
+    'CHECKOUT_NOT_CONFIRMED': (
+      ErrorCode.checkoutNotConfirmed,
+      'reviewCheckoutNotConfirmed',
+    ),
+    'ALREADY_REVIEWED': (ErrorCode.alreadyReviewed, 'reviewAlreadySubmitted'),
+    'COMMENT_TOO_LONG': (ErrorCode.commentTooLong, 'reviewCommentTooLong'),
+    'COMMENT_TOO_SHORT': (ErrorCode.commentTooShort, 'reviewCommentTooShort'),
     'INTERNAL': (ErrorCode.internal, 'errorUnexpected'),
   };
 

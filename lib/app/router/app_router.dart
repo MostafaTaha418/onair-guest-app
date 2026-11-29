@@ -75,6 +75,9 @@ import 'package:on_air/features/property/presentation/property_cubit.dart';
 import 'package:on_air/features/property/presentation/property_navigation.dart';
 import 'package:on_air/features/property/presentation/property_screen.dart';
 import 'package:on_air/features/property/presentation/reviews_screen.dart';
+import 'package:on_air/features/reviews/domain/reviews_write_repository.dart';
+import 'package:on_air/features/reviews/presentation/review_cubit.dart';
+import 'package:on_air/features/reviews/presentation/review_screen.dart';
 import 'package:on_air/features/search/domain/last_search_store.dart';
 import 'package:on_air/features/search/presentation/results_screen.dart';
 import 'package:on_air/features/search/presentation/search_cubit.dart';
@@ -656,7 +659,17 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.bookingReviewPattern,
       name: 'linked-booking-review',
-      builder: (_, _) => const NotAvailableScreen(),
+      builder: (context, state) {
+        final bookingId = state.pathParameters['id'] ?? '';
+        if (!AppRoutes.isUuidV4(bookingId)) return const NotAvailableScreen();
+        return BlocProvider<ReviewCubit>(
+          create: (context) => ReviewCubit(
+            reviews: context.read<ReviewsWriteRepository>(),
+            bookingId: bookingId,
+          ),
+          child: ReviewScreen(bookingId: bookingId),
+        );
+      },
     ),
     GoRoute(
       path: AppRoutes.supportCasePattern,

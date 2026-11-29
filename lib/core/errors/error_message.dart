@@ -36,6 +36,10 @@ String apiErrorMessage(ApiError error, AppLocalizations l10n) =>
       ErrorCode.cashAmountChanged => l10n.stayCashAmountChanged,
       ErrorCode.claimAlreadyAnswered => l10n.claimAlreadyAnswered,
       ErrorCode.offerNotAvailable => l10n.offerNotAvailable,
+      ErrorCode.checkoutNotConfirmed => l10n.reviewCheckoutNotConfirmed,
+      ErrorCode.alreadyReviewed => l10n.reviewAlreadySubmitted,
+      ErrorCode.commentTooLong => l10n.reviewCommentTooLong,
+      ErrorCode.commentTooShort => l10n.reviewCommentTooShort,
       ErrorCode.rateLimited =>
         error.retryAfter == null
             ? l10n.authRateLimitedNoTime

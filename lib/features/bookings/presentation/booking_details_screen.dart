@@ -26,6 +26,7 @@ import 'package:on_air/features/bookings/presentation/booking_action_ui.dart';
 import 'package:on_air/features/bookings/presentation/booking_details_cubit.dart';
 import 'package:on_air/features/bookings/presentation/booking_status_ui.dart';
 import 'package:on_air/features/bookings/presentation/widgets/refund_section.dart';
+import 'package:on_air/features/bookings/presentation/widgets/review_status_section.dart';
 import 'package:on_air/features/property/domain/policy_text.dart';
 import 'package:on_air/features/property/presentation/widgets/policy_line_text.dart';
 import 'package:on_air/features/stay/data/mock_stay_server.dart';
@@ -121,7 +122,11 @@ final class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   Future<void> _run(
     BookingDetails details,
     BookingActionCode action,
-  ) => _guarded(() => launchBookingAction(context, details, action));
+  ) => _guarded(
+    () => launchBookingAction(context, details, action),
+    // The review screen shows its own thank-you message.
+    announce: action != BookingActionCode.submitReview,
+  );
 
   /// Opens a claim from its card. The claim screen pops `true` once the
   /// guest answered, so the claim's status and actions are fetched again.
@@ -131,7 +136,10 @@ final class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
         false,
   );
 
-  Future<void> _guarded(Future<bool> Function() open) async {
+  Future<void> _guarded(
+    Future<bool> Function() open, {
+    bool announce = true,
+  }) async {
     // While another screen or sheet is on top, this page takes no action
     // taps (a tap that slipped through during a transition is ignored).
     if (_launching || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -140,7 +148,7 @@ final class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
     final changed = await open();
     if (!mounted || !changed) return;
     await context.read<BookingDetailsCubit>().refresh();
-    if (!mounted) return;
+    if (!mounted || !announce) return;
     showFlowSnack(context, AppLocalizations.of(context).stayActionDone);
   }
 
@@ -322,6 +330,8 @@ final class _DetailsList extends StatelessWidget {
           delayMs: 80,
           child: _AckCard(title: ack.title, steps: ack.steps, note: ack.note),
         ),
+      // The guest's own review and where moderation stands (US2).
+      if (details.review case final review?) ReviewStatusSection(review),
       if (details.replacementOffer case final offer?)
         KeyedSubtree(
           key: offerKey,

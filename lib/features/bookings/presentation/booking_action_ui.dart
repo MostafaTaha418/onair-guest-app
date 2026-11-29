@@ -17,6 +17,7 @@ String bookingActionLabel(
   'confirm_checkin' => l10n.actionConfirmCheckin,
   'confirm_checkout' => l10n.actionConfirmCheckout,
   'respond_damage_claim' => l10n.actionRespondClaim,
+  'submit_review' => l10n.actionRateStay,
   'contact_support' => l10n.bookingContactSupport,
   _ => l10n.bookingContactSupport,
 };
@@ -50,6 +51,10 @@ Future<bool> launchBookingAction(
         }
       }
       return false;
+    case 'submit_review':
+      await context.push<bool>(AppRoutes.bookingReview(details.id));
+      // Whatever happened there, the booking is asked for again.
+      return true;
     case 'contact_support':
       await context.push<void>(
         '${AppRoutes.supportNew}?booking=${details.id}',
