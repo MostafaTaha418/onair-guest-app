@@ -35,16 +35,17 @@ final class FavoritesScreen extends StatelessWidget {
       ),
       body: BlocBuilder<FavoritesCubit, FavoritesState>(
         builder: (context, state) {
-          if (state.loading && state.entries.isEmpty) {
+          final entries = state.entries;
+          if (state.loading && entries.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (state.error && state.entries.isEmpty) {
+          if (state.error && entries.isEmpty) {
             return ErrorView(
               message: l10n.favoritesLoadFailed,
               onRetry: () => context.read<FavoritesCubit>().refresh(),
             );
           }
-          if (state.entries.isEmpty) {
+          if (entries.isEmpty) {
             return EmptyView(
               icon: AppIcons.favoriteBorder,
               message: l10n.favoritesEmpty,
@@ -61,9 +62,9 @@ final class FavoritesScreen extends StatelessWidget {
                 Dimens.screenSide,
                 Dimens.space32,
               ),
-              itemCount: state.entries.length,
+              itemCount: entries.length,
               itemBuilder: (context, index) {
-                final entry = state.entries[index];
+                final entry = entries[index];
                 final busy = state.isBusy(entry.id) || state.loading;
                 final card = entry.card;
                 return Padding(

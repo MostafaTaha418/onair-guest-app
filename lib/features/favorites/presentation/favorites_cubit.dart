@@ -23,32 +23,43 @@ final class FavoritesState {
   const FavoritesState({
     this.userId,
     this.ids = const {},
-    this.entries = const [],
+    this.saved = const [],
     this.busyIds = const {},
     this.loading = false,
     this.error = false,
   });
 
   final String? userId;
+
+  /// What the hearts show, including changes the server has not answered yet.
   final Set<String> ids;
-  final List<FavoriteEntry> entries;
+
+  /// Loaded apartments in the saved order. One waiting to be removed stays
+  /// here, hidden from [entries], so a failed request restores it in place.
+  final List<FavoriteEntry> saved;
   final Set<String> busyIds;
   final bool loading;
   final bool error;
+
+  /// What the favorites list shows.
+  List<FavoriteEntry> get entries => [
+    for (final entry in saved)
+      if (ids.contains(entry.id)) entry,
+  ];
 
   bool contains(String id) => ids.contains(id);
   bool isBusy(String id) => busyIds.contains(id);
 
   FavoritesState copyWith({
     Set<String>? ids,
-    List<FavoriteEntry>? entries,
+    List<FavoriteEntry>? saved,
     Set<String>? busyIds,
     bool? loading,
     bool? error,
   }) => FavoritesState(
     userId: userId,
     ids: ids ?? this.ids,
-    entries: entries ?? this.entries,
+    saved: saved ?? this.saved,
     busyIds: busyIds ?? this.busyIds,
     loading: loading ?? this.loading,
     error: error ?? this.error,
@@ -98,7 +109,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
         entries.add(await _entry(id));
         if (isClosed || generation != _generation) return;
       }
-      emit(state.copyWith(entries: entries, loading: false));
+      emit(state.copyWith(saved: entries, loading: false));
     } on Object {
       if (isClosed || generation != _generation) return;
       emit(state.copyWith(loading: false, error: true));
@@ -143,33 +154,61 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
     if (state.contains(id)) await _change(id, null);
   }
 
-  /// Saves [id] with its [card], or removes it when [card] is null.
+  /// Saves [id] with its [card], or removes it when [card] is null. The heart
+  /// changes at once; a failed request puts it back and rethrows (FR-002).
   Future<void> _change(String id, ListingCard? card) async {
     final userId = state.userId;
     if (userId == null || state.loading || state.isBusy(id)) return;
-    emit(state.copyWith(busyIds: {...state.busyIds, id}));
+    final saving = card != null;
+    final previous = state.saved.where((item) => item.id == id).firstOrNull;
+    final entry = saving ? FavoriteEntry(id, card: card) : null;
+    emit(
+      state.copyWith(
+        ids: saving ? {...state.ids, id} : state.ids.difference({id}),
+        saved: entry == null
+            ? null
+            : [entry, ...state.saved.where((item) => item.id != id)],
+        busyIds: {...state.busyIds, id},
+      ),
+    );
     try {
-      if (card == null) {
-        await repository.remove(userId, id);
-      } else {
+      if (saving) {
         await repository.add(userId, id);
+      } else {
+        await repository.remove(userId, id);
       }
       if (isClosed || state.userId != userId) return;
-      final ids = {...state.ids};
-      final entries = [...state.entries]..removeWhere((item) => item.id == id);
-      if (card == null) {
-        ids.remove(id);
-      } else {
-        ids.add(id);
-        entries.insert(0, FavoriteEntry(id, card: card));
+      _settle(id, isSaved: saving, entry: entry);
+      // A load that is still running may have read the list before this.
+      if (state.loading) unawaited(refresh());
+    } on Object {
+      if (!isClosed && state.userId == userId) {
+        _settle(id, isSaved: !saving, entry: previous);
       }
-      emit(state.copyWith(ids: ids, entries: entries));
+      rethrow;
     } finally {
       if (!isClosed && state.userId == userId) {
         final busy = {...state.busyIds}..remove(id);
         emit(state.copyWith(busyIds: busy));
       }
     }
+  }
+
+  /// Makes [id] saved or not saved, whatever a load did in the meantime. A
+  /// saved apartment keeps its place; [entry] is used only if it is missing.
+  void _settle(String id, {required bool isSaved, FavoriteEntry? entry}) {
+    final saved = [...state.saved];
+    if (!isSaved) {
+      saved.removeWhere((item) => item.id == id);
+    } else if (entry != null && !saved.any((item) => item.id == id)) {
+      saved.insert(0, entry);
+    }
+    emit(
+      state.copyWith(
+        ids: isSaved ? {...state.ids, id} : state.ids.difference({id}),
+        saved: saved,
+      ),
+    );
   }
 
   @override

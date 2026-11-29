@@ -37,14 +37,13 @@ Future<void> _saveFavorite(
   BuildContext context,
   Future<void> Function() save,
 ) async {
+  // Read before saving: the tapped card leaves the list at once on removal.
+  final messenger = ScaffoldMessenger.of(context);
+  final message = AppLocalizations.of(context).favoriteSaveFailed;
   try {
     await save();
   } on Object {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).favoriteSaveFailed),
-      ),
-    );
+    if (!messenger.mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }
