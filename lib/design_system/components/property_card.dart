@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:on_air/core/images/image_variants.dart';
+import 'package:on_air/design_system/components/favorite_button.dart';
 import 'package:on_air/design_system/components/on_air_network_image.dart';
 import 'package:on_air/design_system/components/rating_badge.dart';
-import 'package:on_air/design_system/icons/app_icons.dart';
-import 'package:on_air/design_system/motion/app_motion.dart';
 import 'package:on_air/design_system/motion/pressable_scale.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
@@ -229,45 +228,10 @@ final class PropertyCard extends StatelessWidget {
                           ),
                           if (onFavoriteTap != null) ...[
                             const SizedBox(width: Dimens.space12),
-                            SizedBox.square(
-                              dimension: Dimens.minTouchTarget,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: colors.surface,
-                                  border: Border.all(color: colors.border),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: IconButton(
-                                  onPressed: favoriteBusy
-                                      ? null
-                                      : onFavoriteTap,
-                                  icon: AnimatedSwitcher(
-                                    duration: AppMotion.resolve(
-                                      context,
-                                      AppMotion.fast,
-                                    ),
-                                    transitionBuilder: (child, animation) =>
-                                        ScaleTransition(
-                                          scale: animation,
-                                          child: child,
-                                        ),
-                                    child: Icon(
-                                      isFavorite
-                                          ? AppIcons.favorite
-                                          : AppIcons.favoriteBorder,
-                                      key: ValueKey(isFavorite),
-                                      color: colors['favorite'],
-                                    ),
-                                  ),
-                                  tooltip: isFavorite
-                                      ? AppLocalizations.of(
-                                          context,
-                                        ).favoriteRemove
-                                      : AppLocalizations.of(
-                                          context,
-                                        ).favoriteAdd,
-                                ),
-                              ),
+                            FavoriteButton(
+                              isFavorite: isFavorite,
+                              busy: favoriteBusy,
+                              onTap: onFavoriteTap!,
                             ),
                           ],
                         ],

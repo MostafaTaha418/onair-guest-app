@@ -68,7 +68,7 @@ void main() {
     repository.adding.complete();
     await first;
     expect(favorites.state.contains(card.id), isTrue);
-    expect(favorites.state.cards.single.id, card.id);
+    expect(favorites.state.entries.single.card?.id, card.id);
   });
 
   test('saved apartments reload and clear from memory on sign-out', () async {
@@ -93,13 +93,13 @@ void main() {
     await auth.restore();
     await Future<void>.delayed(Duration.zero);
     expect(favorites.state.contains('property-1'), isTrue);
-    expect(favorites.state.cards.single.id, 'property-1');
+    expect(favorites.state.entries.single.id, 'property-1');
 
     authRepository.account = null;
     await auth.restore();
     await Future<void>.delayed(Duration.zero);
     expect(favorites.state.userId, isNull);
     expect(favorites.state.ids, isEmpty);
-    expect(favorites.state.cards, isEmpty);
+    expect(favorites.state.entries, isEmpty);
   });
 }

@@ -77,6 +77,7 @@
   "favoriteRemove": "إزالة من المفضلة",
   "favoriteSaveFailed": "تعذّر تحديث المفضلة. جرّب مرة أخرى.",
   "favoritesLoadFailed": "تعذّر تحميل المفضلة. جرّب مرة أخرى.",
+  "favoritesUnavailable": "غير متاحة حاليًا",
   "accountEmpty": "بيانات حسابك هتظهر هنا.",
   "authLoginTitle": "أهلًا بيك في OnAir",
   "authRegisterTitle": "أنشئ حسابك",

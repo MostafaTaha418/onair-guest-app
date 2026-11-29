@@ -434,6 +434,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تحميل المفضلة. جرّب مرة أخرى.'**
   String get favoritesLoadFailed;
 
+  /// No description provided for @favoritesUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاحة حاليًا'**
+  String get favoritesUnavailable;
+
   /// No description provided for @accountEmpty.
   ///
   /// In ar, this message translates to:

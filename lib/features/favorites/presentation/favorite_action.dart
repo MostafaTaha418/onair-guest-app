@@ -23,12 +23,22 @@ void toggleFavorite(BuildContext context, ListingCard card) {
     );
     return;
   }
-  unawaited(_saveFavorite(context, card));
+  final favorites = context.read<FavoritesCubit>();
+  unawaited(_saveFavorite(context, () => favorites.toggle(card)));
 }
 
-Future<void> _saveFavorite(BuildContext context, ListingCard card) async {
+/// Removes a saved apartment that no longer has a card to toggle.
+void removeFavorite(BuildContext context, String propertyId) {
+  final favorites = context.read<FavoritesCubit>();
+  unawaited(_saveFavorite(context, () => favorites.remove(propertyId)));
+}
+
+Future<void> _saveFavorite(
+  BuildContext context,
+  Future<void> Function() save,
+) async {
   try {
-    await context.read<FavoritesCubit>().toggle(card);
+    await save();
   } on Object {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

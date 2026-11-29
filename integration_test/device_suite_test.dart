@@ -10,6 +10,7 @@ import 'delete_account_mock_test.dart' as delete_account;
 import 'discovery_journey_test.dart' as discovery_journey;
 import 'discovery_rules_test.dart' as discovery_rules;
 import 'email_register_phone_mock_test.dart' as email_register_phone;
+import 'favorites_unavailable_mock_test.dart' as favorites_unavailable;
 import 'isolation_test.dart' as profile_isolation;
 import 'phone_otp_limits_mock_test.dart' as phone_otp_limits;
 import 'sign_out_test.dart' as sign_out;
@@ -29,6 +30,7 @@ void main() {
   discovery_journey.main();
   discovery_rules.main();
   email_register_phone.main();
+  favorites_unavailable.main();
   profile_isolation.main();
   phone_otp_limits.main();
   sign_out.main();

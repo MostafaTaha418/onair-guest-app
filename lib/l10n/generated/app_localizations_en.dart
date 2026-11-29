@@ -190,6 +190,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesLoadFailed => 'Couldn\'t load favorites. Try again.';
 
   @override
+  String get favoritesUnavailable => 'Currently unavailable';
+
+  @override
   String get accountEmpty => 'Your account details will appear here.';
 
   @override

@@ -185,6 +185,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favoritesLoadFailed => 'تعذّر تحميل المفضلة. جرّب مرة أخرى.';
 
   @override
+  String get favoritesUnavailable => 'غير متاحة حاليًا';
+
+  @override
   String get accountEmpty => 'بيانات حسابك هتظهر هنا.';
 
   @override

@@ -56,15 +56,15 @@ guard, auth refresh), `toggleFavorite` (sign-in gate), `FavoritesScreen` (loadin
 
 ### Tests for User Story 1
 
-- [ ] T005 [P] [US1] `bloc_test` for `FavoritesCubit`: an unpublished property is **kept** as an unavailable entry (not dropped) on refresh, and `remove` clears it — in `test/features/favorites/favorites_cubit_unavailable_test.dart`.
-- [ ] T006 [P] [US1] Golden for `FavoritesScreen` with one unavailable card among live cards (Light/Dark, RTL/LTR, 1.3×, 320/800 dp) in `test/features/favorites/favorites_unavailable_golden_test.dart`.
-- [ ] T007 [P] [US1] `integration_test/favorites_unavailable_mock_test.dart`: favorite → unpublish (mock) → dimmed «غير متاحة حاليًا» → remove.
+- [X] T005 [P] [US1] `bloc_test` for `FavoritesCubit`: an unpublished property is **kept** as an unavailable entry (not dropped) on refresh, and `remove` clears it — in `test/features/favorites/favorites_cubit_unavailable_test.dart`.
+- [X] T006 [P] [US1] Golden for `FavoritesScreen` with one unavailable card among live cards (Light/Dark, RTL/LTR, 1.3×, 320/800 dp) in `test/features/favorites/favorites_unavailable_golden_test.dart`.
+- [X] T007 [P] [US1] `integration_test/favorites_unavailable_mock_test.dart`: favorite → unpublish (mock) → dimmed «غير متاحة حاليًا» → remove.
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] In `lib/features/favorites/presentation/favorites_cubit.dart`, stop dropping a favorite whose `listings.property(id)` fails: keep the id and mark it unavailable (add an `available` flag to the per-card entry / a minimal `unavailableIds` set in `FavoritesState`), preserving order and the existing optimistic `toggle`/`remove`.
-- [ ] T009 [US1] In `lib/features/favorites/presentation/favorites_screen.dart`, render unavailable entries as a dimmed card labeled «غير متاحة حاليًا», non-navigable (no `onTap` to details/booking), with a working remove (heart) control; live cards unchanged.
-- [ ] T010 [P] [US1] Add the `favoritesUnavailable` string to `lib/l10n/app_ar.arb` («غير متاحة حاليًا») and `lib/l10n/app_en.arb`, then regenerate localizations.
+- [X] T008 [US1] In `lib/features/favorites/presentation/favorites_cubit.dart`, stop dropping a favorite whose `listings.property(id)` fails: keep the id and mark it unavailable (add an `available` flag to the per-card entry / a minimal `unavailableIds` set in `FavoritesState`), preserving order and the existing optimistic `toggle`/`remove`.
+- [X] T009 [US1] In `lib/features/favorites/presentation/favorites_screen.dart`, render unavailable entries as a dimmed card labeled «غير متاحة حاليًا», non-navigable (no `onTap` to details/booking), with a working remove (heart) control; live cards unchanged.
+- [X] T010 [P] [US1] Add the `favoritesUnavailable` string to `lib/l10n/app_ar.arb` («غير متاحة حاليًا») and `lib/l10n/app_en.arb`, then regenerate localizations.
 
 **Checkpoint**: US1 complete and independently testable.
 
