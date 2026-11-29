@@ -60,7 +60,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.5-1 | `shared_preferences` holds no personal data | passing | Manual 2026-11-29: the app writes only language, theme, last search, the push-asked flag and the crash report switch; `supabase_flutter` keeps its short-lived PKCE verifier there | | medium |
 | §11.5-2 | The bookings cache holds display data only and is deleted on sign-out | passing | `BookingsCache.saveDetails` writes `toCacheJson` (no arrival instructions), manual 2026-11-29; `sign_out_purge_test.dart` | | medium |
 | §11.5-3 | No personal data or token in release logs | fixed (F1) | `test/bootstrap_crash_wiring_test.dart::a release log never carries the raw error message`, `test/core/logging/app_logger_test.dart` | | high |
-| §11.5-4 | A release log capture over the real journeys is clean | blocked | Partial, 2026-11-29: staging release build on the Infinix Note 50s, app-process capture over payment, booking and support journeys: no Egyptian phone, email, token, signed-URL query or test account name. Still to confirm that sign-in, stay, account and sign-out were walked, and to search for the test phone and email values | T023 | high |
+| §11.5-4 | A release log capture over the real journeys is clean | blocked | Partial, 2026-11-29: staging release build on the Infinix Note 50s, app-process capture over payment, booking and support journeys: no Egyptian phone, email, token, signed-URL query or test account name. A later pass that includes a support image upload (through 17:06) found no phone, email, file URL, token or storage key. Still to confirm that sign-in, stay, account and sign-out were walked, and to search for the test phone and email values | T023 | high |
 | §11.5-5 | Crash reports carry no personal data | passing | `test/core/logging/crashlytics_crash_reporter_test.dart`. Arrival check in the console is T038 | | high |
 | §11.5-6 | Code-entry screens are hidden from recent apps | accepted | Limited to the screens already protected (spec 008 Assumptions). Approver: spec decision, owner confirmation pending | | low |
 | §11.5-7 | No code is copied to the clipboard automatically | passing | Manual 2026-11-29: the clipboard writers are the booking code, receipt number and support phone | | low |
@@ -72,7 +72,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.6-1 | Listing images are public CDN links to published media only | blocked | Server and CDN behaviour | P1 | medium |
 | §11.6-2 | Private attachments use short-lived signed URLs, never persisted | passing | `test/core/files/no_disk_persistence_test.dart::FileUrlCache is memory-only and clear() drops every URL` | | medium |
 | §11.6-3 | Type and size are checked in the app before upload | passing | `test/core/files/upload_limits_test.dart` | | low |
-| §11.6-4 | The server repeats the type and size checks | blocked | Support attachments were not implemented on the server (S5). Fixed with tests in `onair-backend` PR #42 (`ae94ee9`); the migration is on Staging since 2026-11-29, the `onair-api` Worker is not deployed yet | P2, 006 U2 | medium |
+| §11.6-4 | The server repeats the type and size checks | blocked | Staging, 2026-11-29: support attachment checks deployed (S5); refusals covered by `onair-backend` `110_support_draft_uploads.test.sql` and the Worker tests. Production not deployed | P1, P2 | medium |
 | §11.6-5 | EXIF (including location) is stripped from photos | passing | `test/core/files/image_sanitizer_test.dart::re-encodes as JPEG at quality 80 within 2048 and strips EXIF` | | medium |
 
 ## §11.7 Build hardening
@@ -114,7 +114,8 @@ command run on that date. Accepted rows still need the project owner's confirmat
 ### Server findings (outside this repository)
 
 Read on 2026-11-29 from the local `onair-backend` checkout (`request/35-staff-admin-contract` at
-`95b63f4`). Staging may differ; the isolation run decides. No file there was changed.
+`95b63f4`). Staging may differ; the isolation run decides. The review itself changed nothing there;
+S5 was fixed afterwards.
 
 | id | severity | finding | waits on |
 |---|---|---|---|
@@ -122,7 +123,7 @@ Read on 2026-11-29 from the local `onair-backend` checkout (`request/35-staff-ad
 | S2 | medium | `guest_submit_review` checks booking ownership but not that the profile is active, so a suspended guest could still review | 007 V2 |
 | S3 | medium | `guest_submit_review` takes three arguments and returns an id; the app sends an idempotency key and reads a review | 007 V2 |
 | S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29 | 006 U5 |
-| S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed in PR #42; the migration is on Staging, the Worker deploy is pending | 006 U2 |
+| S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed in `onair-backend` PR #42 (`ae94ee9`); migration and Worker (`6de66ca1`) on Staging 2026-11-29, image upload confirmed on the Infinix Note 50s | P1, P2 (Production) |
 
 ## Isolation cases
 
