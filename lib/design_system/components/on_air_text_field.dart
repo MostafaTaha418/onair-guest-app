@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 
@@ -20,6 +21,10 @@ final class OnAirTextField extends StatelessWidget {
     this.pill = false,
     this.maxLength,
     this.maxLines = 1,
+    this.minLines,
+    this.hintMaxLines,
+    this.maxLengthEnforcement,
+    this.buildCounter,
     super.key,
   });
 
@@ -39,6 +44,12 @@ final class OnAirTextField extends StatelessWidget {
   final bool pill;
   final int? maxLength;
   final int maxLines;
+  final int? minLines;
+  final int? hintMaxLines;
+
+  /// `none` turns [maxLength] into a hint that never blocks typing.
+  final MaxLengthEnforcement? maxLengthEnforcement;
+  final InputCounterWidgetBuilder? buildCounter;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +72,14 @@ final class OnAirTextField extends StatelessWidget {
           onSubmitted: onSubmitted,
           maxLength: maxLength,
           maxLines: maxLines,
+          minLines: minLines,
+          maxLengthEnforcement: maxLengthEnforcement,
+          buildCounter: buildCounter,
           style: context.textStyles.input.copyWith(color: colors.textPrimary),
           decoration: InputDecoration(
             labelText: pill ? null : label,
             hintText: pill ? (label ?? hint) : hint,
+            hintMaxLines: hintMaxLines,
             floatingLabelBehavior: pill
                 ? FloatingLabelBehavior.never
                 : FloatingLabelBehavior.auto,

@@ -434,6 +434,120 @@ abstract class AppLocalizations {
   /// **'تعذّر تحميل المفضلة. جرّب مرة أخرى.'**
   String get favoritesLoadFailed;
 
+  /// No description provided for @favoritesUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاحة حاليًا'**
+  String get favoritesUnavailable;
+
+  /// No description provided for @actionRateStay.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم إقامتك'**
+  String get actionRateStay;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم إقامتك'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه رأيك في إقامتك؟'**
+  String get reviewPrompt;
+
+  /// No description provided for @reviewStarLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{rating} من 5'**
+  String reviewStarLabel(int rating);
+
+  /// No description provided for @reviewCommentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليقك (اختياري)'**
+  String get reviewCommentLabel;
+
+  /// No description provided for @reviewCommentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'احكي لنا عن المكان والنظافة والاستضافة.'**
+  String get reviewCommentHint;
+
+  /// No description provided for @reviewCommentCounter.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count}/{max} حرف'**
+  String reviewCommentCounter(int count, int max);
+
+  /// No description provided for @reviewSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get reviewSubmit;
+
+  /// No description provided for @reviewThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا! هيظهر تقييمك بعد المراجعة'**
+  String get reviewThanks;
+
+  /// No description provided for @reviewYourReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييمك'**
+  String get reviewYourReview;
+
+  /// No description provided for @reviewStatusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get reviewStatusPending;
+
+  /// No description provided for @reviewStatusPublished.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get reviewStatusPublished;
+
+  /// No description provided for @reviewStatusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقبول'**
+  String get reviewStatusRejected;
+
+  /// No description provided for @reviewBackToBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للحجز'**
+  String get reviewBackToBooking;
+
+  /// No description provided for @reviewCheckoutNotConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تقيّم بعد تأكيد انتهاء إقامتك.'**
+  String get reviewCheckoutNotConfirmed;
+
+  /// No description provided for @reviewAlreadySubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّمت الإقامة دي قبل كده.'**
+  String get reviewAlreadySubmitted;
+
+  /// No description provided for @reviewCommentTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعليق أطول من المسموح. اختصره وجرّب تاني.'**
+  String get reviewCommentTooLong;
+
+  /// No description provided for @reviewCommentTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعليق قصير. زوّده أو سيبه فاضي.'**
+  String get reviewCommentTooShort;
+
   /// No description provided for @accountEmpty.
   ///
   /// In ar, this message translates to:

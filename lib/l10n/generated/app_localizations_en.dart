@@ -190,6 +190,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesLoadFailed => 'Couldn\'t load favorites. Try again.';
 
   @override
+  String get favoritesUnavailable => 'Currently unavailable';
+
+  @override
+  String get actionRateStay => 'Rate your stay';
+
+  @override
+  String get reviewTitle => 'Rate your stay';
+
+  @override
+  String get reviewPrompt => 'How was your stay?';
+
+  @override
+  String reviewStarLabel(int rating) {
+    return '$rating of 5';
+  }
+
+  @override
+  String get reviewCommentLabel => 'Your comment (optional)';
+
+  @override
+  String get reviewCommentHint =>
+      'Tell us about the place, cleanliness and hosting.';
+
+  @override
+  String reviewCommentCounter(int count, int max) {
+    return '$count/$max characters';
+  }
+
+  @override
+  String get reviewSubmit => 'Submit';
+
+  @override
+  String get reviewThanks => 'Thanks! Your review will appear after moderation';
+
+  @override
+  String get reviewYourReview => 'Your review';
+
+  @override
+  String get reviewStatusPending => 'Under review';
+
+  @override
+  String get reviewStatusPublished => 'Published';
+
+  @override
+  String get reviewStatusRejected => 'Not accepted';
+
+  @override
+  String get reviewBackToBooking => 'Back to booking';
+
+  @override
+  String get reviewCheckoutNotConfirmed =>
+      'You can rate the stay once your check-out is confirmed.';
+
+  @override
+  String get reviewAlreadySubmitted => 'You have already reviewed this stay.';
+
+  @override
+  String get reviewCommentTooLong =>
+      'Your comment is too long. Shorten it and try again.';
+
+  @override
+  String get reviewCommentTooShort =>
+      'Your comment is too short. Add more or leave it empty.';
+
+  @override
   String get accountEmpty => 'Your account details will appear here.';
 
   @override

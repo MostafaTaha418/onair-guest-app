@@ -40,6 +40,15 @@ final class MockListingsRepository implements ListingsRepository {
   /// clock drifts past fixed fixture dates and marks them unavailable).
   final DateTime Function() _now;
 
+  final Set<String> _unpublishedIds = {};
+
+  /// Mock stand-in for the office taking an apartment down: every later read
+  /// treats it as unpublished. The cached Home feed is not rebuilt.
+  void unpublish(String id) => _unpublishedIds.add(id);
+
+  bool _isPublished(Map<String, dynamic> json) =>
+      json['_published'] == true && !_unpublishedIds.contains(json['id']);
+
   List<Map<String, dynamic>>? _properties;
   Map<String, List<Map<String, dynamic>>>? _reviews;
   List<Map<String, dynamic>>? _locations;
@@ -171,7 +180,7 @@ final class MockListingsRepository implements ListingsRepository {
     await _delay();
     final all = await properties;
     for (final json in all) {
-      if (json['id'] == id && json['_published'] == true) {
+      if (json['id'] == id && _isPublished(json)) {
         return PropertyDetails.fromJson(_publishedJson(json));
       }
     }
@@ -187,7 +196,7 @@ final class MockListingsRepository implements ListingsRepository {
     await _delay();
     final all = await properties;
     for (final json in all) {
-      if (json['id'] == id && json['_published'] == true) {
+      if (json['id'] == id && _isPublished(json)) {
         final busy = _busyDates(json);
         final today = CairoTime.today(now: _now());
         return {
@@ -211,7 +220,7 @@ final class MockListingsRepository implements ListingsRepository {
     await _delay();
     final all = await properties;
     final exists = all.any(
-      (json) => json['id'] == id && json['_published'] == true,
+      (json) => json['id'] == id && _isPublished(json),
     );
     if (!exists) throw _notFound();
 
@@ -252,7 +261,7 @@ final class MockListingsRepository implements ListingsRepository {
 
   Future<List<ListingCard>> _matchingCards(PropertySearchParams params) async {
     final all = await properties;
-    final published = all.where((json) => json['_published'] == true).toList();
+    final published = all.where(_isPublished).toList();
     final cards = _cardsOf(published);
     final busyDates = {
       for (final json in published) json['id'] as String: _busyDates(json),

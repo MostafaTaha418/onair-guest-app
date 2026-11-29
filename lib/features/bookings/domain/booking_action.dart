@@ -20,6 +20,7 @@ final class BookingActionCode {
   static const respondDamageClaim = BookingActionCode(
     'respond_damage_claim',
   );
+  static const submitReview = BookingActionCode('submit_review');
 
   @override
   bool operator ==(Object other) =>
@@ -46,6 +47,11 @@ final class BookingActionRegistry {
     'confirm_checkin',
     'confirm_checkout',
     'respond_damage_claim',
+  });
+
+  factory BookingActionRegistry.g5() => BookingActionRegistry({
+    ...BookingActionRegistry.g3().supported,
+    'submit_review',
   });
 
   final Set<String> supported;

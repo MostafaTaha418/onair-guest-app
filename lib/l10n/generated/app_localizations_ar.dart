@@ -185,6 +185,69 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favoritesLoadFailed => 'تعذّر تحميل المفضلة. جرّب مرة أخرى.';
 
   @override
+  String get favoritesUnavailable => 'غير متاحة حاليًا';
+
+  @override
+  String get actionRateStay => 'قيّم إقامتك';
+
+  @override
+  String get reviewTitle => 'قيّم إقامتك';
+
+  @override
+  String get reviewPrompt => 'إيه رأيك في إقامتك؟';
+
+  @override
+  String reviewStarLabel(int rating) {
+    return '$rating من 5';
+  }
+
+  @override
+  String get reviewCommentLabel => 'تعليقك (اختياري)';
+
+  @override
+  String get reviewCommentHint => 'احكي لنا عن المكان والنظافة والاستضافة.';
+
+  @override
+  String reviewCommentCounter(int count, int max) {
+    return '$count/$max حرف';
+  }
+
+  @override
+  String get reviewSubmit => 'إرسال';
+
+  @override
+  String get reviewThanks => 'شكرًا! هيظهر تقييمك بعد المراجعة';
+
+  @override
+  String get reviewYourReview => 'تقييمك';
+
+  @override
+  String get reviewStatusPending => 'قيد المراجعة';
+
+  @override
+  String get reviewStatusPublished => 'منشور';
+
+  @override
+  String get reviewStatusRejected => 'غير مقبول';
+
+  @override
+  String get reviewBackToBooking => 'ارجع للحجز';
+
+  @override
+  String get reviewCheckoutNotConfirmed =>
+      'تقدر تقيّم بعد تأكيد انتهاء إقامتك.';
+
+  @override
+  String get reviewAlreadySubmitted => 'قيّمت الإقامة دي قبل كده.';
+
+  @override
+  String get reviewCommentTooLong =>
+      'التعليق أطول من المسموح. اختصره وجرّب تاني.';
+
+  @override
+  String get reviewCommentTooShort => 'التعليق قصير. زوّده أو سيبه فاضي.';
+
+  @override
   String get accountEmpty => 'بيانات حسابك هتظهر هنا.';
 
   @override

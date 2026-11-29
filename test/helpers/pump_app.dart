@@ -22,6 +22,8 @@ import 'package:on_air/features/bookings/data/arrival_instructions_store.dart';
 import 'package:on_air/features/bookings/data/bookings_cache.dart';
 import 'package:on_air/features/bookings/domain/booking_action.dart';
 import 'package:on_air/features/bookings/domain/bookings_repository.dart';
+import 'package:on_air/features/favorites/data/memory_favorites_repository.dart';
+import 'package:on_air/features/favorites/presentation/favorites_cubit.dart';
 import 'package:on_air/features/home/data/home_feed_cache.dart';
 import 'package:on_air/features/listings/data/reference_data_cache.dart';
 import 'package:on_air/features/listings/domain/listings_repository.dart';
@@ -63,6 +65,12 @@ extension PumpOnAirApp on WidgetTester {
     final pushSource = ControllablePushMessageSource();
     addTearDown(pushSource.dispose);
     final cubit = authCubit ?? AuthCubit(authRepository);
+    final favoritesCubit = FavoritesCubit(
+      repository: MemoryFavoritesRepository(),
+      listings: FakeListingsRepository(),
+      auth: cubit,
+    );
+    addTearDown(favoritesCubit.close);
     await pumpWidget(
       MultiRepositoryProvider(
         providers: [
@@ -116,6 +124,7 @@ extension PumpOnAirApp on WidgetTester {
           ),
           RepositoryProvider<PushMessageSource>.value(value: pushSource),
           BlocProvider<UnreadCountCubit>.value(value: unreadCubit),
+          BlocProvider<FavoritesCubit>.value(value: favoritesCubit),
         ],
         // A connectivity cubit is provided only when a test hands one in:
         // constructing the real one touches the platform channel.

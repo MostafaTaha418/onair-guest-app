@@ -44,6 +44,8 @@ import 'package:on_air/features/listings/domain/listings_repository.dart';
 import 'package:on_air/features/notifications/domain/notifications_repository.dart';
 import 'package:on_air/features/notifications/presentation/in_app_notification_banner.dart';
 import 'package:on_air/features/notifications/presentation/unread_count_cubit.dart';
+import 'package:on_air/features/reviews/data/memory_reviews_write_repository.dart';
+import 'package:on_air/features/reviews/domain/reviews_write_repository.dart';
 import 'package:on_air/features/search/domain/last_search_store.dart';
 import 'package:on_air/features/search/presentation/search_cubit.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -63,6 +65,7 @@ final class OnAirApp extends StatefulWidget {
     this.inAppBrowser,
     this.pushMessages,
     this.favoritesRepository,
+    this.reviewsRepository,
     this.appSettingsStore,
     this.syncProfileLocale,
     this.heartbeat,
@@ -88,6 +91,10 @@ final class OnAirApp extends StatefulWidget {
   /// backend mode (FCM or nothing).
   final PushMessageSource? pushMessages;
   final FavoritesRepository? favoritesRepository;
+
+  /// Production passes the backend's choice; without one, mock harnesses get
+  /// the in-memory repository over their [MockBookingServer].
+  final ReviewsWriteRepository? reviewsRepository;
   final AppSettingsStore? appSettingsStore;
   final Future<void> Function(String locale)? syncProfileLocale;
   final Future<void> Function()? heartbeat;
@@ -421,8 +428,18 @@ final class _OnAirAppState extends State<OnAirApp> {
         value: _unfinishedPaymentCubit,
       ),
     ],
-    child: RepositoryProvider<InAppBrowser>.value(
-      value: _browser,
+    child: MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<InAppBrowser>.value(value: _browser),
+        // Lazy: only the review screen reads it.
+        RepositoryProvider<ReviewsWriteRepository>(
+          create: (context) =>
+              widget.reviewsRepository ??
+              MemoryReviewsWriteRepository(
+                bookings: context.read<MockBookingServer?>()!,
+              ),
+        ),
+      ],
       child: BlocBuilder<AppSettingsCubit, AppSettings>(
         builder: (context, settings) => MaterialApp.router(
           routerConfig: _router,

@@ -220,6 +220,7 @@ abstract final class AppRoutes {
   static String receipt(String id, String paymentId) =>
       '/bookings/$id/receipts/$paymentId';
   static String cancelBooking(String id) => '/bookings/$id/cancel';
+  static String bookingReview(String id) => '/bookings/$id/review';
   static String damageClaim(String id, String claimId) =>
       '/bookings/$id/damage-claim/$claimId';
   static String damageClaimResolver(String claimId) =>

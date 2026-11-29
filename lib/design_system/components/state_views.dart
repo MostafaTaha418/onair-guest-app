@@ -83,7 +83,14 @@ final class ErrorView extends StatelessWidget {
           Text(message, textAlign: TextAlign.center),
           if (referenceNumber != null)
             Text(l10n.referenceNumber(referenceNumber!)),
-          TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+          TextButton(
+            // The accent link color stays readable on dark backgrounds.
+            style: TextButton.styleFrom(
+              foregroundColor: context.colors['textAccent'],
+            ),
+            onPressed: onRetry,
+            child: Text(l10n.retry),
+          ),
         ],
       ),
     );

@@ -34,6 +34,7 @@ import 'package:on_air/features/property/presentation/property_cubit.dart';
 import 'package:on_air/features/property/presentation/widgets/property_address_section.dart';
 import 'package:on_air/features/property/presentation/widgets/property_amenities_section.dart';
 import 'package:on_air/features/property/presentation/widgets/property_availability_section.dart';
+import 'package:on_air/features/property/presentation/widgets/property_favorite_action.dart';
 import 'package:on_air/features/property/presentation/widgets/property_gallery_header.dart';
 import 'package:on_air/features/property/presentation/widgets/property_policy_section.dart';
 import 'package:on_air/features/property/presentation/widgets/property_reviews_section.dart';
@@ -432,6 +433,8 @@ final class _ReadyBody extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Last, so it sits in the far corner (design reference).
+                PropertyFavoriteAction(details: details),
               ],
             ),
           ),

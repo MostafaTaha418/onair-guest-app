@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/features/listings/domain/listing_image.dart';
+import 'package:on_air/features/listings/domain/property_details.dart';
 
 /// The server-computed total for the searched stay; present only when the
 /// request carried dates.
@@ -71,6 +72,21 @@ final class ListingCard {
           : CardStay.fromJson(Map<String, dynamic>.from(json['stay'] as Map)),
     );
   }
+
+  /// The card of a published apartment read with its full details; it carries
+  /// no searched stay.
+  factory ListingCard.fromDetails(PropertyDetails property) => ListingCard(
+    id: property.id,
+    title: property.title,
+    propertyType: property.propertyType,
+    areaName: property.areaName,
+    cityName: property.cityName,
+    cover: property.images.firstOrNull,
+    nightlyPrice: property.nightlyPrice,
+    ratingAvg: property.ratingAvg,
+    reviewCount: property.reviewCount,
+    stay: null,
+  );
 
   final String id;
   final String title;
