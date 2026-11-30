@@ -158,11 +158,14 @@ final class _CallSupportButtonState extends State<CallSupportButton> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.supportCall,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleMedium?.onAirExtraBold,
+                      // The button is already named with this title.
+                      ExcludeSemantics(
+                        child: Text(
+                          l10n.supportCall,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleMedium?.onAirExtraBold,
+                        ),
                       ),
                       if (hours != null)
                         Text(

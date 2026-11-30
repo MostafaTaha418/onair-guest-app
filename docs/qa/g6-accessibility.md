@@ -271,8 +271,12 @@ back afterwards.
 
 **Not covered:** listening to the audio (pronunciation, how «EGP» is said), swipe navigation (injected
 gestures do not reach TalkBack), English, light theme, default text size, VoiceOver, cancellation, complete
-profile, account deletion, the failure and timeout announcements, and the end of a countdown. The fixes
-below were checked by the widget tests, **not yet re-run on the phone**.
+profile, account deletion, the failure and timeout announcements, and the end of a countdown.
+
+**Re-run the same day on the fixed build (commit `3bfda64`), same method:** A11Y-13, 14 and 16 to 23 are
+gone from the phone's tree; the booking days carry a press action. A11Y-15 (this booking had no cash
+receipt) and A11Y-24 (a color) are checked by the widget test only. A11Y-29 to 32 came from this re-run and
+the wider test; 29 and 30 were fixed afterwards and are checked by the widget test only.
 
 | id | screen | problem | fix or reason | guardTest | status |
 |---|---|---|---|---|---|
@@ -292,6 +296,10 @@ below were checked by the widget tests, **not yet re-run on the phone**.
 | A11Y-26 | Forms | A field error is heard more than once | To judge by ear in T043 | none | open |
 | A11Y-27 | Home, payment return | At the largest text the search hint and the «verifying» title are cut off (the body repeats the latter) | Design decision for the owner | none | open |
 | A11Y-28 | Payment success | The owner deadline sentence repeats «payment done» | Copy decision for the owner | none | open |
+| A11Y-29 | Support questions | The call button said its title twice | Said once | `core_journey_guidelines_test.dart`, support questions | fixed |
+| A11Y-30 | Booking details, during a stay | Arrival instructions: a field without a name, 31 dp high | Named by its heading, at least 48 dp | same file, booking with a receipt | fixed |
+| A11Y-31 | Support questions | Before each question a separate item says only «مصغَّر» | The framework's expansion tile; to judge by ear in T043 | none | open |
+| A11Y-32 | Navigation | The unread count says «4 إشعار غير مقروء» | Copy decision for the owner (Arabic plural) | none | open |
 
 ### Accepted, owner to confirm
 

@@ -154,8 +154,8 @@ text with zero unlabeled controls, and `docs/qa/g6-accessibility.md` is complete
   *Done 2026-11-30*: live regions on every payment result and on a countdown at zero; the snack bar already
   has one. A resend button that replaces its countdown is a point to hear in T043/T044.
 - [ ] T046 [US3] Fix every finding from T043/T044 at its source. Shared problems go into `lib/design_system/components/` (buttons, fields, OTP field, chips, cards, state views, rating input), and screen-specific ones go into that screen. Money must be read as an EGP amount and dates as dates (the `intl` formatting helpers). Make T040 pass. Each finding row records the guard test that now protects it (FR-021). (depends on T043, T044)
-  *Partly 2026-11-30*: A11Y-01 to 06 and 13 to 24 are fixed. Waits for T043/T044; A11Y-08 to 12 and
-  25 to 28 need an ear or an owner decision.
+  *Partly 2026-11-30*: A11Y-01 to 06, 13 to 24, 29 and 30 are fixed. Waits for T043/T044; A11Y-08 to 12,
+  25 to 28, 31 and 32 need an ear or an owner decision.
 - [ ] T047 [US3] Re-run the T043/T044 passes on the fixed build for the screens that had findings, and mark the rows `fixed`, or `accepted` with a reason.
 
 **Checkpoint**: Principle VI's "tested with TalkBack and VoiceOver before the pilot" is satisfied.

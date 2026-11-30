@@ -34,6 +34,9 @@ const _completedBooking = 'b0000000-0000-4000-8000-000000000005';
 /// A finished stay with receipts and damage claims.
 const _claimsBooking = 'b0000000-0000-4000-8000-000000000025';
 
+/// A stay paid partly in cash: its receipt opens from the payment row.
+const _receiptBooking = 'b0000000-0000-4000-8000-000000000022';
+
 const _contrast = 'text contrast';
 const _androidTargets = 'Android targets 48x48';
 
@@ -408,6 +411,16 @@ void main() {
         expect(find.bySemanticsLabel(RegExp(' – ')), findsWidgets);
         await go(tester, AppRoutes.bookingDetails(_claimsBooking));
         await audit('booking with claims', find.text('OA-G3025'));
+        // Leave the details route first, so the next booking loads.
+        await go(tester, AppRoutes.account);
+        await go(tester, AppRoutes.bookingDetails(_receiptBooking));
+        await audit('booking with a receipt', find.text('OA-G3022'));
+        expect(
+          find.bySemanticsLabel(RegExp(RegExp.escape(l10n.receiptShow))),
+          findsOneWidget,
+        );
+        await go(tester, AppRoutes.supportFaq);
+        await audit('support questions', find.text(l10n.supportCall));
         await go(tester, AppRoutes.account);
         await audit('account', find.text(l10n.accountCrashReports));
         await go(tester, AppRoutes.support);

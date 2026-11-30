@@ -1084,26 +1084,40 @@ final class _AddressCard extends StatelessWidget {
               Container(height: 1, color: FlowPalette.of(context).border2),
               const SizedBox(height: Dimens.space12),
             ],
-            Text(
-              l10n.bookingArrivalInstructions,
-              style: flowText(
-                context,
-                base: base,
-                size: 13,
-                weight: FontWeight.w700,
-                color: colors.textSecondary,
+            // The field below is named with this heading.
+            ExcludeSemantics(
+              child: Text(
+                l10n.bookingArrivalInstructions,
+                style: flowText(
+                  context,
+                  base: base,
+                  size: 13,
+                  weight: FontWeight.w700,
+                  color: colors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: Dimens.space4),
-            SelectableText(
-              instructions!,
-              style: flowText(
-                context,
-                base: base,
-                size: 14,
-                weight: FontWeight.w500,
-                height: 1.7,
-                color: colors.textPrimary,
+            // Named by its heading, and tall enough to press (008 FR-020).
+            MergeSemantics(
+              child: Semantics(
+                label: l10n.bookingArrivalInstructions,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: Dimens.minTouchTarget,
+                  ),
+                  child: SelectableText(
+                    instructions!,
+                    style: flowText(
+                      context,
+                      base: base,
+                      size: 14,
+                      weight: FontWeight.w500,
+                      height: 1.7,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
