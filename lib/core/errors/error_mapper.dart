@@ -1,7 +1,13 @@
 import 'package:on_air/core/auth/profile_gate.dart';
 import 'package:on_air/core/errors/api_error.dart';
+import 'package:on_air/core/errors/unexpected_api_error.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
 
 abstract final class ErrorMapper {
+  /// Where unexpected errors are reported; bootstrap sets it. Expected domain
+  /// codes are never reported (contracts/crash-reporting.md).
+  static CrashReporter reporter = const NoopCrashReporter();
+
   static const _keys = <String, (ErrorCode, String)>{
     'UNAUTHENTICATED': (ErrorCode.unauthenticated, 'errorUnauthenticated'),
     'PHONE_COUNTRY_NOT_SUPPORTED': (
@@ -152,6 +158,12 @@ abstract final class ErrorMapper {
     if (mapping.$1 == ErrorCode.profileIncomplete ||
         mapping.$1 == ErrorCode.phoneNotVerified) {
       ProfileGate.notify();
+    }
+    if (mapping.$1 == ErrorCode.internal) {
+      reporter.record(
+        UnexpectedApiError(code: code, requestId: requestId),
+        StackTrace.current,
+      );
     }
     final messageKey = code == 'ATTACHMENT_REJECTED'
         ? switch (details?['reason']) {

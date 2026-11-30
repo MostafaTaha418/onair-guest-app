@@ -1,5 +1,11 @@
 import 'package:on_air/core/logging/diagnostic_events.dart';
 
+/// A handled error that carries the server's request reference, so its report
+/// can be matched with the server's logs.
+abstract interface class CorrelatedError {
+  String? get requestId;
+}
+
 /// Crash monitoring as the rest of the app sees it. Features never import the
 /// crash tool (Constitution VII).
 abstract interface class CrashReporter {

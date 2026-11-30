@@ -2385,6 +2385,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountLanguage => 'اللغة';
 
   @override
+  String get accountCrashReports => 'إرسال تقارير الأعطال';
+
+  @override
+  String get accountCrashReportsHint =>
+      'بتساعدنا نصلّح المشاكل، ومن غير أي بيانات شخصية';
+
+  @override
   String get settingsThemeSystem => 'حسب الجهاز';
 
   @override

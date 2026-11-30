@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/errors/error_mapper.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/diagnostic_events.dart';
 import 'package:on_air/core/time/date_only.dart';
 import 'package:on_air/core/time/stay_range.dart';
 import 'package:on_air/features/booking/domain/booking_flow_repository.dart';
@@ -14,6 +15,7 @@ import 'package:on_air/features/booking/presentation/payment_attempt_cubit.dart'
 
 import '../../../helpers/fake_booking_backend.dart';
 import '../../../helpers/fake_in_app_browser.dart';
+import '../../../helpers/recording_crash_reporter.dart';
 
 /// Delegates to the mock server but can fail the next start request and
 /// records the attempt keys it was asked to start.
@@ -280,6 +282,37 @@ void main() {
     expect(browser.opened.single.bookingId, attempt.bookingId);
   });
 
+  test('opening the payment page reports payment_started once', () async {
+    final reporter = RecordingCrashReporter();
+    final reporting = PaymentAttemptCubit(
+      flow: flow,
+      store: backend.paymentAttempts,
+      browser: () => browser,
+      logger: AppLogger(sink: (_) {}),
+      crashReporter: reporter,
+      newKey: () => 'key-1'.padRight(36, '0'),
+    );
+    final quote = await quoteFor(property1f);
+    flow.failNextStart = true;
+    await reporting.pay(quote);
+    expect(reporter.diagnostics, isEmpty);
+
+    final first = reporting.pay(quote);
+    final second = reporting.pay(quote);
+    await first;
+    await second;
+
+    final opened = reporting.state as AttemptOpened;
+    expect(reporter.diagnostics, [
+      (
+        event: DiagnosticEvent.paymentStarted,
+        bookingId: opened.attempt.bookingId,
+        requestId: null,
+      ),
+    ]);
+    await reporting.close();
+  });
+
   test('finish and newAttempt clear the store and go idle', () async {
     await cubit.pay(await quoteFor(property1f));
     await cubit.finish();
@@ -418,6 +451,28 @@ void main() {
     });
 
     tearDown(() => remainingCubit.close());
+
+    test('the remaining payment page reports payment_started', () async {
+      final reporter = RecordingCrashReporter();
+      final reporting = PaymentAttemptCubit(
+        flow: remainingFlow,
+        store: backend.paymentAttempts,
+        browser: () => browser,
+        logger: AppLogger(sink: (_) {}),
+        crashReporter: reporter,
+      );
+
+      await reporting.payRemaining(booking20);
+
+      expect(reporter.diagnostics, [
+        (
+          event: DiagnosticEvent.paymentStarted,
+          bookingId: booking20,
+          requestId: null,
+        ),
+      ]);
+      await reporting.close();
+    });
 
     test('saves remaining record before repository call', () async {
       PaymentAttempt? saved;

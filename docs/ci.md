@@ -1,16 +1,17 @@
-# CI/CD — Quality Gates and Staging Distribution
+# CI/CD — Quality Gates and Distribution
 
-This repository has two GitHub Actions workflows (User Story 7 / tasks.md T107–T109):
+This repository has three GitHub Actions workflows:
 
 | Workflow | File | Trigger | Purpose |
 |---|---|---|---|
 | `ci` | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | pull requests into `develop` or `main` (and manual dispatch) | Blocks merges on formatting, analysis, stale generated code, failing tests, leaked secrets, or an app that does not launch on Android/iOS |
 | `staging-build` | [`.github/workflows/staging-build.yml`](../.github/workflows/staging-build.yml) | push to `develop` (and manual dispatch) | Builds the obfuscated Staging APK and distributes it via Firebase App Distribution |
+| `production-release` | [`.github/workflows/production-release.yml`](../.github/workflows/production-release.yml) | manual dispatch on `main` only | Builds the signed Production AAB and IPA and uploads them to the store testing tracks ([Production release](#production-release)) |
 
-Both workflows pin **Flutter 3.44.3 (stable)**. The secret-scan job pins **gitleaks 8.30.1** with the repository config [`.gitleaks.toml`](../.gitleaks.toml).
+All workflows pin **Flutter 3.44.3 (stable)**. The secret-scan job pins **gitleaks 8.30.1** with the repository config [`.gitleaks.toml`](../.gitleaks.toml).
 
 Actions are pinned to full commit SHAs, the gitleaks archive is checked against its
-pinned SHA256 before execution, and both workflows explicitly use `contents: read`.
+pinned SHA256 before execution, and every workflow explicitly uses `contents: read`.
 Checkout credentials are not persisted. Re-verify upstream references and checksums
 when updating these pins; do not replace them with mutable tags.
 
@@ -54,8 +55,82 @@ before and after cleanup.
 4. Scans the built APK with `tool/scan_build_for_secrets.sh`, which calls the Python standard-library scanner. It reads ZIP entries without extracting paths, decodes JWT claims regardless of Base64 alignment/JSON spacing, checks ASCII/UTF-16 strings and chunk boundaries, and rejects backend Supabase keys, Kashier, Resend, and SMS credentials. No matched credential values are logged.
 5. Distributes the APK with [Firebase App Distribution](https://firebase.google.com/docs/app-distribution) to the Staging testers group.
 
-iOS TestFlight distribution is deferred until the Apple developer account and signing are
-ready (research.md R21).
+Staging has no iOS distribution. iOS goes to TestFlight from
+[`production-release`](#production-release) only.
+
+## Production release
+
+`production-release.yml` builds the Production flavor and sends it to testing tracks:
+the Play closed-testing track `pilot` and TestFlight
+([contract](../specs/008-guest-pilot-readiness/contracts/release-pipeline.md)).
+It never promotes a build to a public release, edits a store listing or fills the Data
+safety form.
+
+### Run it
+
+**Actions → production-release → Run workflow**, branch `main`. Any other ref is
+refused. One run at a time (concurrency group `production-release`, no cancel).
+
+| Job | Gates, in order (a failure stops the job before the store upload) |
+|---|---|
+| `preflight` | ref is `main`; `BUILD_OFFSET` is a number |
+| `android` | secrets present → `tool/validate_production_env.py` → obfuscated AAB (the Gradle plugin uploads the R8 mapping) → app ID check and Dart symbol upload → `tool/scan_build_for_secrets.sh` → `tool/audit_permissions.py` (merged manifest and assets) → symbols artifact → Play `pilot` |
+| `ios` | secrets present → env validation → certificate and profile → obfuscated IPA → app ID check, dSYM and Dart symbol upload → IPA scan → `Info.plist` and asset audit → symbols artifact → TestFlight |
+
+The version name comes from `pubspec.yaml`. Both jobs use the same build number,
+`run number + BUILD_OFFSET`. Re-running a failed job keeps the number; after a store
+already accepted it, start a new run instead. Each job writes its release build record
+to the run summary; link that run from
+[`release/store-checklist.md`](release/store-checklist.md). The symbols stay as the
+artifacts `production-symbols-<version>-<build>-android` and `…-ios` for 90 days.
+
+### The `production` environment
+
+Settings → Environments → **New environment** `production`:
+
+- **Required reviewers** — on, with at least one person. Each platform job waits for
+  approval before it can read a secret.
+- **Deployment branches** — `main` only.
+
+Environment secrets (not repository secrets). Where a name is also a repository secret
+for Staging, the environment value replaces it in this workflow:
+
+| Secret | Content |
+|---|---|
+| `PRODUCTION_ENV_JSON` | Full `env/production.json`: `FLAVOR=production`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable or legacy `anon`), `NODE_API_BASE_URL`, `LINK_DOMAIN=on-air.website`, and the public `GOOGLE_SERVER_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` (the iOS ID is required for the IPA). No other key is accepted; `BACKEND_MODE` is absent or `remote` |
+| `ONAIR_UPLOAD_KEYSTORE_BASE64`, `ONAIR_UPLOAD_KEYSTORE_PASSWORD`, `ONAIR_UPLOAD_KEY_ALIAS`, `ONAIR_UPLOAD_KEY_PASSWORD` | Android upload key |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Service-account key allowed to release to testing tracks in Play Console |
+| `FIREBASE_SERVICE_CREDENTIALS` | Service-account key of `onair-production-3team` for the symbol upload |
+| `FIREBASE_APP_ID_PRODUCTION_ANDROID` | `1:1060101512327:android:…`, the `com.onair.guest` app in `android/app/src/production/google-services.json` |
+| `FIREBASE_APP_ID_PRODUCTION_IOS` | `GOOGLE_APP_ID` in `ios/config/production/GoogleService-Info.plist` |
+| `APPLE_DIST_CERT_P12_BASE64`, `APPLE_DIST_CERT_PASSWORD` | Apple Distribution certificate with its private key |
+| `APPLE_PROVISIONING_PROFILE_BASE64` | App Store profile for `com.onair.guest`, **named exactly `OnAir App Store`**, with Push Notifications, Sign in with Apple, App Attest and Associated Domains |
+| `APPLE_TEAM_ID` | Ten-character team ID |
+| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` | App Store Connect API key (role App Manager) |
+
+Repository **variable** (Settings → Secrets and variables → Actions → Variables):
+
+| Variable | Content |
+|---|---|
+| `BUILD_OFFSET` | A whole number above the highest build already uploaded to either store (`0` if none) |
+
+`env/production.json`, signing files and API keys are written inside the runner only
+and are never uploaded as artifacts or printed.
+
+### Store steps done by hand
+
+- Play Console accepts API uploads only after the app exists and its **first** bundle
+  was uploaded by hand. Create the closed-testing track `pilot`.
+- App Store Connect: after the first upload finishes processing, add the build to the
+  external TestFlight group `pilot` (the first build needs Apple's beta review).
+
+### Dry run (FR-011)
+
+Before the first real release, set `FIREBASE_APP_ID_PRODUCTION_ANDROID` to a wrong
+value and run the workflow. The `android` job must fail at **Upload Dart symbols to
+Crashlytics**, with no Play upload. Do not approve the `ios` job for this run. Restore
+the secret, and record the run URL in
+[`release/store-checklist.md`](release/store-checklist.md).
 
 ## Required repository settings
 

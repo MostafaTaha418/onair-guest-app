@@ -34,7 +34,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.2-4 | Repeated payment taps open one session (AC-023) | passing | `test/features/booking/presentation/payment_attempt_cubit_test.dart` (double tap). Staging 2026-11-29, after the S6 fix: `payment_isolation_staging_test.dart::five taps with one attempt key open one payment session` | | high |
 | §11.2-5 | An incomplete account is refused every account action (FR-005) | blocked | Staging 2026-11-29, probe in a rolled-back statement: quote, booking, favorite, review, support case and profile update were all refused. The codes are not `PROFILE_INCOMPLETE` (S1) and account deletion cannot be requested (S4). `incomplete_account_staging_test.dart` itself not run: no incomplete account is seeded | 005 A7, 006 U5, P4 | high |
 | §11.2-6 | Only the publishable / anon key ships | passing | `test/core/env/env_config_production_guard_test.dart`; `tool/scan_build_for_secrets.py` on the production bundle, manual 2026-11-29 | | high |
-| §11.2-7 | The built app is scanned for forbidden keys | blocked | APK: `staging-build.yml` runs the scan. AAB / IPA support added (`tool/tests/test_scan_store_artifacts.py`); the production workflow that runs it does not exist yet | T036 | medium |
+| §11.2-7 | The built app is scanned for forbidden keys | blocked | APK: `staging-build.yml` runs the scan. AAB / IPA support added (`tool/tests/test_scan_store_artifacts.py`). `production-release.yml` scans both before the store upload (gate order pinned by `tool/tests/test_production_release_workflow.py`, 2026-11-30); it has not run yet | T039, P7 | medium |
 
 ## §11.3 Network
 
@@ -61,7 +61,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.5-2 | The bookings cache holds display data only and is deleted on sign-out | passing | `BookingsCache.saveDetails` writes `toCacheJson` (no arrival instructions), manual 2026-11-29; `sign_out_purge_test.dart` | | medium |
 | §11.5-3 | No personal data or token in release logs | fixed (F1) | `test/bootstrap_crash_wiring_test.dart::a release log never carries the raw error message`, `test/core/logging/app_logger_test.dart` | | high |
 | §11.5-4 | A release log capture over the real journeys is clean | blocked | T023, 2026-11-29: staging release builds on the Infinix Note 50s, app-process capture 15:10–18:42 over sign-in, booking, payment, support (image upload and view), account and sign-out (Staging auth log: password grant and logout). The test account email, phone, password and both account names: 0 hits; no other email or Egyptian phone, JWT, token field, file URL, signed query or Flutter error. Stay actions not walked: 7 of their 9 functions are not on Staging (cancellation, cash, damage claim, replacement offer) and check-in/out was not exercised | 004 S3, S5–S7 | high |
-| §11.5-5 | Crash reports carry no personal data | passing | `test/core/logging/crashlytics_crash_reporter_test.dart`. Arrival check in the console is T038 | | high |
+| §11.5-5 | Crash reports carry no personal data | passing | `test/core/logging/crashlytics_crash_reporter_test.dart`; `test/core/errors/error_mapper_reporting_test.dart` (unexpected errors carry a code and a reference only); opt-out: `crash_reports_row_test.dart`, `bootstrap_crash_wiring_test.dart`. Not checked in the console yet (T038) | | high |
 | §11.5-6 | Code-entry screens are hidden from recent apps | accepted | Limited to the screens already protected (spec 008 Assumptions). Approver: spec decision, owner confirmation pending | | low |
 | §11.5-7 | No code is copied to the clipboard automatically | passing | Manual 2026-11-29: the clipboard writers are the booking code, receipt number and support phone | | low |
 
@@ -79,7 +79,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 
 | id | requirement | status | evidence | blockedBy | severity |
 |---|---|---|---|---|---|
-| §11.7-1 | Release builds are obfuscated and symbols are kept | blocked | Staging: `staging-build.yml`. Production workflow not built yet | T036, T039 | medium |
+| §11.7-1 | Release builds are obfuscated and symbols are kept | blocked | Staging: `staging-build.yml`. Production: `production-release.yml` builds obfuscated, uploads symbols before distribution and keeps them 90 days (pinned by `tool/tests/test_production_release_workflow.py`, 2026-11-30); it has not run yet | T039, P1, P7 | medium |
 | §11.7-2 | R8 shrinking is on | passing | `android/app/build.gradle.kts` release `isMinifyEnabled`, production bundle built 2026-11-29 | | medium |
 | §11.7-3 | No backup or device transfer of app data | fixed (F4) | `allowBackup="false"`, `res/xml/data_extraction_rules.xml`; merged production manifest, manual 2026-11-29 | | high |
 | §11.7-4 | Not debuggable; debug tools and mock mode absent from release | passing | `isDebuggable = false`; debug tools behind `kDebugMode`; `env_config_production_guard_test.dart::production refuses the mock backend` | | high |
@@ -90,7 +90,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 
 | id | requirement | status | evidence | blockedBy | severity |
 |---|---|---|---|---|---|
-| §11.8-1 | No location permission | passing | `tool/audit_permissions.py` on the merged production manifest and `ios/Runner/Info.plist`, manual 2026-11-29. The built iOS plist is checked in the release workflow (T036) | | high |
+| §11.8-1 | No location permission | passing | `tool/audit_permissions.py` on the merged production manifest and `ios/Runner/Info.plist`, manual 2026-11-29. The release workflow checks the built iOS plist; it has not run yet (T039) | | high |
 | §11.8-2 | No permission the app does not use | fixed (F5) | Same audit. Secure storage writes, reads and deletes without the removed biometric permissions: `sign_out_test.dart` on the Infinix Note 50s, 2026-11-29 | | medium |
 | §11.8-3 | No ad tracking | passing | `AD_ID` removed and audited; no analytics package in `pubspec.yaml`, manual 2026-11-29 | | high |
 | §11.8-4 | The privacy policy names the Meta/WhatsApp phone use and the hashed device id | blocked | Policy text not published | P8 | high |

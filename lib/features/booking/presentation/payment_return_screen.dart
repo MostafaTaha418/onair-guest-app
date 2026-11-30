@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
 import 'package:on_air/core/time/countdown.dart';
@@ -59,6 +60,8 @@ final class PaymentReturnScreen extends StatelessWidget {
           signals: context.read(),
           bookingId: bookingId,
           logger: context.read<AppLogger>(),
+          crashReporter:
+              context.read<CrashReporter?>() ?? const NoopCrashReporter(),
           outcomeFor: isRemaining
               ? remainingOutcomeFor(attempt!.paymentId!)
               : null,

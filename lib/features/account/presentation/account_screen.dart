@@ -16,6 +16,7 @@ import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
 import 'package:on_air/features/account/presentation/edit_name_sheet.dart';
 import 'package:on_air/features/account/presentation/settings_sheets.dart';
+import 'package:on_air/features/account/presentation/widgets/crash_reports_row.dart';
 import 'package:on_air/features/auth/domain/account_enums.dart';
 import 'package:on_air/features/auth/domain/auth_state.dart';
 import 'package:on_air/features/auth/domain/egypt_phone.dart';
@@ -111,6 +112,7 @@ final class _SignedInAccount extends StatelessWidget {
               showChevron: true,
               onTap: () => showLanguageSheet(context),
             ),
+            const CrashReportsRow(),
           ],
         ),
         const SizedBox(height: Dimens.space16),
@@ -570,6 +572,7 @@ final class _VisitorAccount extends StatelessWidget {
               showChevron: true,
               onTap: () => showLanguageSheet(context),
             ),
+            const CrashReportsRow(),
           ],
         ),
         const SizedBox(height: Dimens.space16),

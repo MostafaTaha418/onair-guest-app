@@ -21,6 +21,7 @@ import 'package:on_air/features/auth/domain/guest_account.dart';
 import 'package:on_air/features/auth/presentation/auth_cubit.dart';
 import 'package:on_air/features/support/domain/support_repository.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/fake_app_config_repository.dart';
 import '../../../helpers/fake_connectivity.dart';
@@ -42,6 +43,9 @@ class _NoopBrowser extends Fake implements InAppBrowser {
 }
 
 void main() {
+  // The crash report row reads its stored choice.
+  setUpAll(() => SharedPreferences.setMockInitialValues({}));
+
   final states = <(String, GuestAccount?)>[
     (
       'email',

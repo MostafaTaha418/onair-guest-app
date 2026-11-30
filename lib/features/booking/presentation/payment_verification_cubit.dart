@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
+import 'package:on_air/core/logging/diagnostic_events.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
 import 'package:on_air/features/booking/domain/verification_outcome.dart';
 import 'package:on_air/features/bookings/domain/booking_details.dart';
@@ -51,6 +53,7 @@ final class PaymentVerificationCubit extends Cubit<VerifyState> {
     required this._signals,
     required this._bookingId,
     required this._logger,
+    this._crashReporter = const NoopCrashReporter(),
     VerificationOutcome Function(BookingDetails)? outcomeFor,
     List<Duration>? backoff,
   }) : _outcomeFor = outcomeFor ?? verificationOutcomeFor,
@@ -71,6 +74,7 @@ final class PaymentVerificationCubit extends Cubit<VerifyState> {
   final NotificationSignalSource _signals;
   final String _bookingId;
   final AppLogger _logger;
+  final CrashReporter _crashReporter;
   final VerificationOutcome Function(BookingDetails) _outcomeFor;
   final List<Duration> _backoff;
 
@@ -88,8 +92,15 @@ final class PaymentVerificationCubit extends Cubit<VerifyState> {
   /// count as a poll, or the schedule (and the timeout) would stop.
   var _refetchFromPoll = false;
 
+  /// The reference of the last failed fetch, for the timeout report.
+  String? _lastRequestId;
+
   void start() {
     _logger.info('payment_return_received booking=$_bookingId');
+    _crashReporter.recordDiagnostic(
+      DiagnosticEvent.paymentReturnReceived,
+      bookingId: _bookingId,
+    );
     _signalSubscription = _signals.signals
         .where((signal) => signal.entityId == _bookingId)
         .listen((_) => unawaited(_fetch(fromPoll: false)));
@@ -125,6 +136,13 @@ final class PaymentVerificationCubit extends Cubit<VerifyState> {
       _logger.info(
         'payment_verified booking=$_bookingId outcome=${outcome.name}',
       );
+      // A failed or conflicting payment is decided, not verified.
+      if (outcome == VerificationOutcome.success) {
+        _crashReporter.recordDiagnostic(
+          DiagnosticEvent.paymentVerified,
+          bookingId: _bookingId,
+        );
+      }
       emit(VerifyResolved(outcome, details));
     } on AppFailure catch (failure) {
       if (isClosed) return;
@@ -136,6 +154,7 @@ final class PaymentVerificationCubit extends Cubit<VerifyState> {
         return;
       }
       // Network and other errors keep waiting.
+      _lastRequestId = failure.error.requestId ?? _lastRequestId;
       if (fromPoll) _scheduleNextPoll();
     } finally {
       _fetching = false;
@@ -154,6 +173,11 @@ final class PaymentVerificationCubit extends Cubit<VerifyState> {
       _finished = true;
       _pollTimer?.cancel();
       _logger.warning('payment_verification_timeout booking=$_bookingId');
+      _crashReporter.recordDiagnostic(
+        DiagnosticEvent.paymentVerificationTimeout,
+        bookingId: _bookingId,
+        requestId: _lastRequestId,
+      );
       emit(VerifyTimeout(_bookingId));
       return;
     }

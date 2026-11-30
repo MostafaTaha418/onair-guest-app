@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/app/settings/app_settings_store.dart';
 import 'package:on_air/bootstrap.dart';
 import 'package:on_air/core/env/env_config.dart';
+import 'package:on_air/core/errors/error_mapper.dart';
 import 'package:on_air/core/logging/app_logger.dart';
 import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,6 +32,7 @@ void main() {
   });
 
   tearDown(() {
+    ErrorMapper.reporter = const NoopCrashReporter();
     FlutterError.onError = flutterHandler;
     PlatformDispatcher.instance.onError = platformHandler;
     debugPrint = printer;
@@ -74,6 +76,19 @@ void main() {
     expect(client.collection, [false]);
     expect(logged.join(), contains('widget'));
     expect(logged.join(), contains('async'));
+  });
+
+  test('unexpected server errors reach the same reporter', () async {
+    SharedPreferences.setMockInitialValues({});
+    final reporter = await start();
+    await pumpEventQueue();
+    client.reset();
+
+    ErrorMapper.fromCode('INTERNAL');
+    await pumpEventQueue();
+
+    expect(ErrorMapper.reporter, same(reporter));
+    expect(client.errors.single.fatal, isFalse);
   });
 
   test('by default uncaught errors are fatal reports', () async {

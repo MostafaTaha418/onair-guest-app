@@ -4262,6 +4262,18 @@ abstract class AppLocalizations {
   /// **'اللغة'**
   String get accountLanguage;
 
+  /// No description provided for @accountCrashReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال تقارير الأعطال'**
+  String get accountCrashReports;
+
+  /// No description provided for @accountCrashReportsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتساعدنا نصلّح المشاكل، ومن غير أي بيانات شخصية'**
+  String get accountCrashReportsHint;
+
   /// No description provided for @settingsThemeSystem.
   ///
   /// In ar, this message translates to:

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
+import 'package:on_air/core/logging/diagnostic_events.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/features/bookings/domain/booking_action.dart';
 import 'package:on_air/features/stay/domain/cancellation_preview.dart';
@@ -9,6 +11,7 @@ import 'package:on_air/features/stay/presentation/cancellation/cancellation_cubi
 
 import '../../../helpers/fake_booking_backend.dart';
 import '../../../helpers/fake_connectivity.dart';
+import '../../../helpers/recording_crash_reporter.dart';
 
 const _booking20 = 'b0000000-0000-4000-8000-000000000020';
 const _booking21 = 'b0000000-0000-4000-8000-000000000021';
@@ -34,11 +37,15 @@ void main() {
     backend.dispose();
   });
 
-  CancellationCubit build(String id) => CancellationCubit(
+  CancellationCubit build(
+    String id, {
+    CrashReporter crashReporter = const NoopCrashReporter(),
+  }) => CancellationCubit(
     stay: backend.stay,
     attempts: backend.actionAttempts,
     connectivity: connectivityCubit,
     logger: AppLogger(sink: (_) {}),
+    crashReporter: crashReporter,
     bookingId: id,
   );
 
@@ -109,6 +116,26 @@ void main() {
     await first;
 
     expect(backend.stay.cancels, 1);
+    await cubit.close();
+  });
+
+  test('confirming reports booking_cancel_requested once', () async {
+    final reporter = RecordingCrashReporter();
+    final cubit = build(_booking23, crashReporter: reporter);
+    await cubit.load();
+    expect(reporter.diagnostics, isEmpty);
+
+    final first = cubit.submit();
+    await cubit.submit();
+    await first;
+
+    expect(reporter.diagnostics, [
+      (
+        event: DiagnosticEvent.bookingCancelRequested,
+        bookingId: _booking23,
+        requestId: null,
+      ),
+    ]);
     await cubit.close();
   });
 

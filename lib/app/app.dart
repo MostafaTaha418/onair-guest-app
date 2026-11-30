@@ -16,6 +16,7 @@ import 'package:on_air/core/config/app_config_repository.dart';
 import 'package:on_air/core/config/version_gate.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:on_air/core/payments/in_app_browser.dart';
 import 'package:on_air/core/push/push_messages.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
@@ -143,6 +144,8 @@ final class _OnAirAppState extends State<OnAirApp> {
       store: context.read<PaymentAttemptStore>(),
       browser: () => _browser,
       logger: _logger,
+      crashReporter:
+          context.read<CrashReporter?>() ?? const NoopCrashReporter(),
     );
     _unreadCountCubit = UnreadCountCubit(
       notifications: context.read<NotificationsRepository>(),

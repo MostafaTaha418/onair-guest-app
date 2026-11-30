@@ -18,6 +18,7 @@ import 'package:on_air/core/config/mock_backend.dart';
 import 'package:on_air/core/device/app_attestation.dart';
 import 'package:on_air/core/device/device_identity.dart';
 import 'package:on_air/core/env/env_config.dart';
+import 'package:on_air/core/errors/error_mapper.dart';
 import 'package:on_air/core/files/attachment_picker.dart';
 import 'package:on_air/core/files/file_url_cache.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
@@ -334,6 +335,7 @@ Future<CrashReporter> startCrashReporting({
     }
   }
   _routeErrors(logger, reporter, release: release);
+  ErrorMapper.reporter = reporter;
   return reporter;
 }
 

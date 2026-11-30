@@ -2402,6 +2402,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountLanguage => 'Language';
 
   @override
+  String get accountCrashReports => 'Send crash reports';
+
+  @override
+  String get accountCrashReportsHint =>
+      'Helps us fix problems — no personal data';
+
+  @override
   String get settingsThemeSystem => 'System';
 
   @override

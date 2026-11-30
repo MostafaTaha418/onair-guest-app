@@ -1294,6 +1294,8 @@
   "accountNotifications": "الإشعارات",
   "accountAppearance": "المظهر",
   "accountLanguage": "اللغة",
+  "accountCrashReports": "إرسال تقارير الأعطال",
+  "accountCrashReportsHint": "بتساعدنا نصلّح المشاكل، ومن غير أي بيانات شخصية",
   "settingsThemeSystem": "حسب الجهاز",
   "settingsThemeLight": "فاتح",
   "settingsThemeDark": "داكن",

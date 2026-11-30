@@ -11,6 +11,7 @@ import 'package:on_air/app/splash/splash_screen.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/images/image_variants.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
 import 'package:on_air/core/time/cairo_time.dart';
 import 'package:on_air/core/time/date_only.dart';
@@ -669,6 +670,8 @@ GoRouter createAppRouter({
         return BlocProvider<CancellationCubit>(
           create: (context) {
             final cubit = CancellationCubit(
+              crashReporter:
+                  context.read<CrashReporter?>() ?? const NoopCrashReporter(),
               stay: context.read<StayRepository>(),
               attempts: context.read<ActionAttemptStore>(),
               connectivity: context.read<ConnectivityCubit>(),

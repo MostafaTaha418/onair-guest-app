@@ -154,6 +154,25 @@ final class CrashlyticsCrashReporter implements CrashReporter {
 
   @override
   void record(Object error, StackTrace stackTrace, {bool fatal = false}) {
+    // The calls start in order with no gap between them, so another report
+    // cannot take this one's keys.
+    if (error is CorrelatedError) {
+      _setReportIds(requestId: _allowed('request_id', error.requestId));
+    }
+    _recordError(error, stackTrace, fatal: fatal);
+  }
+
+  /// An empty value replaces an ID left over from an earlier report.
+  void _setReportIds({String? bookingId, String? requestId}) {
+    unawaited(
+      _send(() => _client.setCustomKey('booking_id', bookingId ?? '')),
+    );
+    unawaited(
+      _send(() => _client.setCustomKey('request_id', requestId ?? '')),
+    );
+  }
+
+  void _recordError(Object error, StackTrace stackTrace, {bool fatal = false}) {
     unawaited(
       _send(
         () => _client.recordError(
@@ -201,10 +220,8 @@ final class CrashlyticsCrashReporter implements CrashReporter {
     ].join(' ');
     await _send(() => _client.log(breadcrumb));
     if (event != DiagnosticEvent.paymentVerificationTimeout) return;
-    // An empty value replaces an ID left over from an earlier report.
-    await _send(() => _client.setCustomKey('booking_id', bookingId ?? ''));
-    await _send(() => _client.setCustomKey('request_id', requestId ?? ''));
-    record(const PaymentVerificationTimeout(), stackTrace);
+    _setReportIds(bookingId: bookingId, requestId: requestId);
+    _recordError(const PaymentVerificationTimeout(), stackTrace);
   }
 
   String? _allowed(String key, String? value) {

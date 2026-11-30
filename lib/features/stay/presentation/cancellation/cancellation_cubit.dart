@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
+import 'package:on_air/core/logging/diagnostic_events.dart';
 import 'package:on_air/features/stay/data/action_attempt_store.dart';
 import 'package:on_air/features/stay/domain/cancellation_preview.dart';
 import 'package:on_air/features/stay/domain/stay_repository.dart';
@@ -83,7 +85,15 @@ final class CancellationCubit extends Cubit<CancellationState> {
     required ConnectivityCubit connectivity,
     required AppLogger logger,
     required String bookingId,
-  }) : this._(stay, attempts, connectivity, logger, bookingId);
+    CrashReporter crashReporter = const NoopCrashReporter(),
+  }) : this._(
+         stay,
+         attempts,
+         connectivity,
+         logger,
+         bookingId,
+         crashReporter,
+       );
 
   CancellationCubit._(
     this._stay,
@@ -91,6 +101,7 @@ final class CancellationCubit extends Cubit<CancellationState> {
     this._connectivity,
     this._logger,
     this._bookingId,
+    this._crashReporter,
   ) : super(const CancelLoading());
 
   final StayRepository _stay;
@@ -98,6 +109,7 @@ final class CancellationCubit extends Cubit<CancellationState> {
   final ConnectivityCubit _connectivity;
   final AppLogger _logger;
   final String _bookingId;
+  final CrashReporter _crashReporter;
   bool _busy = false;
 
   Future<void> load() async {
@@ -152,6 +164,10 @@ final class CancellationCubit extends Cubit<CancellationState> {
       final key = await _attempts.keyFor('cancel', _bookingId);
       if (isClosed) return;
       emit(CancelSubmitting(from: ready));
+      _crashReporter.recordDiagnostic(
+        DiagnosticEvent.bookingCancelRequested,
+        bookingId: _bookingId,
+      );
       try {
         final result = await _stay.cancelBooking(
           bookingId: _bookingId,

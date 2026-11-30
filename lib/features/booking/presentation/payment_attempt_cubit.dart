@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
+import 'package:on_air/core/logging/diagnostic_events.dart';
 import 'package:on_air/core/payments/in_app_browser.dart';
 import 'package:on_air/features/booking/data/payment_attempt_store.dart';
 import 'package:on_air/features/booking/domain/booking_flow_repository.dart';
@@ -52,6 +54,7 @@ final class PaymentAttemptCubit extends Cubit<PaymentAttemptState> {
     required this._store,
     required this._browser,
     required this._logger,
+    this._crashReporter = const NoopCrashReporter(),
     String Function()? newKey,
     DateTime Function()? now,
   }) : _newKey = newKey ?? _defaultKey,
@@ -66,6 +69,7 @@ final class PaymentAttemptCubit extends Cubit<PaymentAttemptState> {
   final PaymentAttemptStore _store;
   final InAppBrowser Function() _browser;
   final AppLogger _logger;
+  final CrashReporter _crashReporter;
   final String Function() _newKey;
   final DateTime Function() _now;
   bool _starting = false;
@@ -132,6 +136,10 @@ final class PaymentAttemptCubit extends Cubit<PaymentAttemptState> {
         'key=${attempt.attemptKey.substring(0, 8)}',
       );
       emit(AttemptOpened(opened));
+      _crashReporter.recordDiagnostic(
+        DiagnosticEvent.paymentStarted,
+        bookingId: session.bookingId,
+      );
       await _browser().open(
         session.paymentUrl,
         bookingId: session.bookingId,
@@ -193,6 +201,10 @@ final class PaymentAttemptCubit extends Cubit<PaymentAttemptState> {
         'key=${attempt.attemptKey.substring(0, 8)}',
       );
       emit(AttemptOpened(opened));
+      _crashReporter.recordDiagnostic(
+        DiagnosticEvent.paymentStarted,
+        bookingId: bookingId,
+      );
       await _browser().open(session.paymentUrl, bookingId: bookingId);
     } on AppFailure catch (failure) {
       if (isClosed) return;
