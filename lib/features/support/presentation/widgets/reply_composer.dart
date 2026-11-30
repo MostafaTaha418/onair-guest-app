@@ -114,25 +114,29 @@ final class _ReplyComposerState extends State<ReplyComposer> {
                     ),
                   ),
                   const SizedBox(width: Dimens.space8),
-                  Semantics(
-                    button: true,
-                    label: l10n.supportSend,
-                    child: SizedBox.square(
-                      dimension: 48,
-                      child: IconButton.filled(
-                        onPressed: _canSend
-                            ? () {
-                                if (_guard.tryEnter()) widget.onSend();
-                              }
-                            : null,
-                        icon: widget.submitting
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.send_rounded),
+                  // One node: the name, the press and whether it can be pressed.
+                  MergeSemantics(
+                    child: Semantics(
+                      button: true,
+                      label: l10n.supportSend,
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: IconButton.filled(
+                          tooltip: l10n.supportSend,
+                          onPressed: _canSend
+                              ? () {
+                                  if (_guard.tryEnter()) widget.onSend();
+                                }
+                              : null,
+                          icon: widget.submitting
+                              ? const SizedBox.square(
+                                  dimension: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.send_rounded),
+                        ),
                       ),
                     ),
                   ),

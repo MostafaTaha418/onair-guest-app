@@ -148,6 +148,9 @@ final class _BookingCardState extends State<BookingCard> {
       color: colors.textSecondary,
     );
     final overlay = ink.withValues(alpha: dark ? 0.08 : 0.07);
+    final stayDates =
+        '${DateOnlyFormatter.dayMonth(booking.stay.checkIn, locale: locale)}'
+        ' – ${DateOnlyFormatter.dayMonth(booking.stay.checkOut, locale: locale)}';
     return Material(
       color: colors.surface,
       clipBehavior: Clip.antiAlias,
@@ -170,6 +173,7 @@ final class _BookingCardState extends State<BookingCard> {
           excludeSemantics: true,
           label: [
             booking.title,
+            stayDates,
             statusLabel,
             ?refundLabel,
             ?actionLabel,

@@ -146,15 +146,16 @@ text with zero unlabeled controls, and `docs/qa/g6-accessibility.md` is complete
 
 - [X] T042 [US3] Write the checklist in `docs/qa/g6-accessibility.md`: one section per screen in T040, with a matrix of {TalkBack on Infinix Note 50s, VoiceOver on iPhone} × {ar, en} × {default, largest text}, and checks for label/role, focus order following the reading direction, field error announced, status change announced, nothing clipped, and targets ≥ 48×48. Add the AccessibilityFinding table (data-model.md).
 - [ ] T043 [US3] Run the manual TalkBack pass on the Infinix Note 50s (staging mock build) and record every finding in `docs/qa/g6-accessibility.md`.
-  *Pending 2026-11-30*: needs a person listening on the phone; nobody has run it.
+  *Partly 2026-11-30*: a scripted run on the Infinix (accessibility tree and TalkBack's spoken-text overlay)
+  is recorded in `g6-accessibility.md`. Nobody has listened or swiped through it, so the pass stays open.
 - [ ] T044 [US3] Run the manual VoiceOver pass on an iPhone (staging mock build) and record the findings in the same document.
   *Pending 2026-11-30*: needs an iPhone and a person listening.
 - [X] T045 [US3] Add live announcements: `Semantics(liveRegion: true)` or `SemanticsService.announce` for the payment verification state text in `lib/features/booking/presentation/payment_return_screen.dart`, countdown completion in the design-system countdown component under `lib/design_system/components/`, and the shared snackbar helper under `lib/design_system/`. Make T041 pass.
   *Done 2026-11-30*: live regions on every payment result and on a countdown at zero; the snack bar already
   has one. A resend button that replaces its countdown is a point to hear in T043/T044.
 - [ ] T046 [US3] Fix every finding from T043/T044 at its source. Shared problems go into `lib/design_system/components/` (buttons, fields, OTP field, chips, cards, state views, rating input), and screen-specific ones go into that screen. Money must be read as an EGP amount and dates as dates (the `intl` formatting helpers). Make T040 pass. Each finding row records the guard test that now protects it (FR-021). (depends on T043, T044)
-  *Partly 2026-11-30*: the automated findings A11Y-01 to 06 are fixed. Waits for T043/T044; A11Y-08 needs
-  an owner decision.
+  *Partly 2026-11-30*: A11Y-01 to 06 and 13 to 24 are fixed. Waits for T043/T044; A11Y-08 to 12 and
+  25 to 28 need an ear or an owner decision.
 - [ ] T047 [US3] Re-run the T043/T044 passes on the fixed build for the screens that had findings, and mark the rows `fixed`, or `accepted` with a reason.
 
 **Checkpoint**: Principle VI's "tested with TalkBack and VoiceOver before the pilot" is satisfied.

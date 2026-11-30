@@ -1,7 +1,8 @@
 # G6 Accessibility Pass — TalkBack and VoiceOver
 
-Spec 008 FR-018 to FR-021. **Status (2026-11-30): the automated checks pass; both manual passes are
-still to be run** (T043 TalkBack, T044 VoiceOver). No row below is filled until someone has heard it.
+Spec 008 FR-018 to FR-021. **Status (2026-11-30): the automated checks pass, and a scripted run on the
+Infinix found defects that are now fixed. Both listening passes are still to be run** (T043 TalkBack, T044
+VoiceOver). No checklist cell below is filled until someone has heard it.
 
 ## How to run
 
@@ -15,7 +16,8 @@ still to be run** (T043 TalkBack, T044 VoiceOver). No row below is filled until 
 2. Sign in as `legacy@onair.test` with `MockAuthRepository.legacyPassword`. For the WhatsApp step,
    register a new email account; every code is `MockBackend.verificationCode`. The mock payment page
    offers success, failure and no answer.
-3. Turn on TalkBack (Infinix Note 50s) or VoiceOver (iPhone). Walk each screen by swiping.
+3. Silence notifications (Do Not Disturb): a screen reader reads them aloud. Turn on TalkBack (Infinix
+   Note 50s) or VoiceOver (iPhone) and walk each screen by swiping.
 4. Repeat in Arabic and English (Account → اللغة), with the phone's text size at its default and at its
    largest (the app stops at 1.3×).
 
@@ -259,11 +261,56 @@ Write `pass`, `n/a` or a finding id in each cell.
 | id | screen | platform | locale | textScale | problem | fix or reason | guardTest | status |
 |---|---|---|---|---|---|---|---|---|
 
+### Scripted device run (2026-11-30)
+
+Infinix Note 50s, Android 16, TalkBack 17.1, staging mock release of commit `0880bb4`, Arabic, dark, text
+at 1.3×. Names, roles, order and sizes were read from the accessibility tree (`uiautomator dump`).
+Announcements were read from TalkBack's «Display speech output» overlay: the payment success was spoken
+without a touch, and the errors of an empty registration form were spoken. The phone's settings were put
+back afterwards.
+
+**Not covered:** listening to the audio (pronunciation, how «EGP» is said), swipe navigation (injected
+gestures do not reach TalkBack), English, light theme, default text size, VoiceOver, cancellation, complete
+profile, account deletion, the failure and timeout announcements, and the end of a countdown. The fixes
+below were checked by the widget tests, **not yet re-run on the phone**.
+
+| id | screen | problem | fix or reason | guardTest | status |
+|---|---|---|---|---|---|
+| A11Y-13 | Booking dates | **Calendar days had no press action: a screen reader guest could not book** | The day's semantics carries the tap | `core_journey_guidelines_test.dart`, button without a press | fixed |
+| A11Y-14 | Booking details | Damage claim cards had no press action | Same | same | fixed |
+| A11Y-15 | Booking details | Receipt rows had no press action (found in the code, same cause) | Same | same | fixed |
+| A11Y-16 | Property, results, support case | Share, attach and send were each offered twice, one copy dead; send did not say disabled | One button, named by itself | same | fixed |
+| A11Y-17 | Navigation, home, search, calendars, status chips | Names said twice; the unread count was a bare number | Said once; the count says what it counts | same, said twice | fixed |
+| A11Y-18 | Home | The filter button had no name | Named «الفلاتر» | same file, labeled targets | fixed |
+| A11Y-19 | Email code | The code field had no name; its boxes were read as digits | One named field | same file, field without a name | fixed |
+| A11Y-20 | Confirm phone, WhatsApp code | The field was named with the screen's titles | The field is its own node | same file, field named with other text | fixed |
+| A11Y-21 | My bookings | A card did not say its dates | Dates added to the card's name | same file, bookings | fixed |
+| A11Y-22 | Payment return | The title still said «جارٍ التحقق» after the result | Title only while waiting | `live_announcements_test.dart` | fixed |
+| A11Y-23 | Sign-in | The Google button's name began with the «أو» divider | The button is its own node | `core_journey_guidelines_test.dart`, sign-in | fixed |
+| A11Y-24 | Navigation, dark | The selected tab's label was 1.8:1 (found by the widened test) | Accent color in dark | same file, text contrast | fixed |
+| A11Y-25 | Booking dates | Nights between check-in and check-out are not marked as chosen | To judge by ear in T043 | none | open |
+| A11Y-26 | Forms | A field error is heard more than once | To judge by ear in T043 | none | open |
+| A11Y-27 | Home, payment return | At the largest text the search hint and the «verifying» title are cut off (the body repeats the latter) | Design decision for the owner | none | open |
+| A11Y-28 | Payment success | The owner deadline sentence repeats «payment done» | Copy decision for the owner | none | open |
+
+### Accepted, owner to confirm
+
+Changing a design color or the page gutters is outside this work (FR-036).
+
+| id | what | measured | why it stays |
+|---|---|---|---|
+| A11Y-09 | Warning colors: unfinished payment banner, «مستني ردك» | 2.6:1 to 3.8:1 | the warning design tokens |
+| A11Y-10 | Home greeting and name on the header gradient, light | 2.3:1 to 2.9:1 | the header gradient |
+| A11Y-11 | Weekday names on the date sheet, light | 4.4:1 | secondary text on the sheet color |
+| A11Y-12 | Booking calendar days at 360 dp wide | 45.7×48 dp | seven columns inside the gutters; meets 44 pt, and 48 dp from about 390 dp |
+
 ### Automated checks (2026-11-30)
 
 `test/a11y/core_journey_guidelines_test.dart` runs the screens above (without cancel and complete
-profile) on the mock app at 1.3×, in Arabic and English, light and dark, against the target size, label
-and contrast guidelines. `test/a11y/live_announcements_test.dart` pins the announcements.
+profile), plus home, my bookings, account and support, on the mock app at 1.3×, in Arabic and English, light
+and dark, against the target size, label and contrast guidelines. It also fails on a button without a press,
+a name said twice and a field without its own name. `test/a11y/live_announcements_test.dart` pins the
+announcements.
 
 | id | screen | where | problem | fix or reason | guardTest | status |
 |---|---|---|---|---|---|---|
@@ -274,7 +321,7 @@ and contrast guidelines. `test/a11y/live_announcements_test.dart` pins the annou
 | A11Y-05 | Support case | ar, en, dark | Attach button 2.4:1 | Accent color in dark | same | fixed |
 | A11Y-06 | Payment return, countdowns | all | A result or an ended countdown is not announced | Live region on the result and on the countdown at zero | `live_announcements_test.dart` | fixed |
 | A11Y-07 | Sign-in | ar, en, light | «إنشاء حساب» is 4.4:1 once scrolled up into the blue gradient (4.5 needed); passes at rest | Changing the gradient or the link color is a design change (FR-036); owner to confirm | accepted in the same test, by name | accepted |
-| A11Y-08 | Any screen, dark | not covered above | A text or outlined button left on the theme color is 2.4:1 on dark surfaces. Only the one found by the checks is fixed | Owner: a dark-theme button color for the whole app | none | open |
+| A11Y-08 | Any screen, dark | not covered above | A text or outlined button left on the theme color is 2.4:1 on dark surfaces; the home filter icon is the same blue. Only the cases the checks failed on are fixed | Owner: a dark-theme button color for the whole app | none | open |
 
 Measurement notes. The contrast guideline reads the screen at one pixel per point, so thin 12 sp text
 blurs into gray. These two are checked by their colors instead, and the test names them:
@@ -283,3 +330,5 @@ blurs into gray. These two are checked by their colors instead, and the test nam
 |---|---|---|---|
 | A11Y-M1 | Chosen stay under the price (property details) | secondary text on white | 4.8:1 |
 | A11Y-M2 | Upload hint (support case) | primary text on white | above 15:1 |
+| A11Y-M3 | Navigation labels, unselected, 10 sp | secondary text on the bar | 4.8:1 light, above 7:1 dark |
+| A11Y-M4 | Field error, «أو» divider, support intro and count | their theme colors | 4.5:1 or more |

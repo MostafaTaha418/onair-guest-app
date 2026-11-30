@@ -295,32 +295,27 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
             separatorBuilder: (_, _) => const SizedBox(width: Dimens.space8),
             itemBuilder: (context, index) {
               if (index == _items.length) {
-                return Semantics(
-                  button: true,
-                  label: l10n.supportAttach,
-                  child: SizedBox.square(
-                    dimension: 72,
-                    child: OutlinedButton(
-                      onPressed:
-                          widget.enabled &&
-                              _items.length < widget.limits.maxFiles
-                          ? _choose
+                return SizedBox.square(
+                  dimension: 72,
+                  child: OutlinedButton(
+                    onPressed:
+                        widget.enabled && _items.length < widget.limits.maxFiles
+                        ? _choose
+                        : null,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.all(Dimens.space4),
+                      // The stock blue is unreadable on dark surfaces.
+                      foregroundColor:
+                          Theme.of(context).brightness == Brightness.dark
+                          ? context.colors['textAccent']
                           : null,
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.all(Dimens.space4),
-                        // The stock blue is unreadable on dark surfaces.
-                        foregroundColor:
-                            Theme.of(context).brightness == Brightness.dark
-                            ? context.colors['textAccent']
-                            : null,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add),
-                          Text(l10n.supportAttach),
-                        ],
-                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.add),
+                        Text(l10n.supportAttach),
+                      ],
                     ),
                   ),
                 );

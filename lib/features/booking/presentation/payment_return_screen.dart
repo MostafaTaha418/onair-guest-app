@@ -101,7 +101,13 @@ final class _ReturnBodyState extends State<_ReturnBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.paymentVerifying)),
+      appBar: AppBar(
+        title: BlocSelector<PaymentVerificationCubit, VerifyState, bool>(
+          selector: (state) => state is VerifyWaiting,
+          builder: (context, waiting) =>
+              waiting ? Text(l10n.paymentVerifying) : const SizedBox.shrink(),
+        ),
+      ),
       body: BlocConsumer<PaymentVerificationCubit, VerifyState>(
         listener: (context, state) {
           if (state is VerifyResolved &&

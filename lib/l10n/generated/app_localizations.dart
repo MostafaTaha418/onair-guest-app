@@ -4627,6 +4627,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط مرة أخرى للخروج'**
   String get exitConfirmHint;
+
+  /// No description provided for @otpFieldLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود التأكيد، 6 أرقام'**
+  String get otpFieldLabel;
 }
 
 class _AppLocalizationsDelegate

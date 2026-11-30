@@ -168,6 +168,7 @@ final class _RangeCalendarState extends State<RangeCalendar> {
               Center(
                 child: Semantics(
                   label: _weekdayInitial(index, l10n.localeName),
+                  excludeSemantics: true,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -643,6 +644,7 @@ final class _RangeCalendarState extends State<RangeCalendar> {
       selected: edge,
       enabled: !dim,
       excludeSemantics: true,
+      onTap: tappable ? () => widget.onDayTap!(day) : null,
       child: AnimatedOpacity(
         duration: flowDuration(context, 280),
         curve: flowEmphasized,

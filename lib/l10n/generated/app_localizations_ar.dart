@@ -2583,4 +2583,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exitConfirmHint => 'اضغط مرة أخرى للخروج';
+
+  @override
+  String get otpFieldLabel => 'كود التأكيد، 6 أرقام';
 }

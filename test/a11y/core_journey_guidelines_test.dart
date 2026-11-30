@@ -1,11 +1,14 @@
 import 'dart:io';
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/app/settings/app_settings_store.dart';
+import 'package:on_air/core/config/mock_backend.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
 import 'package:on_air/design_system/components/property_card.dart';
 import 'package:on_air/features/auth/data/mock_auth_repository.dart';
@@ -28,20 +31,58 @@ import '../helpers/pump_until_found.dart';
 /// is announced need the manual passes (docs/qa/g6-accessibility.md).
 const _completedBooking = 'b0000000-0000-4000-8000-000000000005';
 
+/// A finished stay with receipts and damage claims.
+const _claimsBooking = 'b0000000-0000-4000-8000-000000000025';
+
 const _contrast = 'text contrast';
+const _androidTargets = 'Android targets 48x48';
 
 const _guidelines = <String, AccessibilityGuideline>{
-  'Android targets 48x48': androidTapTargetGuideline,
+  _androidTargets: androidTapTargetGuideline,
   'iOS targets 44x44': iOSTapTargetGuideline,
   'labeled targets': labeledTapTargetGuideline,
   _contrast: textContrastGuideline,
 };
 
+/// Contrast results explained in docs/qa/g6-accessibility.md, by text. Any
+/// other text that fails contrast fails the test.
+List<Pattern> _explained(AppLocalizations l10n) {
+  Pattern exactly(String text) => RegExp('^${RegExp.escape(text)}\$');
+  final locale = l10n.localeName;
+  return [
+    // A11Y-07: the sign-in link once scrolled up into the gradient.
+    exactly(l10n.authCreateAccount),
+    // A11Y-09: the warning colors of the design tokens.
+    exactly(l10n.unfinishedPaymentBanner),
+    exactly(l10n.unfinishedPaymentOpen),
+    exactly(l10n.supportStatusWaitingUser),
+    // A11Y-10: the home greeting on the header gradient.
+    exactly(l10n.homeHello),
+    exactly('Legacy Guest'),
+    // A11Y-11: the weekday headers of the search and details calendars.
+    for (var day = 0; day < 7; day++)
+      exactly(DateFormat.E(locale).format(DateTime.utc(2026, 11, 7 + day))),
+    // A11Y-M: small or short text the guideline reads as gray; the real
+    // colors pass.
+    ' – ',
+    exactly(l10n.supportAttachHint(5)),
+    exactly(l10n.supportHeroBody),
+    exactly(l10n.authOr),
+    exactly(l10n.authFieldRequired),
+    exactly(l10n.home),
+    exactly(l10n.bookings),
+    exactly(l10n.account),
+    RegExp('^${RegExp.escape(l10n.notifications)}'),
+    RegExp(r'^\d$'),
+  ];
+}
+
 /// Collects every failure, so one run lists all the screens to fix.
 final class _Audit {
-  _Audit(this.tester);
+  _Audit(this.tester, this.explained);
 
   final WidgetTester tester;
+  final List<Pattern> explained;
   final failures = <String>[];
 
   /// Checks the screen showing [proof], which keeps a wrong or empty screen
@@ -51,18 +92,22 @@ final class _Audit {
   /// height, top and bottom: the gradient stretches with the page, so a tall
   /// surface would put its text on colors no guest sees it on.
   ///
-  /// [accepted] matches the texts whose contrast result is explained in
-  /// docs/qa/g6-accessibility.md; each use names its row. A gradient screen
-  /// applies it to the scrolled reading only.
+  /// A calendar with [narrowDays] gives each of its seven columns less than
+  /// 48 dp at this width (A11Y-12); the 44 dp guideline still applies.
   Future<void> call(
     String screen,
     Finder proof, {
     bool gradient = false,
-    Set<Pattern> accepted = const {},
+    bool narrowDays = false,
   }) async {
     await pumpUntilFound(tester, proof);
     if (!gradient) {
-      await _check(screen, _guidelines.keys, accepted: accepted);
+      await _check(
+        screen,
+        _guidelines.keys.where(
+          (name) => !narrowDays || name != _androidTargets,
+        ),
+      );
       return;
     }
     await _check(screen, _guidelines.keys.where((name) => name != _contrast));
@@ -72,16 +117,12 @@ final class _Audit {
     await _check('$screen, top', const [_contrast]);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
     await tester.pumpAndSettle();
-    await _check('$screen, bottom', const [_contrast], accepted: accepted);
+    await _check('$screen, bottom', const [_contrast]);
     tester.view.physicalSize = tall;
     await tester.pumpAndSettle();
   }
 
-  Future<void> _check(
-    String screen,
-    Iterable<String> names, {
-    Set<Pattern> accepted = const {},
-  }) async {
+  Future<void> _check(String screen, Iterable<String> names) async {
     for (final name in names) {
       final result = await _guidelines[name]!.evaluate(tester);
       if (result.passed) continue;
@@ -94,7 +135,7 @@ final class _Audit {
       if (name == _contrast &&
           controls.isNotEmpty &&
           controls.every(
-            (control) => accepted.any(
+            (control) => explained.any(
               (pattern) => pattern.allMatches(control).isNotEmpty,
             ),
           )) {
@@ -102,8 +143,42 @@ final class _Audit {
       }
       failures.add('[$screen] $name: ${result.reason}');
     }
+    for (final problem in _spoken()) {
+      final line = '[$screen] spoken: $problem';
+      if (!failures.contains(line)) failures.add(line);
+    }
     final error = tester.takeException();
     if (error != null) failures.add('[$screen] exception: $error');
+  }
+
+  /// What the guidelines miss and the device pass found: a button a reader
+  /// cannot press, a phrase said twice, and a field with no name of its own.
+  Iterable<String> _spoken() sync* {
+    for (final node in tester.semantics.simulatedAccessibilityTraversal()) {
+      final data = node.getSemanticsData();
+      final flags = data.flagsCollection;
+      final label = data.label;
+      if (flags.isButton &&
+          flags.isEnabled != Tristate.isFalse &&
+          !data.hasAction(SemanticsAction.tap)) {
+        yield 'button without a press: "$label"';
+      }
+      final phrases = [
+        for (final phrase in label.split(RegExp(r'\n|, ')))
+          if (phrase.trim().isNotEmpty) phrase.trim(),
+      ];
+      if (phrases.toSet().length != phrases.length) {
+        yield 'said twice: "$label"';
+      }
+      if (flags.isTextField) {
+        if (label.isEmpty && data.hint.isEmpty) {
+          yield 'field without a name';
+        } else if (label.split('\n').length > 2) {
+          // A name and an error at most: more is the screen's own text.
+          yield 'field named with other text: "$label"';
+        }
+      }
+    }
   }
 }
 
@@ -164,9 +239,10 @@ void main() {
           tester,
           auth: auth,
           actionRegistry: BookingActionRegistry.g5(),
+          includeG3Fixtures: true,
           resetPreferences: false,
         );
-        return (_Audit(tester), auth);
+        return (_Audit(tester, _explained(l10n)), auth);
       }
 
       Future<void> go(WidgetTester tester, String location) async {
@@ -198,17 +274,16 @@ void main() {
         await audit(
           'property details',
           find.text(l10n.bookNow),
-          // A11Y-M1: the stay under the price, 12 sp in the secondary color.
-          accepted: {' – '},
         );
 
         await tester.tap(find.text(l10n.bookNow));
         await tester.pumpAndSettle();
-        await audit('dates', find.byType(DatesScreen));
+        await audit('dates', find.byType(DatesScreen), narrowDays: true);
         await pickThreeNights(tester, l10n);
         await audit(
           'dates picked',
           find.text(l10n.bookingNightsCount('3')),
+          narrowDays: true,
         );
 
         final pay = find.byKey(const ValueKey('summary-pay'));
@@ -235,27 +310,67 @@ void main() {
 
       testWidgets('sign-in and the WhatsApp code — $variant', (tester) async {
         final semantics = tester.ensureSemantics();
-        final (audit, auth) = await boot(tester, signedIn: false);
+        final (audit, _) = await boot(tester, signedIn: false);
 
         await go(tester, AppRoutes.login);
+        await pumpUntilFound(
+          tester,
+          find.byKey(const ValueKey('social-google-button')),
+        );
+        // Not «or, continue with Google»: the divider is not its name.
+        expect(
+          find.bySemanticsLabel(l10n.authContinueWithGoogle),
+          findsOneWidget,
+        );
         await audit(
           'sign-in',
           find.byKey(const ValueKey('social-google-button')),
           gradient: true,
-          // A11Y-07: only once the link has scrolled up into the gradient.
-          accepted: {l10n.authCreateAccount},
         );
 
-        // A confirmed email without a phone: «أكّد رقمك», then the code.
-        await auth.signUpEmail(
-          'مستأجر تجريبي',
-          'a11y@mock.onair.test',
-          'Password123!',
-          auth.currentTermsVersion,
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('email-submit-button')),
         );
-        await auth.verifyEmailCode(
-          'a11y@mock.onair.test',
-          '123456',
+        await tester.pumpAndSettle();
+        await audit(
+          'sign-in errors',
+          find.text(l10n.authFieldRequired),
+          gradient: true,
+        );
+
+        // A new account: the email code, then «أكّد رقمك».
+        await tapVisible(tester, find.text(l10n.authCreateAccount));
+        await tester.pumpAndSettle();
+        Future<void> fill(String key, String value) async {
+          final field = find.byKey(ValueKey(key));
+          await tester.ensureVisible(field);
+          await tester.enterText(field, value);
+        }
+
+        await fill('email-name-field', 'مستأجر تجريبي');
+        await fill('email-field', 'a11y@mock.onair.test');
+        await fill('password-field', 'Password123!');
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('email-terms-checkbox')),
+        );
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('email-submit-button')),
+        );
+        await tester.pumpAndSettle();
+        await audit(
+          'email code',
+          find.byKey(const ValueKey('otp-field')),
+          gradient: true,
+        );
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const ValueKey('otp-field')),
+            matching: find.byType(TextField),
+          ),
+          MockBackend.verificationCode,
         );
         await tester.pumpAndSettle();
         final phone = find.byKey(const ValueKey('confirm-phone-field'));
@@ -282,6 +397,22 @@ void main() {
         final semantics = tester.ensureSemantics();
         final (audit, _) = await boot(tester);
 
+        await audit(
+          'home',
+          find.byKey(const ValueKey('home-search-box')),
+          gradient: true,
+        );
+        await go(tester, AppRoutes.bookings);
+        await audit('bookings', find.text(l10n.bookingsTabPast));
+        // A card says its stay.
+        expect(find.bySemanticsLabel(RegExp(' – ')), findsWidgets);
+        await go(tester, AppRoutes.bookingDetails(_claimsBooking));
+        await audit('booking with claims', find.text('OA-G3025'));
+        await go(tester, AppRoutes.account);
+        await audit('account', find.text(l10n.accountCrashReports));
+        await go(tester, AppRoutes.support);
+        await audit('support', find.textContaining('SC-1042'));
+
         await go(tester, AppRoutes.bookingDetails(_completedBooking));
         await audit(
           'booking details',
@@ -297,8 +428,6 @@ void main() {
         await audit(
           'support case',
           find.textContaining('SC-1042'),
-          // A11Y-M2: the 12 sp upload hint in the primary text color.
-          accepted: {l10n.supportAttachHint(5)},
         );
 
         await go(tester, AppRoutes.search);

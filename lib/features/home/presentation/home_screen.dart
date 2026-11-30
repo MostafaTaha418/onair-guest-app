@@ -138,6 +138,7 @@ final class HomeScreen extends StatelessWidget {
                               child: Icon(
                                 AppIcons.tuneOutlined,
                                 color: context.colors.primary,
+                                semanticLabel: l10n.searchFilters,
                               ),
                             ),
                           ),

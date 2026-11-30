@@ -175,10 +175,13 @@ final class _GuestsRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.searchGuestsLabel,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: colors.textPrimary,
+              // The stepper beside it already says the label.
+              ExcludeSemantics(
+                child: Text(
+                  l10n.searchGuestsLabel,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
               Text(

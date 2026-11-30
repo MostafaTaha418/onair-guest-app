@@ -2603,4 +2603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exitConfirmHint => 'Press back again to exit';
+
+  @override
+  String get otpFieldLabel => 'Confirmation code, 6 digits';
 }

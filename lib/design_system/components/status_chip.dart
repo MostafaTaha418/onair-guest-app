@@ -128,6 +128,7 @@ final class StatusChip extends StatelessWidget {
     };
     return Semantics(
       label: label,
+      excludeSemantics: true,
       child: Material(
         color: background,
         shape: const StadiumBorder(),

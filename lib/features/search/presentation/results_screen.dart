@@ -386,22 +386,18 @@ final class _ShareSearchAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<SearchCubit, SearchState>(
-      builder: (context, state) => Semantics(
-        label: l10n.searchShare,
-        button: true,
-        child: IconButton(
-          tooltip: l10n.searchShare,
-          onPressed: () {
-            final shareLinks = context.read<ShareLinks>();
-            unawaited(
-              context.read<ShareService>().share(
-                '${l10n.shareSearchText}\n'
-                '${shareLinks.search(state.criteria.toQuery())}',
-              ),
-            );
-          },
-          icon: const Icon(AppIcons.shareOutlined),
-        ),
+      builder: (context, state) => IconButton(
+        tooltip: l10n.searchShare,
+        onPressed: () {
+          final shareLinks = context.read<ShareLinks>();
+          unawaited(
+            context.read<ShareService>().share(
+              '${l10n.shareSearchText}\n'
+              '${shareLinks.search(state.criteria.toQuery())}',
+            ),
+          );
+        },
+        icon: const Icon(AppIcons.shareOutlined),
       ),
     );
   }

@@ -842,6 +842,9 @@ final class _PaymentLineTile extends StatelessWidget {
     return Semantics(
       button: hasReceipt,
       excludeSemantics: true,
+      onTap: hasReceipt
+          ? () => context.push(AppRoutes.receipt(bookingId, line.id))
+          : null,
       label: [
         method,
         amount,
@@ -975,6 +978,7 @@ final class _ClaimTile extends StatelessWidget {
     return Semantics(
       button: true,
       excludeSemantics: true,
+      onTap: onTap,
       label: '${l10n.claimTitle}: $amount، $status',
       child: Material(
         color: colors.surface,

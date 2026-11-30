@@ -151,6 +151,8 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
         }
 
+        // The wait's title leaves with the wait.
+        expect(find.text(l10n.paymentVerifying), findsNothing);
         expect(_liveRegionAround(find.text(title(l10n))), findsOneWidget);
         expect(
           tester.getSemantics(find.text(title(l10n))),

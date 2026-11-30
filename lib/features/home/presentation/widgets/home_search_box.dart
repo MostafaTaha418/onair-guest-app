@@ -17,6 +17,8 @@ final class HomeSearchBox extends StatelessWidget {
     return Semantics(
       label: l10n.homeSearchHint,
       button: true,
+      excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         key: const ValueKey('home-search-box'),
         onTap: onTap,

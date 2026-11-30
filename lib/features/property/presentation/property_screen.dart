@@ -418,18 +418,14 @@ final class _ReadyBody extends StatelessWidget {
               heroTag: heroTag,
               actions: [
                 BlocBuilder<ConnectivityCubit, ConnectivityState>(
-                  builder: (context, connectivity) => Semantics(
-                    label: l10n.propertyShare,
-                    button: true,
-                    child: IconButton(
-                      tooltip: l10n.propertyShare,
-                      onPressed: connectivity.isOnline
-                          ? () => _onShare(context)
-                          : null,
-                      icon: Icon(
-                        AppIcons.shareOutlined,
-                        color: context.colors.textPrimary,
-                      ),
+                  builder: (context, connectivity) => IconButton(
+                    tooltip: l10n.propertyShare,
+                    onPressed: connectivity.isOnline
+                        ? () => _onShare(context)
+                        : null,
+                    icon: Icon(
+                      AppIcons.shareOutlined,
+                      color: context.colors.textPrimary,
                     ),
                   ),
                 ),

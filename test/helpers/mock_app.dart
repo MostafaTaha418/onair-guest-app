@@ -59,6 +59,7 @@ Future<MockAuthRepository> bootMockApp(
   MockSupportServer? support,
   AttachmentPicker? attachmentPicker,
   BookingActionRegistry? actionRegistry,
+  bool includeG3Fixtures = false,
   bool resetPreferences = true,
 }) async {
   CairoTime.initialize();
@@ -92,7 +93,10 @@ Future<MockAuthRepository> bootMockApp(
         auth: auth,
         deviceIdentity: const MemoryDeviceIdentity(),
       );
-  final bookingBackend = FakeBookingBackend(actionRegistry: actionRegistry);
+  final bookingBackend = FakeBookingBackend(
+    actionRegistry: actionRegistry,
+    includeG3Fixtures: includeG3Fixtures,
+  );
   addTearDown(bookingBackend.dispose);
   final supportPicker = attachmentPicker ?? const EmptyAttachmentPicker();
   final accountServer = MockAccountServer(auth: auth);
