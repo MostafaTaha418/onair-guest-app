@@ -44,7 +44,7 @@ final class AttachmentTile extends StatelessWidget {
         state == AttachmentTileState.ready;
     return Semantics(
       container: true,
-      label: '$name، $sizeLabel',
+      label: '$name${l10n.listSeparator}$sizeLabel',
       child: SizedBox(
         width: size,
         height: size,

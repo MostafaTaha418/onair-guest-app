@@ -18,6 +18,7 @@ final class PasswordStrengthHint extends StatelessWidget {
       PasswordStrength.strong => l10n.authPasswordStrong,
     };
     return Semantics(
+      container: true,
       liveRegion: true,
       child: Text(
         password.isEmpty

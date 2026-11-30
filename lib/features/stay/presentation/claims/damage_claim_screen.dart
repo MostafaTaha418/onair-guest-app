@@ -238,10 +238,14 @@ final class _ReadyBody extends StatelessWidget {
                 ),
                 if (claim.evidence.isNotEmpty) ...[
                   const SizedBox(height: Dimens.space16),
-                  Text(
-                    l10n.claimEvidence,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: context.colors.textPrimary,
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text(
+                      l10n.claimEvidence,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: context.colors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: Dimens.space8),
@@ -317,6 +321,7 @@ final class _ReadyBody extends StatelessWidget {
                       top: Dimens.space16,
                     ),
                     child: Semantics(
+                      container: true,
                       liveRegion: true,
                       child: Text(
                         apiErrorMessage(state.error!, l10n),

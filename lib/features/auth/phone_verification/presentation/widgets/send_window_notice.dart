@@ -47,6 +47,7 @@ final class BlockedNotice extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     // The block replaces the whole step: announce it when it appears.
     return Semantics(
+      container: true,
       liveRegion: true,
       child: Column(
         key: const ValueKey('pv-blocked-notice'),

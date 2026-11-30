@@ -133,12 +133,19 @@ final class HomeScreen extends StatelessWidget {
                                 ),
                               );
                             },
-                            child: SizedBox.square(
-                              dimension: 50,
-                              child: Icon(
-                                AppIcons.tuneOutlined,
-                                color: context.colors.primary,
-                                semanticLabel: l10n.searchFilters,
+                            child: Semantics(
+                              button: true,
+                              child: SizedBox.square(
+                                dimension: 50,
+                                child: Icon(
+                                  AppIcons.tuneOutlined,
+                                  color:
+                                      Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? context.colors['textAccent']
+                                      : context.colors.primary,
+                                  semanticLabel: l10n.searchFilters,
+                                ),
                               ),
                             ),
                           ),

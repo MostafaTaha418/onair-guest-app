@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/redirect.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/platform/secure_screen.dart';
+import 'package:on_air/design_system/components/countdown_text.dart';
 import 'package:on_air/design_system/components/on_air_otp_field.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
@@ -146,6 +147,19 @@ final class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
+  (DateTime, String)? _rateLimit;
+
+  /// The wait as it was when this limit began.
+  String _rateLimitLabel(DateTime until, int seconds, AppLocalizations l10n) {
+    if (_rateLimit?.$1 != until) {
+      _rateLimit = (
+        until,
+        l10n.authRateLimited(l10n.authWaitSeconds(seconds)),
+      );
+    }
+    return _rateLimit!.$2;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -205,6 +219,7 @@ final class _OtpScreenState extends State<OtpScreen> {
             if (_showValidation && _controller.text.length != 6) ...[
               const SizedBox(height: Dimens.space8),
               Semantics(
+                container: true,
                 liveRegion: true,
                 child: Text(
                   _controller.text.isEmpty
@@ -218,6 +233,7 @@ final class _OtpScreenState extends State<OtpScreen> {
             if (error != null) ...[
               const SizedBox(height: Dimens.space8),
               Semantics(
+                container: true,
                 liveRegion: true,
                 child: Text(
                   error,
@@ -229,7 +245,10 @@ final class _OtpScreenState extends State<OtpScreen> {
             if (isRateLimited) ...[
               const SizedBox(height: Dimens.space8),
               Semantics(
+                container: true,
                 liveRegion: true,
+                label: _rateLimitLabel(deadline, seconds, l10n),
+                excludeSemantics: true,
                 child: Text(
                   l10n.authRateLimited(l10n.authWaitSeconds(seconds)),
                 ),
@@ -244,10 +263,13 @@ final class _OtpScreenState extends State<OtpScreen> {
               style: TextButton.styleFrom(
                 foregroundColor: context.colors['textAccent'],
               ),
-              child: Text(
-                seconds == 0 && !isRateLimited
-                    ? l10n.authResend
-                    : l10n.authResendIn(l10n.authWaitSeconds(seconds)),
+              child: AnnounceWhenReady(
+                ready: seconds == 0 && !isRateLimited,
+                child: Text(
+                  seconds == 0 && !isRateLimited
+                      ? l10n.authResend
+                      : l10n.authResendIn(l10n.authWaitSeconds(seconds)),
+                ),
               ),
             ),
             const SizedBox(height: Dimens.space32),

@@ -178,11 +178,12 @@ void main() {
       selectedCheckOut: DateOnly(2026, 11, 23),
       onDayTap: (_) {},
     );
-    // Endpoints are selected; middle days are in range but not "selected".
+    // Every day of the stay is said as chosen (specs/008 A11Y-25).
     Tristate selectedAt(String day) =>
         tester.getSemantics(find.text(day)).flagsCollection.isSelected;
     expect(selectedAt('20'), Tristate.isTrue);
     expect(selectedAt('23'), Tristate.isTrue);
-    expect(selectedAt('21'), isNot(Tristate.isTrue));
+    expect(selectedAt('21'), Tristate.isTrue);
+    expect(selectedAt('24'), isNot(Tristate.isTrue));
   });
 }

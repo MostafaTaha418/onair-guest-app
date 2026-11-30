@@ -55,14 +55,11 @@ List<Pattern> _explained(AppLocalizations l10n) {
   return [
     // A11Y-07: the sign-in link once scrolled up into the gradient.
     exactly(l10n.authCreateAccount),
-    // A11Y-09: the warning colors of the design tokens.
-    exactly(l10n.unfinishedPaymentBanner),
-    exactly(l10n.unfinishedPaymentOpen),
-    exactly(l10n.supportStatusWaitingUser),
-    // A11Y-10: the home greeting on the header gradient.
+    // A11Y-10: the home greeting on the header gradient (accepted).
     exactly(l10n.homeHello),
     exactly('Legacy Guest'),
-    // A11Y-11: the weekday headers of the search and details calendars.
+    // A11Y-M5: the thin calendar weekday names read as gray at one pixel per
+    // point. Their colors are checked in screen_reader_findings_test.dart.
     for (var day = 0; day < 7; day++)
       exactly(DateFormat.E(locale).format(DateTime.utc(2026, 11, 7 + day))),
     // A11Y-M: small or short text the guideline reads as gray; the real

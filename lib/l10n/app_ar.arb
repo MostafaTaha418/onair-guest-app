@@ -76,6 +76,8 @@
   "favoriteAdd": "إضافة إلى المفضلة",
   "favoriteRemove": "إزالة من المفضلة",
   "favoriteSaveFailed": "تعذّر تحديث المفضلة. جرّب مرة أخرى.",
+  "favoriteAddedAnnouncement": "اتضافت للمفضلة",
+  "favoriteRemovedAnnouncement": "اتشالت من المفضلة",
   "favoritesLoadFailed": "تعذّر تحميل المفضلة. جرّب مرة أخرى.",
   "favoritesUnavailable": "غير متاحة حاليًا",
   "actionRateStay": "قيّم إقامتك",
@@ -435,7 +437,7 @@
   },
   "reviewsNone": "لسه مفيش تقييمات.",
   "reviewsSeeAll": "عرض كل التقييمات",
-  "ratingSemantics": "التقييم {rating} من 5، {count} تقييم",
+  "ratingSemantics": "التقييم {rating} من 5، {count, plural, =1{تقييم واحد} =2{تقييمين} few{{count} تقييمات} other{{count} تقييم}}",
   "@ratingSemantics": {
     "placeholders": {
       "rating": {
@@ -526,6 +528,14 @@
   "@ownerDeadlineCountdown": {
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerDeadlineSpoken": "المالك لديه حتى {deadline} للرد.",
+  "@ownerDeadlineSpoken": {
+    "placeholders": {
+      "deadline": {
         "type": "String"
       }
     }
@@ -710,6 +720,22 @@
       }
     }
   },
+  "notificationsMinutesAgoSpoken": "{count, plural, =1{من دقيقة} =2{من دقيقتين} few{من {count} دقايق} other{من {count} دقيقة}}",
+  "@notificationsMinutesAgoSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsHoursAgoSpoken": "{count, plural, =1{من ساعة} =2{من ساعتين} few{من {count} ساعات} other{من {count} ساعة}}",
+  "@notificationsHoursAgoSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsDaysAgo": "{count, plural, =1{من يوم} =2{من يومين} few{من {count} أيام} other{من {count} يوم}}",
   "@notificationsDaysAgo": {
     "placeholders": {
@@ -733,14 +759,16 @@
   "pushPermissionBody": "عشان تعرف فورًا لما المالك يرد على طلبك.",
   "pushPermissionEnable": "فعّل",
   "pushPermissionLater": "مش دلوقتي",
-  "unreadBadge": "{count} إشعار غير مقروء",
+  "unreadBadge": "{count, plural, =1{إشعار واحد غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعارًا غير مقروء} other{{count} إشعار غير مقروء}}",
   "@unreadBadge": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
+  "notificationUnread": "غير مقروء",
+  "supportNewReply": "رد جديد",
   "notifBookingRequestReceivedTitle": "تم الدفع وأُرسل طلبك",
   "notifBookingRequestReceivedBody": "المالك هيرد خلال 24 ساعة. اضغط للتفاصيل.",
   "notifBookingConfirmedTitle": "تم تأكيد حجزك",

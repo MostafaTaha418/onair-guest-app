@@ -129,6 +129,7 @@ class _PhoneFormStepState extends State<PhoneFormStep> {
             if (form.generalError case final error?) ...[
               const SizedBox(height: Dimens.space12),
               Semantics(
+                container: true,
                 liveRegion: true,
                 child: Text(
                   phoneVerificationErrorText(error, l10n),

@@ -76,6 +76,8 @@
   "favoriteAdd": "Add to favorites",
   "favoriteRemove": "Remove from favorites",
   "favoriteSaveFailed": "Couldn't update favorites. Try again.",
+  "favoriteAddedAnnouncement": "Added to favorites",
+  "favoriteRemovedAnnouncement": "Removed from favorites",
   "favoritesLoadFailed": "Couldn't load favorites. Try again.",
   "favoritesUnavailable": "Currently unavailable",
   "actionRateStay": "Rate your stay",
@@ -412,7 +414,7 @@
   },
   "reviewsNone": "No reviews yet.",
   "reviewsSeeAll": "See all reviews",
-  "ratingSemantics": "Rated {rating} out of 5, {count} reviews",
+  "ratingSemantics": "Rated {rating} out of 5, {count, plural, =1{1 review} other{{count} reviews}}",
   "@ratingSemantics": {
     "placeholders": {
       "rating": {
@@ -479,6 +481,7 @@
   "paymentSuccessTitle": "Payment received and your request was sent to the owner",
   "paymentSuccessBody": "The dates are held for you until the owner replies.",
   "ownerDeadlineCountdown": "The owner has {time} to reply",
+  "ownerDeadlineSpoken": "The owner has until {deadline} to reply.",
   "paymentViewBooking": "View booking",
   "paymentFailedTitle": "The payment was not completed",
   "paymentFailedBody": "Nothing was charged.",
@@ -603,6 +606,8 @@
       }
     }
   },
+  "notificationsMinutesAgoSpoken": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "notificationsHoursAgoSpoken": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
   "notificationsDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "@notificationsDaysAgo": {
     "placeholders": {
@@ -626,7 +631,9 @@
   "pushPermissionBody": "So you know as soon as the owner replies to your request.",
   "pushPermissionEnable": "Turn on",
   "pushPermissionLater": "Not now",
-  "unreadBadge": "{count} unread notifications",
+  "unreadBadge": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "notificationUnread": "Unread",
+  "supportNewReply": "New reply",
   "notifBookingRequestReceivedTitle": "Request sent",
   "notifBookingRequestReceivedBody": "The owner replies within 24 hours. Tap for details.",
   "notifBookingConfirmedTitle": "Booking confirmed",

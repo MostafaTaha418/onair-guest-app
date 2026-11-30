@@ -273,6 +273,7 @@ final class _PhoneStep extends StatelessWidget {
                 if (state.error != null) ...[
                   const SizedBox(height: Dimens.space16),
                   Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Text(
                       apiErrorMessage(state.error!, l10n),
@@ -366,6 +367,7 @@ final class _CodeStep extends StatelessWidget {
                 if (error != null) ...[
                   const SizedBox(height: Dimens.space16),
                   Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Text(
                       apiErrorMessage(error!, l10n),
@@ -385,12 +387,15 @@ final class _CodeStep extends StatelessWidget {
                     onPressed: waitingToResend
                         ? null
                         : () => context.read<CashConfirmCubit>().resend(),
-                    child: waitingToResend && resendStream != null
-                        ? CountdownText(
-                            remaining: resendStream!,
-                            format: (d) => l10n.cashResendIn(formatWait(d)),
-                          )
-                        : Text(l10n.cashResend),
+                    child: AnnounceWhenReady(
+                      ready: !waitingToResend,
+                      child: waitingToResend && resendStream != null
+                          ? CountdownText(
+                              remaining: resendStream!,
+                              format: (d) => l10n.cashResendIn(formatWait(d)),
+                            )
+                          : Text(l10n.cashResend),
+                    ),
                   ),
                 ),
                 CheckboxListTile(

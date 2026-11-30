@@ -428,6 +428,18 @@ abstract class AppLocalizations {
   /// **'تعذّر تحديث المفضلة. جرّب مرة أخرى.'**
   String get favoriteSaveFailed;
 
+  /// No description provided for @favoriteAddedAnnouncement.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضافت للمفضلة'**
+  String get favoriteAddedAnnouncement;
+
+  /// No description provided for @favoriteRemovedAnnouncement.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتشالت من المفضلة'**
+  String get favoriteRemovedAnnouncement;
+
   /// No description provided for @favoritesLoadFailed.
   ///
   /// In ar, this message translates to:
@@ -1361,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingSemantics.
   ///
   /// In ar, this message translates to:
-  /// **'التقييم {rating} من 5، {count} تقييم'**
+  /// **'التقييم {rating} من 5، {count, plural, =1{تقييم واحد} =2{تقييمين} few{{count} تقييمات} other{{count} تقييم}}'**
   String ratingSemantics(String rating, int count);
 
   /// No description provided for @propertyContactOnAir.
@@ -1639,6 +1651,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المالك قدامه {time} للرد'**
   String ownerDeadlineCountdown(String time);
+
+  /// No description provided for @ownerDeadlineSpoken.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالك لديه حتى {deadline} للرد.'**
+  String ownerDeadlineSpoken(String deadline);
 
   /// No description provided for @paymentViewBooking.
   ///
@@ -2300,6 +2318,18 @@ abstract class AppLocalizations {
   /// **'من {count} س'**
   String notificationsHoursAgo(int count);
 
+  /// No description provided for @notificationsMinutesAgoSpoken.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من دقيقة} =2{من دقيقتين} few{من {count} دقايق} other{من {count} دقيقة}}'**
+  String notificationsMinutesAgoSpoken(int count);
+
+  /// No description provided for @notificationsHoursAgoSpoken.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من ساعة} =2{من ساعتين} few{من {count} ساعات} other{من {count} ساعة}}'**
+  String notificationsHoursAgoSpoken(int count);
+
   /// No description provided for @notificationsDaysAgo.
   ///
   /// In ar, this message translates to:
@@ -2357,8 +2387,20 @@ abstract class AppLocalizations {
   /// No description provided for @unreadBadge.
   ///
   /// In ar, this message translates to:
-  /// **'{count} إشعار غير مقروء'**
-  String unreadBadge(String count);
+  /// **'{count, plural, =1{إشعار واحد غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعارًا غير مقروء} other{{count} إشعار غير مقروء}}'**
+  String unreadBadge(int count);
+
+  /// No description provided for @notificationUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقروء'**
+  String get notificationUnread;
+
+  /// No description provided for @supportNewReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد جديد'**
+  String get supportNewReply;
 
   /// No description provided for @notifBookingRequestReceivedTitle.
   ///

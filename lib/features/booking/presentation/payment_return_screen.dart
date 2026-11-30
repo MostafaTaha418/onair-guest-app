@@ -101,13 +101,8 @@ final class _ReturnBodyState extends State<_ReturnBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: BlocSelector<PaymentVerificationCubit, VerifyState, bool>(
-          selector: (state) => state is VerifyWaiting,
-          builder: (context, waiting) =>
-              waiting ? Text(l10n.paymentVerifying) : const SizedBox.shrink(),
-        ),
-      ),
+      // No title: the body says what is happening, in full at every text size.
+      appBar: AppBar(),
       body: BlocConsumer<PaymentVerificationCubit, VerifyState>(
         listener: (context, state) {
           if (state is VerifyResolved &&
@@ -396,7 +391,7 @@ final class _DeadlineCountdownState extends State<_DeadlineCountdown> {
     super.didChangeDependencies();
     // One static announcement with the absolute Cairo deadline (FR-038):
     // the ticking text itself is excluded below.
-    _deadlineLabel ??= AppLocalizations.of(context).bookingMsgAwaitingOwner(
+    _deadlineLabel ??= AppLocalizations.of(context).ownerDeadlineSpoken(
       formatCairoDayMonthTime(
         widget.deadlineUtc,
         locale: AppLocalizations.of(context).localeName,

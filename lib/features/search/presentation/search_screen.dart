@@ -184,10 +184,12 @@ final class _GuestsRow extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                guests == null ? l10n.searchGuestsAny : '$guests',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.textSecondary,
+              ExcludeSemantics(
+                child: Text(
+                  guests == null ? l10n.searchGuestsAny : '$guests',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -195,6 +197,7 @@ final class _GuestsRow extends StatelessWidget {
         ),
         CounterStepper(
           value: guests ?? 1,
+          spokenValue: guests == null ? l10n.searchGuestsAny : null,
           min: 1,
           max: 50,
           onChanged: (value) {

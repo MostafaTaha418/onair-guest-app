@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
@@ -33,24 +34,39 @@ void toggleFavorite(BuildContext context, ListingCard card) {
     return;
   }
   final favorites = context.read<FavoritesCubit>();
-  unawaited(_saveFavorite(context, () => favorites.toggle(card)));
+  final l10n = AppLocalizations.of(context);
+  final done = favorites.state.contains(card.id)
+      ? l10n.favoriteRemovedAnnouncement
+      : l10n.favoriteAddedAnnouncement;
+  unawaited(_saveFavorite(context, () => favorites.toggle(card), done));
 }
 
 /// Removes a saved apartment that no longer has a card to toggle.
 void removeFavorite(BuildContext context, String propertyId) {
   final favorites = context.read<FavoritesCubit>();
-  unawaited(_saveFavorite(context, () => favorites.remove(propertyId)));
+  unawaited(
+    _saveFavorite(
+      context,
+      () => favorites.remove(propertyId),
+      AppLocalizations.of(context).favoriteRemovedAnnouncement,
+    ),
+  );
 }
 
 Future<void> _saveFavorite(
   BuildContext context,
   Future<void> Function() save,
+  String done,
 ) async {
   // Read before saving: the tapped card leaves the list at once on removal.
   final messenger = ScaffoldMessenger.of(context);
   final message = AppLocalizations.of(context).favoriteSaveFailed;
+  final view = View.of(context);
+  final direction = Directionality.of(context);
   try {
     await save();
+    // The heart only changes color: say what happened (specs/008 FR-020).
+    unawaited(SemanticsService.sendAnnouncement(view, done, direction));
   } on Object {
     if (!messenger.mounted) return;
     messenger.showSnackBar(SnackBar(content: Text(message)));

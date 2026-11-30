@@ -16,6 +16,7 @@ final class MessageBubble extends StatelessWidget {
     this.attachments = const [],
     this.sendState = MessageSendState.sent,
     this.onRetry,
+    this.announce = false,
     super.key,
   });
 
@@ -25,6 +26,9 @@ final class MessageBubble extends StatelessWidget {
   final List<Widget> attachments;
   final MessageSendState sendState;
   final VoidCallback? onRetry;
+
+  /// Announced when it appears, without moving focus to it.
+  final bool announce;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +154,8 @@ final class MessageBubble extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: '$authorLabel، $timeLabel: $body',
+      liveRegion: announce,
+      label: '$authorLabel${l10n.listSeparator}$timeLabel: $body',
       child: Align(
         alignment: isGuest
             ? AlignmentDirectional.centerEnd

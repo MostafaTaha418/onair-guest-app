@@ -440,34 +440,37 @@ final class _SummaryBar extends StatelessWidget {
     final guests = state.criteria.guests == null
         ? l10n.searchGuestsAny
         : '${state.criteria.guests}';
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        color: colors.surface,
-        padding: const EdgeInsetsDirectional.all(Dimens.space12),
-        child: Row(
-          children: [
-            Icon(
-              filterMode ? AppIcons.tuneOutlined : AppIcons.search,
-              size: 18,
-              color: colors.textSecondary,
-            ),
-            const SizedBox(width: Dimens.space8),
-            Expanded(
-              child: Text(
-                [
-                  state.locationLabel ?? l10n.searchAnyLocation,
-                  dates,
-                  '${l10n.searchGuestsLabel}: $guests',
-                ].join(' · '),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.textPrimary,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          color: colors.surface,
+          padding: const EdgeInsetsDirectional.all(Dimens.space12),
+          child: Row(
+            children: [
+              Icon(
+                filterMode ? AppIcons.tuneOutlined : AppIcons.search,
+                size: 18,
+                color: colors.textSecondary,
               ),
-            ),
-          ],
+              const SizedBox(width: Dimens.space8),
+              Expanded(
+                child: Text(
+                  [
+                    state.locationLabel ?? l10n.searchAnyLocation,
+                    dates,
+                    '${l10n.searchGuestsLabel}: $guests',
+                  ].join(' · '),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

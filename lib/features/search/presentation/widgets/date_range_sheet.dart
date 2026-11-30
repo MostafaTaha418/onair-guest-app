@@ -84,10 +84,14 @@ final class _DateRangeSheetState extends State<DateRangeSheet> {
               ),
               const SizedBox(height: Dimens.space8),
               if (confirmed != null)
-                Text(
-                  l10n.calendarNightsSelected(confirmed.nights),
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colors.textPrimary,
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Text(
+                    l10n.calendarNightsSelected(confirmed.nights),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
               const SizedBox(height: Dimens.space12),

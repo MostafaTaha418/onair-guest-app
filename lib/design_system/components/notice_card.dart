@@ -27,34 +27,38 @@ final class NoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final warning = tone == NoticeTone.warning;
-    return Material(
-      color: warning ? colors['warningContainer'] : colors['detailCard'],
-      borderRadius: BorderRadius.circular(Dimens.radiusCard),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(Dimens.space12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              icon,
-              color: warning
-                  ? colors['onWarningContainer']
-                  : colors.textSecondary,
-            ),
-            const SizedBox(width: Dimens.space8),
-            Expanded(
-              child: Text(
-                message,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: warning
-                      ? colors['onWarningContainer']
-                      : colors.textPrimary,
+    // Its own node, read where it stands on the page.
+    return Semantics(
+      container: true,
+      child: Material(
+        color: warning ? colors['warningContainer'] : colors['detailCard'],
+        borderRadius: BorderRadius.circular(Dimens.radiusCard),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(Dimens.space12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                color: warning
+                    ? colors['onWarningContainer']
+                    : colors.textSecondary,
+              ),
+              const SizedBox(width: Dimens.space8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: warning
+                        ? colors['onWarningContainer']
+                        : colors.textPrimary,
+                  ),
                 ),
               ),
-            ),
-            if (actionLabel != null)
-              TextButton(onPressed: onAction, child: Text(actionLabel!)),
-          ],
+              if (actionLabel != null)
+                TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
+          ),
         ),
       ),
     );

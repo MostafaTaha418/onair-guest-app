@@ -91,8 +91,9 @@ final class OnAirBottomNav extends StatelessWidget {
                           key: ValueKey('nav-${_names[index]}'),
                           // The badge is only a number on screen.
                           label: index == 2 && unreadCount > 0
-                              ? '${labels[index]}، '
-                                    '${AppLocalizations.of(context).unreadBadge('$unreadCount')}'
+                              ? '${labels[index]}'
+                                    '${AppLocalizations.of(context).listSeparator}'
+                                    '${AppLocalizations.of(context).unreadBadge(unreadCount)}'
                               : labels[index],
                           button: true,
                           selected: selected,

@@ -42,6 +42,10 @@ final class CaseDetailsScreen extends StatefulWidget {
 final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
   final _scrollController = ScrollController();
 
+  /// The messages on screen when the conversation first showed; a staff reply
+  /// that arrives later is announced (specs/008 FR-020).
+  Set<String>? _seen;
+
   @override
   void initState() {
     super.initState();
@@ -134,6 +138,12 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
     final ready = state as CaseDetailsReady;
     final messages = ready.details.messages;
     final locale = l10n.localeName;
+    // Older pages load above the oldest seen message: only what follows the
+    // newest seen one is new.
+    final seen = _seen ??= {for (final message in messages) message.id};
+    final newestSeen = messages.lastIndexWhere(
+      (message) => seen.contains(message.id),
+    );
     return RefreshIndicator(
       onRefresh: context.read<CaseDetailsCubit>().refresh,
       child: ListView(
@@ -164,6 +174,8 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                   : design.MessageAuthor.onAir,
               body: messages[i].body,
               time: messages[i].createdAt,
+              announce:
+                  i > newestSeen && messages[i].author != MessageAuthor.guest,
               sendState: switch (messages[i].sendState) {
                 MessageSendState.sent => design.MessageSendState.sent,
                 MessageSendState.sending => design.MessageSendState.sending,
@@ -430,12 +442,22 @@ final class _CaseTag extends StatelessWidget {
     );
     if (!linked) return content;
     return Semantics(
+      container: true,
       button: true,
       child: Material(
         color: colors.transparent,
         borderRadius: BorderRadius.circular(999),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: content),
+        child: InkWell(
+          onTap: onTap,
+          // The pill keeps its size inside a full touch target.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: Dimens.minTouchTarget,
+            ),
+            child: Center(widthFactor: 1, heightFactor: 1, child: content),
+          ),
+        ),
       ),
     );
   }

@@ -145,20 +145,25 @@ text with zero unlabeled controls, and `docs/qa/g6-accessibility.md` is complete
 ### Implementation for User Story 3
 
 - [X] T042 [US3] Write the checklist in `docs/qa/g6-accessibility.md`: one section per screen in T040, with a matrix of {TalkBack on Infinix Note 50s, VoiceOver on iPhone} × {ar, en} × {default, largest text}, and checks for label/role, focus order following the reading direction, field error announced, status change announced, nothing clipped, and targets ≥ 48×48. Add the AccessibilityFinding table (data-model.md).
-- [ ] T043 [US3] Run the manual TalkBack pass on the Infinix Note 50s (staging mock build) and record every finding in `docs/qa/g6-accessibility.md`.
-  *Partly 2026-11-30*: a scripted run on the Infinix (accessibility tree and TalkBack's spoken-text overlay)
-  is recorded in `g6-accessibility.md`. Nobody has listened or swiped through it, so the pass stays open.
+- [X] T043 [US3] Run the manual TalkBack pass on the Infinix Note 50s (staging mock build) and record every finding in `docs/qa/g6-accessibility.md`.
+  *Closed 2026-11-30 with gaps*: on the owner's instruction it was run by script (real swipes, TalkBack's
+  spoken-text overlay). **Nobody listened to the audio**; Arabic at the largest text and English at the
+  default size only, dark. The full list of gaps is at the top of `g6-accessibility.md`.
 - [ ] T044 [US3] Run the manual VoiceOver pass on an iPhone (staging mock build) and record the findings in the same document.
-  *Pending 2026-11-30*: needs an iPhone and a person listening.
+  *Deferred 2026-11-30*: needs an iPhone and a person listening. Required before the pilot (Principle VI).
 - [X] T045 [US3] Add live announcements: `Semantics(liveRegion: true)` or `SemanticsService.announce` for the payment verification state text in `lib/features/booking/presentation/payment_return_screen.dart`, countdown completion in the design-system countdown component under `lib/design_system/components/`, and the shared snackbar helper under `lib/design_system/`. Make T041 pass.
   *Done 2026-11-30*: live regions on every payment result and on a countdown at zero; the snack bar already
   has one. A resend button that replaces its countdown is a point to hear in T043/T044.
-- [ ] T046 [US3] Fix every finding from T043/T044 at its source. Shared problems go into `lib/design_system/components/` (buttons, fields, OTP field, chips, cards, state views, rating input), and screen-specific ones go into that screen. Money must be read as an EGP amount and dates as dates (the `intl` formatting helpers). Make T040 pass. Each finding row records the guard test that now protects it (FR-021). (depends on T043, T044)
-  *Partly 2026-11-30*: A11Y-01 to 06, 13 to 24, 29 and 30 are fixed. Waits for T043/T044; A11Y-08 to 12,
-  25 to 28, 31 and 32 need an ear or an owner decision.
+- [X] T046 [US3] Fix every finding from T043/T044 at its source. Shared problems go into `lib/design_system/components/` (buttons, fields, OTP field, chips, cards, state views, rating input), and screen-specific ones go into that screen. Money must be read as an EGP amount and dates as dates (the `intl` formatting helpers). Make T040 pass. Each finding row records the guard test that now protects it (FR-021). (depends on T043, T044)
+  *Done 2026-11-30 for the TalkBack findings*: A11Y-01 to 06, 08, 09, 11 and 13 to 51 are fixed; 07, 10 and
+  12 are accepted. The design and copy options were applied as recommended, for the owner to confirm. Rows
+  without a guard test say `none` (FR-021). VoiceOver findings, if T044 raises any, are fixed under T047.
 - [ ] T047 [US3] Re-run the T043/T044 passes on the fixed build for the screens that had findings, and mark the rows `fixed`, or `accepted` with a reason.
+  *TalkBack half done 2026-11-30*: each row says how it was checked again (spoken, tree, or test only). Open
+  for VoiceOver (T044).
 
 **Checkpoint**: Principle VI's "tested with TalkBack and VoiceOver before the pilot" is satisfied.
+*Not yet*: VoiceOver is open (T044).
 
 ---
 

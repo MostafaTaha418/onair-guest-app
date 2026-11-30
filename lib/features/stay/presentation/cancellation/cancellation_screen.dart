@@ -136,10 +136,14 @@ final class _ReadyBody extends StatelessWidget {
                   message: cancellationSentence(preview, l10n),
                 ),
                 const SizedBox(height: Dimens.space16),
-                Text(
-                  l10n.cancelReasonTitle,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: context.colors.textPrimary,
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Text(
+                    l10n.cancelReasonTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: context.colors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: Dimens.space8),
@@ -173,6 +177,7 @@ final class _ReadyBody extends StatelessWidget {
                       top: Dimens.space16,
                     ),
                     child: Semantics(
+                      container: true,
                       liveRegion: true,
                       child: Text(
                         apiErrorMessage(state.error!, l10n),

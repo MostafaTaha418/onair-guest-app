@@ -979,7 +979,7 @@ final class _ClaimTile extends StatelessWidget {
       button: true,
       excludeSemantics: true,
       onTap: onTap,
-      label: '${l10n.claimTitle}: $amount، $status',
+      label: '${l10n.claimTitle}: $amount${l10n.listSeparator}$status',
       child: Material(
         color: colors.surface,
         shape: RoundedRectangleBorder(

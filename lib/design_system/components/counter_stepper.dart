@@ -13,6 +13,7 @@ final class CounterStepper extends StatelessWidget {
     required this.label,
     required this.decrementTooltip,
     required this.incrementTooltip,
+    this.spokenValue,
     super.key,
   }) : assert(min <= max, 'min must not exceed max'),
        assert(
@@ -28,9 +29,13 @@ final class CounterStepper extends StatelessWidget {
   final String decrementTooltip;
   final String incrementTooltip;
 
+  /// What a screen reader says instead of the number, when the screen words the
+  /// value differently («any»).
+  final String? spokenValue;
+
   @override
   Widget build(BuildContext context) => Semantics(
-    value: '$value',
+    value: spokenValue ?? '$value',
     label: label,
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -44,10 +49,12 @@ final class CounterStepper extends StatelessWidget {
             minHeight: Dimens.minTouchTarget,
           ),
         ),
-        Text(
-          '$value',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: context.colors.textPrimary,
+        ExcludeSemantics(
+          child: Text(
+            '$value',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: context.colors.textPrimary,
+            ),
           ),
         ),
         IconButton(

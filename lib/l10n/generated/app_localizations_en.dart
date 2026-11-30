@@ -187,6 +187,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoriteSaveFailed => 'Couldn\'t update favorites. Try again.';
 
   @override
+  String get favoriteAddedAnnouncement => 'Added to favorites';
+
+  @override
+  String get favoriteRemovedAnnouncement => 'Removed from favorites';
+
+  @override
   String get favoritesLoadFailed => 'Couldn\'t load favorites. Try again.';
 
   @override
@@ -765,7 +771,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ratingSemantics(String rating, int count) {
-    return 'Rated $rating out of 5, $count reviews';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return 'Rated $rating out of 5, $_temp0';
   }
 
   @override
@@ -927,6 +939,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String ownerDeadlineCountdown(String time) {
     return 'The owner has $time to reply';
+  }
+
+  @override
+  String ownerDeadlineSpoken(String deadline) {
+    return 'The owner has until $deadline to reply.';
   }
 
   @override
@@ -1300,6 +1317,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notificationsMinutesAgoSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsHoursAgoSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationsDaysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1345,9 +1384,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushPermissionLater => 'Not now';
 
   @override
-  String unreadBadge(String count) {
-    return '$count unread notifications';
+  String unreadBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '1 unread notification',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get notificationUnread => 'Unread';
+
+  @override
+  String get supportNewReply => 'New reply';
 
   @override
   String get notifBookingRequestReceivedTitle => 'Request sent';

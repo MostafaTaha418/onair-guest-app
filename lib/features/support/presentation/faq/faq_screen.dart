@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/errors/error_message.dart';
+import 'package:on_air/design_system/components/faq_tile.dart';
 import 'package:on_air/design_system/components/info_banner.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
 import 'package:on_air/design_system/components/on_air_text_field.dart';
@@ -125,31 +126,11 @@ final class _FaqScreenState extends State<FaqScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: Dimens.space12),
       itemBuilder: (context, index) {
         final item = state.items[index];
-        return Card(
-          margin: EdgeInsets.zero,
-          child: ExpansionTile(
-            tilePadding: const EdgeInsetsDirectional.symmetric(
-              horizontal: Dimens.space16,
-            ),
-            childrenPadding: const EdgeInsetsDirectional.fromSTEB(
-              Dimens.space16,
-              0,
-              Dimens.space16,
-              Dimens.space16,
-            ),
-            title: Text(
-              item.question,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.onAirExtraBold,
-            ),
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(item.answer),
-              ),
-            ],
-          ),
+        return FaqTile(
+          // The open state follows its question through a search.
+          key: ValueKey(item.question),
+          question: item.question,
+          answer: item.answer,
         );
       },
     );

@@ -1,8 +1,18 @@
 # G6 Accessibility Pass — TalkBack and VoiceOver
 
-Spec 008 FR-018 to FR-021. **Status (2026-11-30): the automated checks pass, and a scripted run on the
-Infinix found defects that are now fixed. Both listening passes are still to be run** (T043 TalkBack, T044
-VoiceOver). No checklist cell below is filled until someone has heard it.
+Spec 008 FR-018 to FR-021. **Status (2026-11-30): phase 5 is closed for TalkBack, with the gaps listed
+below. VoiceOver (T044) has not been run and stays open: it needs an iPhone, and it must be done before the
+pilot.**
+
+Gaps left open:
+
+- **Nobody listened to the audio.** On the owner's instruction the TalkBack walk was run by script: real
+  swipes, and the text TalkBack showed as it spoke. Pronunciation (how «EGP», times and booking codes sound)
+  is not checked.
+- Not walked on the phone: Arabic at the default text size, English at the largest, the light theme,
+  complete profile (the social sign-in path), and in English: sign-in, phone code, cancellation, support
+  case, favorites and review. The automated checks cover both languages and themes at 1.3×.
+- VoiceOver, all of it (T044, and its half of T047).
 
 ## How to run
 
@@ -34,7 +44,8 @@ VoiceOver). No checklist cell below is filled until someone has heard it.
 
 ## Checklist
 
-Write `pass`, `n/a` or a finding id in each cell.
+Write `pass`, `n/a` or a finding id in each cell. `-` means that check was not made in that row; an empty
+row was not walked. TalkBack results are from the walk below, on the fixed build.
 
 ### Search
 
@@ -44,8 +55,8 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
-| TalkBack | en | 1.0 |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | pass | - | pass |
+| TalkBack | en | 1.0 | pass | pass | n/a | - | - | pass |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
 | VoiceOver | ar | max |  |  |  |  |  |  |
@@ -59,8 +70,8 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
-| TalkBack | en | 1.0 |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | n/a | - | pass |
+| TalkBack | en | 1.0 | pass | pass | n/a | n/a | - | pass |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
 | VoiceOver | ar | max |  |  |  |  |  |  |
@@ -75,8 +86,8 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
-| TalkBack | en | 1.0 |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | n/a | - | pass |
+| TalkBack | en | 1.0 | pass | pass | n/a | n/a | - | pass |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
 | VoiceOver | ar | max |  |  |  |  |  |  |
@@ -90,8 +101,8 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
-| TalkBack | en | 1.0 |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | pass | pass | pass |
+| TalkBack | en | 1.0 | pass | pass | n/a | - | - | pass |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
 | VoiceOver | ar | max |  |  |  |  |  |  |
@@ -106,8 +117,8 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
-| TalkBack | en | 1.0 |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | - | - | pass |
+| TalkBack | en | 1.0 | pass | pass | n/a | - | - | pass |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
 | VoiceOver | ar | max |  |  |  |  |  |  |
@@ -122,8 +133,8 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
-| TalkBack | en | 1.0 |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | pass | - | pass |
+| TalkBack | en | 1.0 | pass | pass | n/a | pass | - | pass |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
 | VoiceOver | ar | max |  |  |  |  |  |  |
@@ -137,8 +148,8 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
-| TalkBack | en | 1.0 |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | pass | - | pass |
+| TalkBack | en | 1.0 | pass | pass | n/a | - | - | pass |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
 | VoiceOver | ar | max |  |  |  |  |  |  |
@@ -152,7 +163,7 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | pass | pass | pass |
 | TalkBack | en | 1.0 |  |  |  |  |  |  |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
@@ -167,7 +178,7 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | pass | pass | pass | pass |
 | TalkBack | en | 1.0 |  |  |  |  |  |  |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
@@ -198,7 +209,7 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | pass | pass | - | pass |
 | TalkBack | en | 1.0 |  |  |  |  |  |  |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
@@ -214,7 +225,7 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | - | - | pass |
 | TalkBack | en | 1.0 |  |  |  |  |  |  |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
@@ -229,7 +240,7 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | - | n/a | pass | - | pass |
 | TalkBack | en | 1.0 |  |  |  |  |  |  |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
@@ -244,7 +255,7 @@ Write `pass`, `n/a` or a finding id in each cell.
 | Reader | Locale | Text | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|
 | TalkBack | ar | 1.0 |  |  |  |  |  |  |
-| TalkBack | ar | max |  |  |  |  |  |  |
+| TalkBack | ar | max | pass | pass | n/a | pass | - | pass |
 | TalkBack | en | 1.0 |  |  |  |  |  |  |
 | TalkBack | en | max |  |  |  |  |  |  |
 | VoiceOver | ar | 1.0 |  |  |  |  |  |  |
@@ -254,12 +265,53 @@ Write `pass`, `n/a` or a finding id in each cell.
 
 ## Findings
 
-### Manual passes
+### TalkBack walk (2026-11-30)
+
+Infinix Note 50s, Android 16, TalkBack 17.1, staging mock release. Arabic at the largest text (1.3×) and
+English at the default size, both dark.
+
+- **Swipes**: a virtual touchscreen (`adb shell uinput`) sends events through Android's input reader, so
+  TalkBack handles them as a finger's. A swipe to the right is «next» on this phone.
+- **Speech**: TalkBack's «Display speech output» overlay, photographed after each step. This is the text
+  sent to the voice, not the sound.
+- **Tree**: names, roles, order, states and sizes from `uiautomator dump`.
+- First walk on commit `0d59ba4`; the screens with findings were walked again on the fixed build.
+- The phone's settings (accessibility service, TalkBack developer settings, text size, Do Not Disturb,
+  volume, stay-awake) were put back afterwards.
+
+How each fix was checked again: **spoken** (heard as overlay text on the fixed build), **tree** (read from
+the fixed build's tree or a screenshot), **test** (widget or golden test only).
 
 `platform` is `talkback` or `voiceover`; `status` is `open`, `fixed` or `accepted`.
+`SR` = `test/a11y/screen_reader_findings_test.dart`, `CJ` = `core_journey_guidelines_test.dart`.
 
 | id | screen | platform | locale | textScale | problem | fix or reason | guardTest | status |
 |---|---|---|---|---|---|---|---|---|
+| A11Y-25 | Dates, both calendars | talkback | ar | max | Nights between check-in and check-out were not said as chosen | Marked selected (tree) | SR, `range_calendar_test.dart` | fixed |
+| A11Y-26 | Forms | talkback | ar | max | **A field error was said twice**, and the field became a live region | The framework's live region alone on Android; announced where announcements work (spoken) | SR, error said once | fixed |
+| A11Y-27 | Home, payment return | talkback | ar | max | The search hint and the «verifying» title were cut off | Two lines; the title that repeated the body is gone (tree) | goldens, `payment_return_screen_test.dart` | fixed |
+| A11Y-28 | Payment success | talkback | ar | max | The owner deadline repeated «payment done» | The deadline alone (tree, spoken) | `payment_return_screen_test.dart` | fixed |
+| A11Y-31 | Support questions | talkback | ar | max | A separate «collapsed» stop before every question | Own tile: one node that says whether it is open (spoken) | SR, question is one node | fixed |
+| A11Y-32 | Navigation | talkback | ar | max | «4 إشعار غير مقروء» | Arabic plural forms (tree) | SR, counts | fixed |
+| A11Y-33 | Sign-in, phone, support reply | talkback | ar | max | **A filled field had no name**: only the typed text was said | The name stays (spoken) | SR, filled field | fixed |
+| A11Y-34 | Search | talkback | ar | max | The guest counter said «1» twice beside «any number» | Said once, in the screen's words (tree) | SR, counter | fixed |
+| A11Y-35 | Email and phone codes, deletion, cash | talkback | ar | max | The end of a resend wait was silent | Announced (email: spoken; the others: shared widget) | SR, resend wait | fixed |
+| A11Y-36 | Confirmation dialogs | talkback | ar | max | Opened saying only «alert» | Says its question and amount (spoken) | SR, confirmation | fixed |
+| A11Y-37 | Support case | talkback | - | - | A new staff reply was not announced (found in the code) | Live region on replies that arrive (test; the mock reply tool is debug only) | SR, staff reply | fixed |
+| A11Y-38 | Notifications | talkback | ar | max | «من 4 د» read as letters | Said in words (tree) | SR, short times | fixed |
+| A11Y-39 | Notifications | talkback | ar | max | Chosen filter and unread state not said; an empty stop; cards without a role | One chip node, «unread», button role (tree) | none | fixed |
+| A11Y-40 | Cancel booking, damage claim | talkback | ar | max | The explanation was read before the amounts above it | Notices and headings are their own nodes (tree) | SR, notice order | fixed |
+| A11Y-41 | Phone and code steps | talkback | ar | max | A wrong code re-read the whole page header first | Each message is its own live node (spoken) | none | fixed |
+| A11Y-42 | Search dates | talkback | ar | max | The number of nights was not announced | Live region (spoken) | none | fixed |
+| A11Y-43 | Favorites | talkback | ar | max | Adding and removing were silent | Announced (adding: spoken) | none | fixed |
+| A11Y-44 | Account deletion | talkback | ar | max | The checkbox was offered twice, one copy without a name | One row (tree) | none | fixed |
+| A11Y-45 | Account | talkback | ar | max | Initials read; an empty sign-in method pill; the method said twice | Hidden, shown only when known (tree) | account goldens | fixed |
+| A11Y-46 | Support | talkback | ar | max | A section title merged into a case; the case summary was one button; booking tag 37 dp; unread reply silent; case title cut | Separate nodes, 48 dp, «new reply», status under the title when narrow (tree) | CJ target sizes, support goldens | fixed |
+| A11Y-47 | Home, results | talkback | ar | max | Filter button and search summary without a button role | Role added (tree) | none | fixed |
+| A11Y-48 | Booking and search dates | talkback | ar | max | An unpicked day read a dash; closed search days not said disabled | Fixed (tree) | none | fixed |
+| A11Y-49 | Cards, property | talkback | ar, en | both | «2 تقييم»; the property page said the review count twice | Plural forms (tree); counted once (code) | SR, counts | fixed |
+| A11Y-50 | Email code | talkback | - | - | A rate-limit countdown would be announced every second (found in the code) | Said once per limit (code only) | none | fixed |
+| A11Y-51 | Navigation and amounts | talkback | en | 1.0 | An Arabic comma inside English spoken names | Localized separator (tree) | none | fixed |
 
 ### Scripted device run (2026-11-30)
 
@@ -292,25 +344,24 @@ the wider test; 29 and 30 were fixed afterwards and are checked by the widget te
 | A11Y-22 | Payment return | The title still said «جارٍ التحقق» after the result | Title only while waiting | `live_announcements_test.dart` | fixed |
 | A11Y-23 | Sign-in | The Google button's name began with the «أو» divider | The button is its own node | `core_journey_guidelines_test.dart`, sign-in | fixed |
 | A11Y-24 | Navigation, dark | The selected tab's label was 1.8:1 (found by the widened test) | Accent color in dark | same file, text contrast | fixed |
-| A11Y-25 | Booking dates | Nights between check-in and check-out are not marked as chosen | To judge by ear in T043 | none | open |
-| A11Y-26 | Forms | A field error is heard more than once | To judge by ear in T043 | none | open |
-| A11Y-27 | Home, payment return | At the largest text the search hint and the «verifying» title are cut off (the body repeats the latter) | Design decision for the owner | none | open |
-| A11Y-28 | Payment success | The owner deadline sentence repeats «payment done» | Copy decision for the owner | none | open |
 | A11Y-29 | Support questions | The call button said its title twice | Said once | `core_journey_guidelines_test.dart`, support questions | fixed |
 | A11Y-30 | Booking details, during a stay | Arrival instructions: a field without a name, 31 dp high | Named by its heading, at least 48 dp | same file, booking with a receipt | fixed |
-| A11Y-31 | Support questions | Before each question a separate item says only «مصغَّر» | The framework's expansion tile; to judge by ear in T043 | none | open |
-| A11Y-32 | Navigation | The unread count says «4 إشعار غير مقروء» | Copy decision for the owner (Arabic plural) | none | open |
 
-### Accepted, owner to confirm
+### Design and copy decisions (2026-11-30)
 
-Changing a design color or the page gutters is outside this work (FR-036).
+The owner asked for these to be closed and did not pick between the options put to them, so the
+recommended option was applied. **The owner may reverse any of them.**
 
-| id | what | measured | why it stays |
+| id | what | decision | status |
 |---|---|---|---|
-| A11Y-09 | Warning colors: unfinished payment banner, «مستني ردك» | 2.6:1 to 3.8:1 | the warning design tokens |
-| A11Y-10 | Home greeting and name on the header gradient, light | 2.3:1 to 2.9:1 | the header gradient |
-| A11Y-11 | Weekday names on the date sheet, light | 4.4:1 | secondary text on the sheet color |
-| A11Y-12 | Booking calendar days at 360 dp wide | 45.7×48 dp | seven columns inside the gutters; meets 44 pt, and 48 dp from about 390 dp |
+| A11Y-08 | Text and outlined buttons in dark were 2.4:1, and the home filter icon | They use the accent color in dark | fixed |
+| A11Y-09 | Warning colors, 2.6:1 to 3.8:1 | Light text `#9A3412`, dark container `#7C2D12` (`DESIGN.md` updated); 4.5:1 or more | fixed |
+| A11Y-10 | Home greeting and name on the header gradient, light, 2.3:1 to 2.9:1 | The brand gradient stays | accepted |
+| A11Y-11 | Weekday names on the date sheet, light, 4.4:1 | The darker muted text color | fixed |
+| A11Y-12 | Booking calendar days 45.7×48 dp at 360 dp wide | Seven columns inside the gutters; meets 44 pt, and 48 dp from about 390 dp | accepted |
+| A11Y-27, 28, 32 | Cut text and wording | See the walk's table | fixed |
+
+Color guard: `screen_reader_findings_test.dart`, color pairs.
 
 ### Automated checks (2026-11-30)
 
@@ -319,6 +370,7 @@ profile), plus home, my bookings, account and support, on the mock app at 1.3×,
 and dark, against the target size, label and contrast guidelines. It also fails on a button without a press,
 a name said twice and a field without its own name. `test/a11y/live_announcements_test.dart` pins the
 announcements.
+`test/a11y/screen_reader_findings_test.dart` guards the findings of the TalkBack walk.
 
 | id | screen | where | problem | fix or reason | guardTest | status |
 |---|---|---|---|---|---|---|
@@ -329,7 +381,7 @@ announcements.
 | A11Y-05 | Support case | ar, en, dark | Attach button 2.4:1 | Accent color in dark | same | fixed |
 | A11Y-06 | Payment return, countdowns | all | A result or an ended countdown is not announced | Live region on the result and on the countdown at zero | `live_announcements_test.dart` | fixed |
 | A11Y-07 | Sign-in | ar, en, light | «إنشاء حساب» is 4.4:1 once scrolled up into the blue gradient (4.5 needed); passes at rest | Changing the gradient or the link color is a design change (FR-036); owner to confirm | accepted in the same test, by name | accepted |
-| A11Y-08 | Any screen, dark | not covered above | A text or outlined button left on the theme color is 2.4:1 on dark surfaces; the home filter icon is the same blue. Only the cases the checks failed on are fixed | Owner: a dark-theme button color for the whole app | none | open |
+| A11Y-08 | Any screen, dark | all | A text or outlined button left on the theme color is 2.4:1 on dark surfaces; the home filter icon is the same blue | Accent color for the whole app in dark | `screen_reader_findings_test.dart`, color pairs | fixed |
 
 Measurement notes. The contrast guideline reads the screen at one pixel per point, so thin 12 sp text
 blurs into gray. These two are checked by their colors instead, and the test names them:
@@ -340,3 +392,4 @@ blurs into gray. These two are checked by their colors instead, and the test nam
 | A11Y-M2 | Upload hint (support case) | primary text on white | above 15:1 |
 | A11Y-M3 | Navigation labels, unselected, 10 sp | secondary text on the bar | 4.8:1 light, above 7:1 dark |
 | A11Y-M4 | Field error, «أو» divider, support intro and count | their theme colors | 4.5:1 or more |
+| A11Y-M5 | Calendar weekday names | muted text on the surface | above 7:1 |

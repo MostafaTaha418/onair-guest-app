@@ -179,8 +179,8 @@ void main() {
     final bookingId = await bookingFor(MockPaymentResult.silent);
     await pumpReturn(tester, bookingId: bookingId);
 
-    // The app bar and the body share the title.
-    expect(find.text(l10n.paymentVerifying), findsNWidgets(2));
+    // Once, in the body: an app bar title was cut at large text (A11Y-27).
+    expect(find.text(l10n.paymentVerifying), findsOneWidget);
     expect(find.byKey(const ValueKey('return-try-again')), findsNothing);
     expect(find.byKey(const ValueKey('summary-pay')), findsNothing);
   });
@@ -267,7 +267,8 @@ void main() {
     final handle = tester.ensureSemantics();
     final bookingId = await bookingFor(MockPaymentResult.success);
     final details = await backend.server.getBooking(bookingId);
-    final expected = l10n.bookingMsgAwaitingOwner(
+    // The deadline alone: the result above already says the rest (A11Y-28).
+    final expected = l10n.ownerDeadlineSpoken(
       formatCairoDayMonthTime(details.ownerResponseDeadline!),
     );
     await pumpReturn(tester, bookingId: bookingId);

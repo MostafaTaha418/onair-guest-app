@@ -24,3 +24,16 @@ String relativeTimeLabel(DateTime date, DateTime now, AppLocalizations l10n) {
     l10n.localeName,
   ).format(CairoTime.inCairo(date));
 }
+
+/// [relativeTimeLabel] for a screen reader: the visible minute and hour labels
+/// are abbreviations it would spell out.
+String relativeTimeSpoken(DateTime date, DateTime now, AppLocalizations l10n) {
+  final elapsed = now.difference(date);
+  if (elapsed.inMinutes >= 1 && elapsed.inHours < 1) {
+    return l10n.notificationsMinutesAgoSpoken(elapsed.inMinutes);
+  }
+  if (elapsed.inHours >= 1 && elapsed.inDays < 1) {
+    return l10n.notificationsHoursAgoSpoken(elapsed.inHours);
+  }
+  return relativeTimeLabel(date, now, l10n);
+}

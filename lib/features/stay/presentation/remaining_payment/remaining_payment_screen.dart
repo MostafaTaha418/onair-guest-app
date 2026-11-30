@@ -194,10 +194,14 @@ final class _ReadyBody extends StatelessWidget {
                 ),
                 if (cashAllowed) ...[
                   const SizedBox(height: Dimens.space16),
-                  Text(
-                    l10n.remainingChooseMethod,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: context.colors.textPrimary,
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text(
+                      l10n.remainingChooseMethod,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: context.colors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: Dimens.space8),

@@ -358,17 +358,25 @@ final class _SectionHeader extends StatelessWidget {
     final style = muted
         ? Theme.of(context).textTheme.titleMedium?.onAirExtraBold
         : Theme.of(context).textTheme.titleLarge?.onAirExtraBold;
-    return Row(
-      children: [
-        Flexible(
-          child: Text(
-            title,
-            style: muted ? style?.copyWith(color: colors.textSecondary) : style,
-          ),
+    return Semantics(
+      container: true,
+      header: true,
+      child: MergeSemantics(
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                style: muted
+                    ? style?.copyWith(color: colors.textSecondary)
+                    : style,
+              ),
+            ),
+            const SizedBox(width: Dimens.space8),
+            _CountPill(count: count, muted: muted),
+          ],
         ),
-        const SizedBox(width: Dimens.space8),
-        _CountPill(count: count, muted: muted),
-      ],
+      ),
     );
   }
 }
@@ -449,6 +457,7 @@ final class _CaseCard extends StatelessWidget {
     final colors = context.colors;
     final (tintBg, tintFg) = _statusTint(item.status, context);
     return Semantics(
+      container: true,
       button: true,
       child: Material(
         color: colors.surface,
@@ -484,35 +493,50 @@ final class _CaseCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${item.code} · '
-                              '${supportTypeLabel(item.type, l10n)}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.titleMedium?.onAirExtraBold,
+                      // The status moves under the title when both do not
+                      // fit, so neither is cut at large text.
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          spacing: Dimens.space8,
+                          runSpacing: Dimens.space4,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    '${item.code} · '
+                                    '${supportTypeLabel(item.type, l10n)}',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium?.onAirExtraBold,
+                                  ),
+                                ),
+                                if (item.hasUnreadStaffReply)
+                                  Semantics(
+                                    label: l10n.supportNewReply,
+                                    child: Container(
+                                      width: 8,
+                                      height: 8,
+                                      margin: const EdgeInsetsDirectional.only(
+                                        start: Dimens.space8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colors.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                          ),
-                          if (item.hasUnreadStaffReply)
-                            Container(
-                              width: 8,
-                              height: 8,
-                              margin: const EdgeInsetsDirectional.symmetric(
-                                horizontal: Dimens.space8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            )
-                          else
-                            const SizedBox(width: Dimens.space8),
-                          CaseStatusChip(status: supportStatus(item.status)),
-                        ],
+                            CaseStatusChip(status: supportStatus(item.status)),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: Dimens.space8),
                       Wrap(

@@ -92,6 +92,7 @@ final class OnAirConfirmSheet extends StatelessWidget {
           if (errorText != null) ...[
             const SizedBox(height: Dimens.space8),
             Semantics(
+              container: true,
               liveRegion: true,
               child: Text(
                 errorText!,

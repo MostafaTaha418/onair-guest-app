@@ -176,7 +176,7 @@ final class _RangeCalendarState extends State<RangeCalendar> {
                       maxLines: 1,
                       softWrap: false,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.textSecondary,
+                        color: colors['textMuted'],
                       ),
                     ),
                   ),
@@ -290,7 +290,8 @@ final class _RangeCalendarState extends State<RangeCalendar> {
     final cell = Semantics(
       label: label,
       button: !disabled && widget.onDayTap != null,
-      selected: isStart || isEnd,
+      selected: isStart || isEnd || inRange,
+      enabled: disabled ? false : null,
       excludeSemantics: true,
       child: Center(
         child: Container(
@@ -641,7 +642,7 @@ final class _RangeCalendarState extends State<RangeCalendar> {
     return Semantics(
       label: label,
       button: tappable,
-      selected: edge,
+      selected: edge || inRange,
       enabled: !dim,
       excludeSemantics: true,
       onTap: tappable ? () => widget.onDayTap!(day) : null,

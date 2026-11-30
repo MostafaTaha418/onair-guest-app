@@ -1,6 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 
+/// Announces its child once a wait ends: the control that replaces a countdown
+/// («resend») would otherwise appear in silence (specs/008 FR-020).
+final class AnnounceWhenReady extends StatefulWidget {
+  const AnnounceWhenReady({
+    required this.ready,
+    required this.child,
+    super.key,
+  });
+
+  final bool ready;
+  final Widget child;
+
+  @override
+  State<AnnounceWhenReady> createState() => _AnnounceWhenReadyState();
+}
+
+final class _AnnounceWhenReadyState extends State<AnnounceWhenReady> {
+  /// A control that was ready from the start has nothing to announce.
+  late bool _waited = !widget.ready;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.ready) _waited = true;
+    return Semantics(
+      liveRegion: widget.ready && _waited,
+      child: widget.child,
+    );
+  }
+}
+
 /// A countdown that rebuilds only its own text (Constitution VIII): the
 /// `StreamBuilder` sits inside a `RepaintBoundary`, so the screen never
 /// rebuilds on a tick.

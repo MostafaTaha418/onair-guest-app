@@ -40,7 +40,7 @@ final class HomeSearchBox extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.homeSearchHint,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.textStyles.homeSearch.copyWith(
                     color: colors.textSecondary,
