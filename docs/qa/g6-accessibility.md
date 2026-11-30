@@ -349,8 +349,8 @@ the wider test; 29 and 30 were fixed afterwards and are checked by the widget te
 
 ### Design and copy decisions (2026-11-30)
 
-The owner asked for these to be closed and did not pick between the options put to them, so the
-recommended option was applied. **The owner may reverse any of them.**
+The owner asked for these to be closed, so the recommended option was applied. **The owner approved them
+on 2026-11-30.**
 
 | id | what | decision | status |
 |---|---|---|---|

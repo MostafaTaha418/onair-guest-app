@@ -156,7 +156,7 @@ text with zero unlabeled controls, and `docs/qa/g6-accessibility.md` is complete
   has one. A resend button that replaces its countdown is a point to hear in T043/T044.
 - [X] T046 [US3] Fix every finding from T043/T044 at its source. Shared problems go into `lib/design_system/components/` (buttons, fields, OTP field, chips, cards, state views, rating input), and screen-specific ones go into that screen. Money must be read as an EGP amount and dates as dates (the `intl` formatting helpers). Make T040 pass. Each finding row records the guard test that now protects it (FR-021). (depends on T043, T044)
   *Done 2026-11-30 for the TalkBack findings*: A11Y-01 to 06, 08, 09, 11 and 13 to 51 are fixed; 07, 10 and
-  12 are accepted. The design and copy options were applied as recommended, for the owner to confirm. Rows
+  12 are accepted. The design and copy options were applied as recommended; the owner approved them. Rows
   without a guard test say `none` (FR-021). VoiceOver findings, if T044 raises any, are fixed under T047.
 - [ ] T047 [US3] Re-run the T043/T044 passes on the fixed build for the screens that had findings, and mark the rows `fixed`, or `accepted` with a reason.
   *TalkBack half done 2026-11-30*: each row says how it was checked again (spoken, tree, or test only). Open
