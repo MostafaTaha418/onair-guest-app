@@ -70,6 +70,8 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
           return Scaffold(
             appBar: AppBar(
               title: GestureDetector(
+                // A debug-build shortcut: a screen reader must not offer it.
+                excludeFromSemantics: true,
                 onLongPress: ready == null ? null : () => _showTools(context),
                 child: Text(ready?.details.supportCase.code ?? ''),
               ),

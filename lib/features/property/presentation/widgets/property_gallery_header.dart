@@ -92,9 +92,13 @@ final class _PropertyGalleryHeaderState extends State<PropertyGalleryHeader> {
                         // The images travel as `extra` so the gallery route
                         // never depends on the details screen's cubit.
                         onTap: () => _openGallery(index),
-                        child: OnAirNetworkImage(
-                          variants: variants,
-                          heroTag: index == 0 ? widget.heroTag : null,
+                        child: Semantics(
+                          button: true,
+                          label: l10n.galleryOpen,
+                          child: OnAirNetworkImage(
+                            variants: variants,
+                            heroTag: index == 0 ? widget.heroTag : null,
+                          ),
                         ),
                       );
                     },

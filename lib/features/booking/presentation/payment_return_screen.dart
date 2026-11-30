@@ -208,6 +208,30 @@ final class _Waiting extends StatelessWidget {
   }
 }
 
+/// A result that replaces the wait: announced when it appears, without the
+/// guest moving to it (specs/008 FR-020).
+final class _Outcome extends StatelessWidget {
+  const _Outcome({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      liveRegion: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title, textAlign: TextAlign.center),
+          const SizedBox(height: Dimens.space8),
+          Text(body, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
+}
+
 final class _Success extends StatelessWidget {
   const _Success({
     required this.l10n,
@@ -231,9 +255,10 @@ final class _Success extends StatelessWidget {
           children: [
             const Icon(AppIcons.checkCircleOutline, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentSuccessTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(l10n.paymentSuccessBody, textAlign: TextAlign.center),
+            _Outcome(
+              title: l10n.paymentSuccessTitle,
+              body: l10n.paymentSuccessBody,
+            ),
             if (deadline != null) ...[
               const SizedBox(height: Dimens.space12),
               _DeadlineCountdown(
@@ -274,9 +299,10 @@ final class _RemainingSuccess extends StatelessWidget {
         children: [
           const Icon(AppIcons.checkCircleOutline, size: 64),
           const SizedBox(height: Dimens.space16),
-          Text(l10n.remainingPaidTitle, textAlign: TextAlign.center),
-          const SizedBox(height: Dimens.space8),
-          Text(l10n.remainingPaidBody, textAlign: TextAlign.center),
+          _Outcome(
+            title: l10n.remainingPaidTitle,
+            body: l10n.remainingPaidBody,
+          ),
           const SizedBox(height: Dimens.space24),
           OnAirPrimaryButton(
             key: const ValueKey('return-view-booking'),
@@ -309,9 +335,10 @@ final class _RemainingFailed extends StatelessWidget {
         children: [
           const Icon(AppIcons.errorOutline, size: 64),
           const SizedBox(height: Dimens.space16),
-          Text(l10n.paymentFailedTitle, textAlign: TextAlign.center),
-          const SizedBox(height: Dimens.space8),
-          Text(l10n.remainingFailedBody, textAlign: TextAlign.center),
+          _Outcome(
+            title: l10n.paymentFailedTitle,
+            body: l10n.remainingFailedBody,
+          ),
           const SizedBox(height: Dimens.space24),
           OnAirPrimaryButton(
             key: const ValueKey('return-try-again'),
@@ -411,9 +438,10 @@ final class _Failed extends StatelessWidget {
           children: [
             const Icon(AppIcons.errorOutline, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentFailedTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(l10n.paymentFailedBody, textAlign: TextAlign.center),
+            _Outcome(
+              title: l10n.paymentFailedTitle,
+              body: l10n.paymentFailedBody,
+            ),
             const SizedBox(height: Dimens.space24),
             OnAirPrimaryButton(
               key: const ValueKey('return-try-again'),
@@ -460,11 +488,11 @@ final class _Conflict extends StatelessWidget {
           children: [
             const Icon(AppIcons.eventBusy, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentConflictTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(
-              l10n.paymentConflictBody(MoneyFormatter().format(details.paid)),
-              textAlign: TextAlign.center,
+            _Outcome(
+              title: l10n.paymentConflictTitle,
+              body: l10n.paymentConflictBody(
+                MoneyFormatter().format(details.paid),
+              ),
             ),
             const SizedBox(height: Dimens.space24),
             OnAirPrimaryButton(
@@ -536,9 +564,10 @@ final class _Timeout extends StatelessWidget {
           children: [
             const Icon(AppIcons.schedule, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentTimeoutTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(l10n.paymentTimeoutBody, textAlign: TextAlign.center),
+            _Outcome(
+              title: l10n.paymentTimeoutTitle,
+              body: l10n.paymentTimeoutBody,
+            ),
             const SizedBox(height: Dimens.space24),
             if (canReopen) ...[
               _ReopenCheckoutButton(l10n: l10n),

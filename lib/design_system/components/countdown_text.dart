@@ -26,15 +26,20 @@ final class CountdownText extends StatelessWidget {
     child: StreamBuilder<Duration>(
       stream: remaining,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SizedBox.shrink();
-        final custom = builder;
-        if (custom != null) return custom(context, snapshot.data!);
-        return Text(
-          format(snapshot.data!),
-          style:
-              style ??
-              Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: context.colors.textPrimary,
+        final left = snapshot.data;
+        if (left == null) return const SizedBox.shrink();
+        // The ticks stay silent; the end is announced (specs/008 FR-020).
+        return Semantics(
+          liveRegion: left == Duration.zero,
+          child:
+              builder?.call(context, left) ??
+              Text(
+                format(left),
+                style:
+                    style ??
+                    Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: context.colors.textPrimary,
+                    ),
               ),
         );
       },

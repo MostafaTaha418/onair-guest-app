@@ -8,6 +8,7 @@ import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/design_system/components/attachment_tile.dart';
+import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/support/domain/attachment_draft.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -307,6 +308,11 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
                           : null,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.all(Dimens.space4),
+                        // The stock blue is unreadable on dark surfaces.
+                        foregroundColor:
+                            Theme.of(context).brightness == Brightness.dark
+                            ? context.colors['textAccent']
+                            : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

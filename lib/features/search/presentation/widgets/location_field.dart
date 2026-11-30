@@ -156,41 +156,45 @@ final class _LocationFieldState extends State<LocationField> {
     final colors = context.colors;
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: Dimens.space8,
-          vertical: Dimens.space8,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                  if (subtitle != null)
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Dimens.minTouchTarget),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: Dimens.space8,
+            vertical: Dimens.space8,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.textSecondary,
+                      title,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: colors.textPrimary,
                       ),
                     ),
-                ],
-              ),
-            ),
-            if (trailing != null)
-              Text(
-                trailing,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.textSecondary,
+                    if (subtitle != null)
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-          ],
+              if (trailing != null)
+                Text(
+                  trailing,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

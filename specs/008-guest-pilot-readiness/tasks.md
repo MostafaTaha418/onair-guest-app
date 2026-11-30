@@ -137,16 +137,24 @@ text with zero unlabeled controls, and `docs/qa/g6-accessibility.md` is complete
 
 ### Tests for User Story 3
 
-- [ ] T040 [P] [US3] Add `test/a11y/core_journey_guidelines_test.dart`. It pumps search, results, property details, dates, summary, payment return/verify, booking details, sign-in, the WhatsApp code step, support case, favorites and review, each in ar RTL and en LTR at text scale 1.3, and asserts `androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline` and `textContrastGuideline` (mock data, reusing the existing screen test harness in `test/helpers/`).
-- [ ] T041 [P] [US3] Add `test/a11y/live_announcements_test.dart`. It asserts that the payment verifying → confirmed transition, countdown completion (`Countdown` design-system component) and the shared snackbar helper each produce an announcement (`tester.binding` semantics announcement capture, or `Semantics(liveRegion: true)` present in the tree).
+- [X] T040 [P] [US3] Add `test/a11y/core_journey_guidelines_test.dart`. It pumps search, results, property details, dates, summary, payment return/verify, booking details, sign-in, the WhatsApp code step, support case, favorites and review, each in ar RTL and en LTR at text scale 1.3, and asserts `androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline` and `textContrastGuideline` (mock data, reusing the existing screen test harness in `test/helpers/`).
+  *Done 2026-11-30*: 12 tests pass. They load the shipped Cairo font; gradient screens are read at a phone's
+  height; three contrast cases are named and explained in `g6-accessibility.md` (A11Y-07, M1, M2). Dark added.
+- [X] T041 [P] [US3] Add `test/a11y/live_announcements_test.dart`. It asserts that the payment verifying → confirmed transition, countdown completion (`Countdown` design-system component) and the shared snackbar helper each produce an announcement (`tester.binding` semantics announcement capture, or `Semantics(liveRegion: true)` present in the tree).
 
 ### Implementation for User Story 3
 
-- [ ] T042 [US3] Write the checklist in `docs/qa/g6-accessibility.md`: one section per screen in T040, with a matrix of {TalkBack on Infinix Note 50s, VoiceOver on iPhone} × {ar, en} × {default, largest text}, and checks for label/role, focus order following the reading direction, field error announced, status change announced, nothing clipped, and targets ≥ 48×48. Add the AccessibilityFinding table (data-model.md).
+- [X] T042 [US3] Write the checklist in `docs/qa/g6-accessibility.md`: one section per screen in T040, with a matrix of {TalkBack on Infinix Note 50s, VoiceOver on iPhone} × {ar, en} × {default, largest text}, and checks for label/role, focus order following the reading direction, field error announced, status change announced, nothing clipped, and targets ≥ 48×48. Add the AccessibilityFinding table (data-model.md).
 - [ ] T043 [US3] Run the manual TalkBack pass on the Infinix Note 50s (staging mock build) and record every finding in `docs/qa/g6-accessibility.md`.
+  *Pending 2026-11-30*: needs a person listening on the phone; nobody has run it.
 - [ ] T044 [US3] Run the manual VoiceOver pass on an iPhone (staging mock build) and record the findings in the same document.
-- [ ] T045 [US3] Add live announcements: `Semantics(liveRegion: true)` or `SemanticsService.announce` for the payment verification state text in `lib/features/booking/presentation/payment_return_screen.dart`, countdown completion in the design-system countdown component under `lib/design_system/components/`, and the shared snackbar helper under `lib/design_system/`. Make T041 pass.
+  *Pending 2026-11-30*: needs an iPhone and a person listening.
+- [X] T045 [US3] Add live announcements: `Semantics(liveRegion: true)` or `SemanticsService.announce` for the payment verification state text in `lib/features/booking/presentation/payment_return_screen.dart`, countdown completion in the design-system countdown component under `lib/design_system/components/`, and the shared snackbar helper under `lib/design_system/`. Make T041 pass.
+  *Done 2026-11-30*: live regions on every payment result and on a countdown at zero; the snack bar already
+  has one. A resend button that replaces its countdown is a point to hear in T043/T044.
 - [ ] T046 [US3] Fix every finding from T043/T044 at its source. Shared problems go into `lib/design_system/components/` (buttons, fields, OTP field, chips, cards, state views, rating input), and screen-specific ones go into that screen. Money must be read as an EGP amount and dates as dates (the `intl` formatting helpers). Make T040 pass. Each finding row records the guard test that now protects it (FR-021). (depends on T043, T044)
+  *Partly 2026-11-30*: the automated findings A11Y-01 to 06 are fixed. Waits for T043/T044; A11Y-08 needs
+  an owner decision.
 - [ ] T047 [US3] Re-run the T043/T044 passes on the fixed build for the screens that had findings, and mark the rows `fixed`, or `accepted` with a reason.
 
 **Checkpoint**: Principle VI's "tested with TalkBack and VoiceOver before the pilot" is satisfied.

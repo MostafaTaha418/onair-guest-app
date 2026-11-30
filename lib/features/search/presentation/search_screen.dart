@@ -145,8 +145,10 @@ final class _DatesRow extends StatelessWidget {
               child: Text(
                 text,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  // The hint names the field, so it needs readable contrast
+                  // (specs/008 FR-020): the placeholder color is too faint.
                   color: stay == null
-                      ? colors['placeholder']
+                      ? colors.textSecondary
                       : colors.textPrimary,
                 ),
               ),
