@@ -98,7 +98,9 @@ void main() {
     await throwBothWays();
 
     expect(client.collection, [true]);
-    expect(client.keys, [('flavor', 'staging')]);
+    // Each report clears the IDs an earlier one may have left.
+    const noIds = [('booking_id', ''), ('request_id', '')];
+    expect(client.keys, [('flavor', 'staging'), ...noIds, ...noIds]);
     expect(client.errors.map((error) => error.fatal), [true, true]);
     expect(client.errors.first.text, contains('widget'));
     expect(client.errors.last.text, contains('async'));

@@ -155,10 +155,13 @@ final class CrashlyticsCrashReporter implements CrashReporter {
   @override
   void record(Object error, StackTrace stackTrace, {bool fatal = false}) {
     // The calls start in order with no gap between them, so another report
-    // cannot take this one's keys.
-    if (error is CorrelatedError) {
-      _setReportIds(requestId: _allowed('request_id', error.requestId));
-    }
+    // cannot take this one's keys. Every report sets its IDs, even to empty:
+    // a key stays on the device until something replaces it.
+    _setReportIds(
+      requestId: error is CorrelatedError
+          ? _allowed('request_id', error.requestId)
+          : null,
+    );
     _recordError(error, stackTrace, fatal: fatal);
   }
 

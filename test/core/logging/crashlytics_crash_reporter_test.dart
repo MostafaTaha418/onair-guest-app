@@ -287,6 +287,26 @@ void main() {
     });
   });
 
+  test('a later report never keeps an earlier report’s IDs', () async {
+    reporter.recordDiagnostic(
+      DiagnosticEvent.paymentVerificationTimeout,
+      bookingId: bookingId,
+      requestId: requestId,
+    );
+    await pumpEventQueue();
+    client.reset();
+
+    reporter.record(StateError('boom'), StackTrace.current, fatal: true);
+    await pumpEventQueue();
+
+    expect(client.keys, [('booking_id', ''), ('request_id', '')]);
+    expect(
+      client.calls.last,
+      'recordError',
+      reason: 'the keys must be cleared before the report',
+    );
+  });
+
   group('switch', () {
     test('nothing is sent before the preference is applied', () async {
       final fresh = CrashlyticsCrashReporter(client: client, flavor: 'staging')
