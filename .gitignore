@@ -36,6 +36,8 @@ migrate_working_dir/
 
 # Symbolication related
 app.*.symbols
+# dump_syms, fetched by `firebase crashlytics:symbols:upload`.
+.crashlytics/
 
 # Obfuscation related
 app.*.map.json

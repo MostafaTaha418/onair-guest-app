@@ -61,9 +61,29 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.5-2 | The bookings cache holds display data only and is deleted on sign-out | passing | `BookingsCache.saveDetails` writes `toCacheJson` (no arrival instructions), manual 2026-11-29; `sign_out_purge_test.dart` | | medium |
 | §11.5-3 | No personal data or token in release logs | fixed (F1) | `test/bootstrap_crash_wiring_test.dart::a release log never carries the raw error message`, `test/core/logging/app_logger_test.dart` | | high |
 | §11.5-4 | A release log capture over the real journeys is clean | blocked | T023, 2026-11-29: staging release builds on the Infinix Note 50s, app-process capture 15:10–18:42 over sign-in, booking, payment, support (image upload and view), account and sign-out (Staging auth log: password grant and logout). The test account email, phone, password and both account names: 0 hits; no other email or Egyptian phone, JWT, token field, file URL, signed query or Flutter error. Stay actions not walked: 7 of their 9 functions are not on Staging (cancellation, cash, damage claim, replacement offer) and check-in/out was not exercised | 004 S3, S5–S7 | high |
-| §11.5-5 | Crash reports carry no personal data | passing | `test/core/logging/crashlytics_crash_reporter_test.dart`; `test/core/errors/error_mapper_reporting_test.dart` (unexpected errors carry a code and a reference only); opt-out: `crash_reports_row_test.dart`, `bootstrap_crash_wiring_test.dart`. Not checked in the console yet (T038) | | high |
+| §11.5-5 | Crash reports carry no personal data | passing | `test/core/logging/crashlytics_crash_reporter_test.dart`; `test/core/errors/error_mapper_reporting_test.dart` (unexpected errors carry a code and a reference only); opt-out: `crash_reports_row_test.dart`, `bootstrap_crash_wiring_test.dart`; device run T038 below (redaction and opt-out). Console arrival not checked yet (T038) | | high |
 | §11.5-6 | Code-entry screens are hidden from recent apps | accepted | Limited to the screens already protected (spec 008 Assumptions). Approver: spec decision, owner confirmation pending | | low |
 | §11.5-7 | No code is copied to the clipboard automatically | passing | Manual 2026-11-29: the clipboard writers are the booking code, receipt number and support phone | | low |
+
+### Crash monitoring run (T038)
+
+2026-11-30, Infinix Note 50s, obfuscated staging release `1.0.0-t038 (1)`, Dart symbols uploaded to the
+staging Crashlytics app (build id `b71885093c12d3231ab806427a47c9fb`, the same as the installed library).
+A temporary staging-only trigger (fake phone, email and quoted name inside the thrown message) was
+removed afterwards and never committed. Evidence is the device's Crashlytics debug log.
+
+| Step (Cairo time) | Observed |
+|---|---|
+| Switch on, non-fatal then uncaught error (14:34) | Non-fatal persisted; the fatal reads `StateError: Bad state: T038 crash switch=on phone [phone] mail [email] name [text]`; report sent, `Status Code: 200`; no user id set |
+| Switch off, both triggers (14:35) | `collection DISABLED by API`; nothing recorded, nothing sent |
+| Restart with the switch off, both triggers, second restart (14:35–14:36) | The row stays off; collection stays disabled at launch; nothing recorded, nothing sent |
+| Switch on again, restart (14:37) | Collection enabled; nothing from the off period sent |
+| Console: readable frames, `flavor` and `request_id` keys, no PII, no `switch=off` event | Pending: needs a Firebase console sign-in |
+
+Local builds only: an incremental `flutter build apk --release` packaged the previous build's
+`libapp.so`. Removing the staging release `merged_jni_libs`, `merged_native_libs` and
+`stripped_native_libs` folders under `build/app/intermediates` fixed it; check the APK before a device
+run. CI builds from a clean checkout.
 
 ## §11.6 Files and media
 

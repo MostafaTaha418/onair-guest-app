@@ -117,7 +117,8 @@ workflow at the symbol step.
   more secret, `APPLE_TEAM_ID`. `Release-production` now sets `dwarf-with-dsym`; without it the archive had no dSYM.
 - [X] T037 [US2] Document the new secrets, variables, the `production` environment with required reviewers, and the dry-run check in `docs/ci.md` (a new "Production release" section), replacing the "TestFlight deferred" note.
 - [ ] T038 [US2] Run quickstart §2 on the **staging** flavor now: a temporary test-crash trigger behind `kDebugMode == false && flavor == 'staging'` that is removed in the same task, a non-fatal, and the switch-off check across a restart. Record the results with the Crashlytics console screenshots described (no PII visible) in `docs/security/g6-review.md` §11.5. Repeat on the Production testing-track build once **P1/P2/P7** land.
-  *Pending 2026-11-30*: no device was connected (`adb devices` empty), and the arrival check needs the Firebase console.
+  *Pending 2026-11-30*: the device run passed (redaction, send, switch-off across a restart; `g6-review.md` §11.5).
+  Only the arrival check in the Firebase console and its screenshots are left; it needs a console sign-in.
 - [ ] T039 [US2] Do the dry run of `production-release.yml` with a deliberately wrong `FIREBASE_APP_ID_PRODUCTION_ANDROID` and confirm the job fails at the symbol step before any store upload (FR-011). Record the run URL in `docs/release/store-checklist.md`. Blocked on **P7** for the store steps only.
   *Pending 2026-11-30*: the workflow is not on `main`, and the repository has no `production` environment, Production
   secrets or `BUILD_OFFSET`.
