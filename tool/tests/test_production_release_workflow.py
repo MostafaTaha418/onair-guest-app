@@ -101,6 +101,23 @@ class ProductionReleaseWorkflowTest(unittest.TestCase):
                 ):
                     self.assertIn(flag, build)
 
+    def test_the_obfuscation_map_is_saved_and_kept(self):
+        flag = (
+            "--extra-gen-snapshot-options="
+            '--save-obfuscation-map="$PWD/build/obfuscation/map.json"'
+        )
+        for name in ("android", "ios"):
+            with self.subTest(job=name):
+                body = job(name)
+                self.assertIn(flag, body)
+                self.assertIn("test -s build/obfuscation/map.json", body)
+                kept = re.search(
+                    r"- name: Keep the symbols.*?retention-days", body, re.S
+                ).group(0)
+                self.assertIn("build/obfuscation/map.json", kept)
+        # It reverses the obfuscation: never inside what Crashlytics is given.
+        self.assertNotIn("build/symbols/map.json", WORKFLOW)
+
     def test_every_action_is_pinned_by_commit(self):
         used = re.findall(r"uses:\s*(\S+)", WORKFLOW)
         self.assertTrue(used)

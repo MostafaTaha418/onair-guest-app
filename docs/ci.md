@@ -74,8 +74,8 @@ refused. One run at a time (concurrency group `production-release`, no cancel).
 | Job | Gates, in order (a failure stops the job before the store upload) |
 |---|---|
 | `preflight` | ref is `main`; `BUILD_OFFSET` is a number |
-| `android` | secrets present → `tool/validate_production_env.py` → obfuscated AAB (the Gradle plugin uploads the R8 mapping) → app ID check and Dart symbol upload → `tool/scan_build_for_secrets.sh` → `tool/audit_permissions.py` (merged manifest and assets) → symbols artifact → Play `pilot` |
-| `ios` | secrets present → env validation → certificate and profile → obfuscated IPA → app ID check, dSYM and Dart symbol upload → IPA scan → `Info.plist` and asset audit → symbols artifact → TestFlight |
+| `android` | secrets present → `tool/validate_production_env.py` → obfuscated AAB and its obfuscation map (the Gradle plugin uploads the R8 mapping) → app ID check and Dart symbol upload → `tool/scan_build_for_secrets.sh` → `tool/audit_permissions.py` (merged manifest and assets) → symbols artifact → Play `pilot` |
+| `ios` | secrets present → env validation → certificate and profile → obfuscated IPA and its obfuscation map → app ID check, dSYM and Dart symbol upload → IPA scan → `Info.plist` and asset audit → symbols artifact → TestFlight |
 
 The version name comes from `pubspec.yaml`. Both jobs use the same build number,
 `run number + BUILD_OFFSET`. Re-running a failed job keeps the number; after a store
@@ -83,6 +83,19 @@ already accepted it, start a new run instead. Each job writes its release build 
 to the run summary; link that run from
 [`release/store-checklist.md`](release/store-checklist.md). The symbols stay as the
 artifacts `production-symbols-<version>-<build>-android` and `…-ios` for 90 days.
+
+### Reading an obfuscated error type
+
+Crashlytics shows readable files, lines and messages, but an app error type arrives
+obfuscated (`HMa` instead of `UnexpectedApiError`). Each symbols artifact holds that
+build's `map.json`, a flat list of `original, obfuscated` pairs. Download the artifact
+for the report's version, build and platform, then:
+
+```powershell
+python -c "import json,sys; m=json.load(open(sys.argv[1],encoding='utf-8')); print(*[a for a,b in zip(m[::2],m[1::2]) if b==sys.argv[2]])" map.json HMa
+```
+
+The map reverses the obfuscation: keep it with the artifact and never ship or publish it.
 
 ### The `production` environment
 

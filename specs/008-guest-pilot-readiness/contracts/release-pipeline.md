@@ -32,7 +32,7 @@ uploaded as an artifact.
 | 3 | `firebase crashlytics:symbols:upload --app=$ANDROID_APP build/symbols` + Gradle mapping upload | Crashlytics `upload-symbols` (dSYMs) + `firebase crashlytics:symbols:upload --app=$IOS_APP build/symbols` | **FR-011: upload fails → job fails** |
 | 4 | `tool/scan_build_for_secrets.sh build/app/outputs/bundle/productionRelease/app-production-release.aab` | same on the `.ipa` | zero findings |
 | 5 | `python3 tool/audit_permissions.py --android <merged manifest>` | `--ios <built Info.plist>` | allow-list only, no location, no mock fixtures in assets |
-| 6 | Upload `build/symbols` artifact `production-symbols-<version>-<build>-android` (90 days) | `…-ios`, with the dSYMs | — |
+| 6 | Upload `build/symbols`, the obfuscation map `build/obfuscation/map.json` and the R8 mapping as artifact `production-symbols-<version>-<build>-android` (90 days) | `…-ios`, with the map and the dSYMs | step 2 fails when no map was written (`--extra-gen-snapshot-options=--save-obfuscation-map=…`); the map is never sent to Crashlytics |
 | 7 | Upload AAB → Play **closed testing** (`pilot` track), status `completed` | Upload IPA → **TestFlight**, then add it to the external group `pilot` (manual approval in ASC for the first build) | — |
 
 `$BUILD` = `github.run_number + BUILD_OFFSET` (repository variable, set above the highest build already

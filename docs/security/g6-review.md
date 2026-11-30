@@ -91,9 +91,11 @@ Findings:
    matched to the wrong server log. Every report now sets both IDs, empty when it has none
    (`crashlytics_crash_reporter_test.dart::a later report never keeps an earlier report’s IDs`; not re-run on
    the device). A native crash, which does not pass through the app's reporter, still carries the last IDs.
-2. **Open, owner.** An app error type arrives with its obfuscated name (`HMa` for `UnexpectedApiError`).
-   Frames and messages are readable. Reading the name needs the build's obfuscation map, which no build
-   saves today.
+2. **Fixed for Production builds.** An app error type arrives with its obfuscated name (`HMa` for
+   `UnexpectedApiError`). Frames and messages are readable. `production-release.yml` now keeps the build's
+   obfuscation map in the symbols artifact (`docs/ci.md`). Local staging builds on 2026-11-30 wrote the same
+   map for all Android architectures and for arm64 alone, with that pair in it. The iOS build and the
+   workflow itself have not run.
 3. **Open, owner.** The FlutterFire plugin adds its own key, `flutter_error_exception`, outside the
    contract's allow-list. It holds the same redacted message.
 

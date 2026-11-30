@@ -128,13 +128,18 @@ jobs:
           } >> "$GITHUB_ENV"
 
       # The Crashlytics Gradle plugin uploads the R8 mapping during this build
-      # and fails the build when it cannot.
+      # and fails the build when it cannot. The obfuscation map names the error
+      # types a report shows obfuscated; it is kept, never uploaded.
       - name: Build the Production app bundle
         run: |
+          set -euo pipefail
+          mkdir -p build/obfuscation
           flutter build appbundle --flavor production -t lib/main_production.dart \
             --obfuscate --split-debug-info=build/symbols \
+            --extra-gen-snapshot-options=--save-obfuscation-map="$PWD/build/obfuscation/map.json" \
             --build-number="$BUILD_NUMBER" \
             --dart-define-from-file=env/production.json
+          test -s build/obfuscation/map.json
 
       # FR-011: no readable crash reports, no release.
       - name: Upload Dart symbols to Crashlytics
@@ -168,6 +173,7 @@ jobs:
           name: production-symbols-${{ env.VERSION }}-${{ env.BUILD_NUMBER }}-android
           path: |
             build/symbols
+            build/obfuscation/map.json
             build/app/outputs/mapping/productionRelease/mapping.txt
           if-no-files-found: error
           retention-days: 90
@@ -340,11 +346,15 @@ jobs:
 
       - name: Build the Production IPA
         run: |
+          set -euo pipefail
+          mkdir -p build/obfuscation
           flutter build ipa --flavor production -t lib/main_production.dart \
             --obfuscate --split-debug-info=build/symbols \
+            --extra-gen-snapshot-options=--save-obfuscation-map="$PWD/build/obfuscation/map.json" \
             --build-number="$BUILD_NUMBER" \
             --dart-define-from-file=env/production.json \
             --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+          test -s build/obfuscation/map.json
 
       # FR-011: the Xcode build phase uploads in the background, so the upload
       # that gates the release is repeated here where a failure is seen.
@@ -398,6 +408,7 @@ jobs:
           name: production-symbols-${{ env.VERSION }}-${{ env.BUILD_NUMBER }}-ios
           path: |
             build/symbols
+            build/obfuscation/map.json
             build/ios/archive/Runner.xcarchive/dSYMs
           if-no-files-found: error
           retention-days: 90
