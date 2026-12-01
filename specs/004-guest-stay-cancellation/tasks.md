@@ -1249,6 +1249,7 @@ scrolls to the offer card, which says "هتدفع … زيادة"; accepting sho
   Fix any hit by logging IDs only (research R14).
 - [X] T094 Run `tool/check_hardcoded_styles.sh`, `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`, and `flutter test --tags golden`. Fix every failure.
 - [ ] T095 Walk through the 16 validation scenarios in [quickstart.md](quickstart.md) on an Android emulator in mock mode, in Arabic and English, light and dark, and at the largest font size. Write the result in `specs/004-guest-stay-cancellation/checklists/manual-validation.md` as a table with columns Scenario | AR light | AR dark | EN | 1.3× | Notes.
+  *Run 2026-12-01 on the Infinix Note 50s* (not an emulator), `checklists/manual-validation.md`. Open: scenarios 3, 5, 6 and 13 partly host only, and the cut cash label.
 - [X] T096 Update `docs/OnAir Guest App Plan.md` §17 G3:
   - tick the six items;
   - under them, add a status note in the same style as the G1 and G2 notes: "**حالة G3 (<date>):** القصص الست مكتملة كود وتشتغل في وضع mock … وضع remote مستني الفروقات S1–S8 في `contracts/supabase-stay.md` وبيانات الـ Seed (§7)."

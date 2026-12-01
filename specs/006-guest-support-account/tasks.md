@@ -725,11 +725,14 @@ uses.
 - [X] T099 [P] Write `test/core/files/no_disk_persistence_test.dart`: after upload success, failure and cancel, the temp dir has no leftover sanitized files. `FileUrlCache` has no disk backing. `SignOutService` clears the support and account cubits (`PersonalDataResetter` in `lib/features/account_gate/application/personal_data_resetter.dart` gets the new cubits/repositories registered).
 - [X] T100 Run the full golden matrix (contracts/ui-screens.md §5) and approve each diff. Check 320 dp and 800 dp widths and 1.3× text for clipping (SC-009).
 - [ ] T101 Accessibility pass with TalkBack (Android emulator) and VoiceOver (iOS simulator) on the account, security, preferences, delete, support home, new case and case details screens. Check that every control is announced, locked switches say «إلزامي», and the RTL focus order is logical. Fix the findings (quickstart V20).
-- [ ] T102 [P] Profile-mode check on a mid-range Android device: the case list scrolls at 60 fps, photo sanitizing keeps the UI responsive (no frame > 32 ms during compression), and there is no leaked Realtime channel after leaving a case (DevTools).
+  *TalkBack done 2026-12-01* on the Infinix Note 50s (`checklists/validation.md`). Open: VoiceOver on iPhone.
+- [X] T102 [P] Profile-mode check on a mid-range Android device: the case list scrolls at 60 fps, photo sanitizing keeps the UI responsive (no frame > 32 ms during compression), and there is no leaked Realtime channel after leaving a case (DevTools).
+  *Done 2026-12-01*: no frame over 32 ms; `docs/perf/g6-results.md`. The live channel is covered by the 008 T054 audit and its test, without DevTools.
 - [X] T103 [P] Draft the constitution PATCH amendment proposal in `docs/decisions/D-003-realtime-open-support-case.md`: allow Realtime on «an open support case», with the plan.md Complexity Tracking rationale. Owner review is needed before merge; **do not** edit `.specify/memory/constitution.md` without approval.
 - [X] T104 [P] Update `docs/OnAir Guest App Plan.md` §17 G4: tick the three items with a dated status note like the G3/S005 notes (mock-complete; remote waits for U1–U10). Update §19 items 4–7 with the defaults now in use and who decides. Add a G4 row to §18 for the backend owner (U1–U10).
 - [X] T105 [P] Add a pointer section to `contracts/supabase-backend.md` and `contracts/README.md` linking `specs/006-guest-support-account/contracts/` (U1–U10), like the S005 entry.
 - [ ] T106 Run quickstart.md §3 (analyze, test, the three integration tests) and every V1–V20 scenario in mock mode. Record the results in the PR description. Staging runs follow once U1–U10 are deployed.
+  *Run 2026-12-01*: §3 passed; scenario results in `checklists/validation.md`. Open: V2, V3, V8, V19 and the partial rows on a device.
 
 ---
 

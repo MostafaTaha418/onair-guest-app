@@ -393,3 +393,10 @@ blurs into gray. These two are checked by their colors instead, and the test nam
 | A11Y-M3 | Navigation labels, unselected, 10 sp | secondary text on the bar | 4.8:1 light, above 7:1 dark |
 | A11Y-M4 | Field error, «أو» divider, support intro and count | their theme colors | 4.5:1 or more |
 | A11Y-M5 | Calendar weekday names | muted text on the surface | above 7:1 |
+
+## Account and support screens (2026-12-01, 006 T101)
+
+Walked after phase 5 with the same scripted method on account, security, preferences, delete
+account, support home, new case and a case:
+[006 validation](../../specs/006-guest-support-account/checklists/validation.md#talkback-t101-android).
+One open minor finding: a device's «خروج» does not name the device.

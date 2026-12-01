@@ -201,3 +201,21 @@ Live channels (`test/core/realtime/live_channels_test.dart`):
 
 `FavoritesCubit` loads the saved apartments one request after another before showing any, so the
 wait grows with the number saved. It was not changed here.
+
+## Support case list and photo preparation (006 T102)
+
+2026-12-01, same device, `staging` profile build with mock data, signed with the upload key, three
+runs. Temporary test, not committed. The list held 200 extra cases; the photo run picked three noisy
+4000×3000 pictures and prepared and uploaded them (mock upload) with the real sanitizer.
+
+| Measure | Run | Frames | Build avg / p99 / worst (ms) | Raster avg / p99 / worst (ms) | Frames over 32 ms |
+|---|---|---|---|---|---|
+| Case list scroll | 1 | 1831 | 1.83 / 7.07 / 23.03 | 5.74 / 14.06 / 21.38 | 0 |
+| | 2 | 1820 | 1.95 / 7.42 / 22.73 | 6.16 / 13.42 / 16.20 | 0 |
+| | 3 | 1831 | 2.06 / 7.47 / 23.97 | 6.27 / 13.15 / 15.78 | 0 |
+| Photo preparation | 1 | 159 | 1.07 / 8.32 / 16.84 | 4.38 / 7.80 / 9.89 | 0 |
+| | 2 | 158 | 1.02 / 8.79 / 19.55 | 4.31 / 7.42 / 11.08 | 0 |
+| | 3 | 159 | 1.09 / 10.05 / 16.88 | 4.26 / 7.85 / 9.98 | 0 |
+
+Both targets are met. Leaving a case closes its live channel: the audit above and
+`test/core/realtime/live_channels_test.dart`; DevTools was not used.

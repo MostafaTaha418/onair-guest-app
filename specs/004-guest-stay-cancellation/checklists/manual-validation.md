@@ -1,5 +1,38 @@
 # G3 manual validation
 
+## Run of 2026-12-01 (T095)
+
+**Device**: Infinix Note 50s (Android 16), 2026-12-01, `staging` flavor in mock mode, run by Claude
+over USB on the project owner's go-ahead. **Journeys**: the `*_mock_test.dart` device journeys, 33
+tests, all passed (they run in Arabic, with the phone's dark theme). **Screen walk**: a temporary
+test opened 36 screens in six variants (AR light, AR dark, EN light, EN dark at 1.3×, AR light at
+1.3× on 320 dp, AR dark on a tablet size): no layout or framework error; every picture reviewed.
+**Host**: covered only by tests run on the PC.
+
+| Scenario | AR light | AR dark | EN | 1.3× | Notes |
+|---|---|---|---|---|---|
+| 1. Deposit-only confirmed booking details | Pass | Pass | Pass | Pass | Walk |
+| 2. Pay remaining online succeeds | Pass | Pass | Pass | Pass | Journey and walk; the English title was cut at 1.3× and is fixed |
+| 3. Failed remaining payment and fast double tap | Screen | Screen | Screen | Screen | Screens seen; failure and double tap: Host only |
+| 4. Cash phone validation and authorization | Pass | Pass | **Fail** | **Fail** | Journey: wrong, unauthorized and valid phone. The field label is cut in English, and in Arabic at 1.3× on 320 dp (open) |
+| 5. Cash OTP, resend, receipt, offline receipt | Not seen | Pass | Not seen | Not seen | Journey: wrong code, right code, receipt reopened. Resend and offline receipt: Host only |
+| 6. Collector-recorded cash notification | Not seen | Partial | Not seen | Not seen | Journey opens the collector entry from the booking; the notification tap is Host only |
+| 7. Check-in acknowledgement | Pass | Pass | Pass | Pass | Journey and walk |
+| 8. Checkout acknowledgement | Pass | Pass | Pass | Pass | Journey and walk |
+| 9. Free, deposit-lost and no-refund cancellation | Pass | Pass | Pass | Pass | Journey and walk |
+| 10. Terms change and reconfirmation | Not seen | Pass | Not seen | Not seen | Journey |
+| 11. Refund stage progression | Pass | Pass | Pass | Pass | Journey; the tracker in the walk |
+| 12. Damage claim and dispute validation | Pass | Pass | Pass | Pass | Journey and walk (mock photos are plain squares) |
+| 13. Accept, decline and expire replacement offer | Pass | Pass | Pass | Pass | Journey accepts; the walk shows the expired offer. Decline: Host only |
+| 14. Offline cached details | Pass | Pass | Pass | Pass | Walk with the connection cut inside the app. The offline strip covered the header; fixed |
+| 15. Cross-guest cancellation and claim links | Pass | Pass | Pass | Pass | Walk: a neutral «غير متاح حاليًا» (English reads "Not available yet") |
+| 16. Visual pass, 320 dp and tablet | Pass | Pass | Pass | **Fail** | Walk; the cash label (4) is the open item. The receipt and code steps were not in the walk |
+
+Open before T095 is done: scenarios 3, 5 (resend, offline receipt), 6 (notification tap) and 13
+(decline) on a device, and the cash label.
+
+## Run of 2026-11-06
+
 **Run date:** 2026-11-06  
 **Build:** `staging` with `BACKEND_MODE=mock`  
 **Targets:** Infinix X6870 (`147512558W003037`) and Pixel 3a API 34 (`emulator-5554`)  
