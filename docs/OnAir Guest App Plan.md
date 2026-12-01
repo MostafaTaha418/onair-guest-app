@@ -408,7 +408,7 @@ class OnAirColors extends ThemeExtension<OnAirColors> {
 | Spacing (شبكة 4) | `4, 8, 12, 16, 20, 24, 32, 40, 48` — الهامش الجانبي للشاشة 16 |
 | Radius | `8` (Chips)، `12` (حقول وأزرار)، `16` (بطاقات)، `24` (Bottom sheets) |
 | Elevation | البطاقات بحد `Border Subtle` بدل ظل قوي؛ ظل خفيف فقط للأزرار الرئيسية (ظل Auth Button) |
-| الأيقونات | Material Symbols (Rounded) — مجموعة واحدة للتطبيقين |
+| الأيقونات | Cupertino أولًا، وبعدها Lucide لما مفيش مقابل واضح، ومتسمية في `AppIcons` (`DESIGN.md`، [D-010](decisions/D-010-constitution-2.3.0.md)) |
 | حجم هدف اللمس | 48×48 كحد أدنى |
 
 ### 4.6 حالات الحجز ← ألوان الشارات (Chips)
@@ -447,7 +447,7 @@ class OnAirColors extends ThemeExtension<OnAirColors> {
 | `OnAirOtpField` | 6 خانات، لصق تلقائي، دعم Autofill |
 | `PropertyCard` | صورة + عنوان 15/800 + سعر 14/800 + قلب `#E53935` + نجمة `#FFB300` |
 | `AreaCard` | بطاقة منطقة/وجهة 17/800 + شارة 11/700 |
-| `BookingStatusChip` / `RefundStatusChip` | حسب 4.6 |
+| `StatusChip` (لحالة الحجز ولحالة الاسترداد، كل واحدة شارة لوحدها) | حسب 4.6 |
 | `SectionHeader` | عنوان 18/800 + «عرض الكل» 14/700 |
 | `OnAirBottomNav` | خلفية Surface، حد علوي Nav Border، العنصر النشط بخلفية Badge/Nav Active |
 | `SettingsTile` | أيقونة بنبرات Settings Icons (Blue/Teal/Orange/Neutral/Danger) |
@@ -468,7 +468,7 @@ class OnAirColors extends ThemeExtension<OnAirColors> {
 - العربية هي اللغة الافتراضية و**RTL أصيل**، مع تجهيز الإنجليزية عبر `.arb` [معتمد 12.2: حسم اللغات غير نهائي، لذلك تجهيز i18n إلزامي من البداية].
 - استخدام `EdgeInsetsDirectional` و`AlignmentDirectional` و`start/end` دائمًا، وليس `left/right`.
 - الأيقونات الاتجاهية (أسهم الرجوع والتقدم) تنعكس تلقائيًا؛ الأيقونات غير الاتجاهية لا تنعكس.
-- الأرقام والمبالغ: تنسيق موحد في `lib/core/` عبر `intl`. اختيار الأرقام الغربية (123) أو العربية الهندية (١٢٣) [يُحسم أثناء التنفيذ مع التصميم]، ويُطبَّق في مكان واحد.
+- الأرقام والمبالغ: تنسيق موحد في `lib/core/` عبر `intl`، بالأرقام الغربية (123) في اللغتين ([D-010](decisions/D-010-constitution-2.3.0.md)).
 - رسائل المستأجر بالعربية البسيطة، **بدون مصطلحات محاسبية** (لا «قيد»، «ذمة»، «استحقاق») [معتمد 12.2].
 
 ---
@@ -797,7 +797,7 @@ class OnAirColors extends ThemeExtension<OnAirColors> {
 | **السابقة** | `completed` |
 | **الملغاة** | `rejected`، `expired`، `cancelled`، `no_show` |
 
-- كل بطاقة: صورة الشقة، الاسم، التواريخ، `BookingStatusChip`، و`RefundStatusChip` إن وجد استرداد.
+- كل بطاقة: صورة الشقة، الاسم، التواريخ، شارة حالة الحجز، وشارة الاسترداد إن وجد استرداد (`StatusChip`).
 - `awaiting_owner`: عدّاد «المالك لديه حتى …» من `owner_response_deadline` القادم من الخادم (**لا يُحسب في التطبيق**).
 - ترتيب: الأقرب أولًا في الحالية، الأحدث أولًا في السابقة والملغاة.
 - Empty لكل تبويب مع زر «ابحث عن شقة».
@@ -1317,7 +1317,7 @@ sequenceDiagram
 - اختيار الأعمدة المطلوبة فقط في الاستعلامات (`select` محدد، لا `*`).
 - إلغاء الطلبات عند مغادرة الشاشة (`Cubit.close()` + `CancelToken`).
 - Debounce للبحث وتجميع الفلاتر.
-- Realtime على `notifications` فقط (اشتراك واحد للمستخدم يحدّث العداد وشاشة التحقق من الدفع وتفاصيل الحجز المفتوح)، ويُغلق الاشتراك عند المغادرة.
+- Realtime على قناتين بس: قناة `notifications` بتاعة المستخدم (بتفتح عند الدخول وتتقفل عند الخروج أو انتهاء الجلسة، وبتحدّث العداد وقائمة الدعم وشاشة التحقق من الدفع وتفاصيل الحجز المفتوح)، وقناة حالة الدعم المفتوحة وبتتقفل مع شاشتها ([D-003](decisions/D-003-realtime-open-support-case.md)).
 - تحليل JSON كبير في Isolate (`compute`) عند الحاجة فقط.
 
 ### 12.4 الواجهة
@@ -1630,7 +1630,7 @@ sequenceDiagram
 | مطوّر لوحة الإدارة | محتوى الأسئلة الشائعة و `app_config` (رقم الدعم، الإصدار الأدنى) |
 | الجميع | ~~أداة مراقبة الأعطال الموحدة~~ **اتحسمت لتطبيق المستأجر:** Crashlytics ([D-005](decisions/D-005-crash-tool-crashlytics.md))؛ تطبيق المالك يلتزم بنفس الاختيار |
 | الجميع | ~~نطاق OnAir للـ App Links / Universal Links~~ **اتحسم:** `on-air.website` ([D-006](decisions/D-006-deep-link-domain.md)) |
-| صاحب المشروع / المصمم | ملاحظات التباين (4.8)، المسافات والزوايا (4.5)، الأرقام عربية أم غربية، Figma لصفحة الشقة |
+| صاحب المشروع / المصمم | ملاحظات التباين (4.8)، المسافات والزوايا (4.5)، ~~الأرقام عربية أم غربية~~ (غربية، [D-010](decisions/D-010-constitution-2.3.0.md))، Figma لصفحة الشقة |
 | مالك الـ Backend [Spec 005] | تفعيل Google/Apple في Supabase Auth، وحالة `incomplete` و`phone_e164` nullable ليها بس، وغرض `phone_verify` بقناة واتساب و`common_start_phone_verification`، وجدول حدود الإرسال والحظر، وإرسال واتساب + Webhook + App Check في الـ Worker `onair-api`، ورفض `PROFILE_INCOMPLETE` (17 — S005) |
 | صاحب حساب Meta Business [Spec 005] | Business Portfolio موثّق، تطبيق Meta بمنتج WhatsApp، WABA ورقم مخصص، اسم العرض «OnAir»، قالب Authentication عربي وإنجليزي، System User بتوكن دائم، وسيلة دفع، وإعداد الـ Webhook على `https://api.on-air.website/v1/webhooks/whatsapp` |
 | صاحب حساب Cloudflare / Firebase [Spec 005] | Secrets واتساب في الـ Worker، قاعدة WAF Rate limiting على `/v1/otp/send`، وتفعيل App Check (Play Integrity + App Attest) في مشروعي Firebase |

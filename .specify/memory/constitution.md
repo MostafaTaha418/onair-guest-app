@@ -1,4 +1,13 @@
 <!--
+Sync Impact Report (2.2.1 → 2.3.0, 2026-12-01)
+- Changed: V (icons, status chips, design reference), VI (digits), VII (immutable models), VIII
+  (Realtime channels), Technology Stack (backend ownership). TODO(DIGITS) and
+  TODO(BACKEND_OWNERSHIP) are resolved. No principle removed.
+- Reason: project owner's instruction to bring the constitution in line with the app, including the
+  pending proposal D-003. Record: docs/decisions/D-010.
+- Approved by: project owner (2026-12-01). Second-developer review: pending.
+- Migration: icons only. 22 files still use Material `Icons.*` and are to move to `AppIcons`.
+
 Sync Impact Report (2.2.0 → 2.2.1, 2026-12-01)
 - Changed: Technology Stack. TODO(CRASH_TOOL) and TODO(DEEP_LINK_DOMAIN) replaced by the recorded
   decisions D-005 and D-006. No principle changed.
@@ -161,12 +170,15 @@ spoofed state is a legal and trust failure, not a bug.
 - Gradients (Splash, Header, Auth Button, Reviews, FAQ Hero) MUST be used only where the design
   system and Guest Plan §4.3 specify.
 - Every screen MUST work in both Light and Dark modes.
-- Booking and refund status MUST use `BookingStatusChip` / `RefundStatusChip` with the token
-  mapping in Guest Plan §4.6. The refund chip is always separate from the booking chip. Status
-  MUST NOT be conveyed by color alone; each chip carries text, preferably an icon.
-- Values the design file does not define (spacing on a 4-pt grid, radii, elevation, Material
-  Symbols Rounded icons) follow Guest Plan §4.5 as provisional tokens, centralized so a designer
-  change is a one-file edit.
+- Booking and refund status MUST use the design system's `StatusChip` with the token mapping in
+  Guest Plan §4.6. The refund chip is always separate from the booking chip. Status MUST NOT be
+  conveyed by color alone; each chip carries text, preferably an icon.
+- Values the design file does not define (spacing on a 4-pt grid, radii, elevation) follow Guest
+  Plan §4.5 as provisional tokens, centralized so a designer change is a one-file edit.
+- Icons are Cupertino first, then Lucide where Cupertino has no clear match, named in the design
+  system's `AppIcons` (`DESIGN.md`).
+- For the pilot, `DESIGN.md` and `docs/design_reference/` are the design reference (decision
+  D-004).
 - Known contrast issues (Guest Plan §4.8) MUST use the proposed accessible fallbacks until the
   designer decides: Light error text `#C62828`; Dark muted text `#E0E0E0`.
 - Reusable UI (buttons, fields, OTP field, cards, chips, nav, state views, countdown, timeline,
@@ -185,8 +197,9 @@ without hunting through screens.
 - Layout MUST use directional APIs (`EdgeInsetsDirectional`, `AlignmentDirectional`,
   `start`/`end`), never `left`/`right`. Directional icons mirror; non-directional icons do not.
 - Guest copy MUST be plain Arabic without accounting terms (no «قيد»، «ذمة»، «استحقاق»).
-- Numbers, money, and dates MUST be formatted in one shared place (`intl`). Money displays in
-  EGP; times display in `Africa/Cairo` regardless of device timezone.
+- Numbers, money, and dates MUST be formatted in one shared place (`intl`). Digits are Western
+  (123) in both languages (decision D-010). Money displays in EGP; times display in
+  `Africa/Cairo` regardless of device timezone.
 - Text scaling MUST NOT be locked. It MAY be clamped (target max ≈1.3) and every screen MUST be
   verified at the largest supported scale.
 - Every icon-only control MUST have a `Semantics` label. Touch targets MUST be at least 48×48.
@@ -206,8 +219,9 @@ more than building them in.
 - An application/use-case layer is added only when real orchestration exists (e.g., the payment
   journey). Pass-through use cases are forbidden.
 - Approved stack: Cubit through `flutter_bloc` for state, `go_router` for navigation, guards,
-  and deep links (`StatefulShellRoute` for bottom nav), `freezed` + `json_serializable` for
-  immutable models, `supabase_flutter` for auth and RLS reads, `dio` for Node commands,
+  and deep links (`StatefulShellRoute` for bottom nav), `freezed` + `json_serializable` for the
+  generated API models (hand-written domain models are immutable classes), `supabase_flutter`
+  for auth and RLS reads, `dio` for Node commands,
   `google_sign_in` / `sign_in_with_apple` for native social sign-in, and `firebase_app_check`
   for app attestation.
 - **Money** MUST be an integer in the smallest unit (piasters) with a currency code, wrapped in
@@ -240,8 +254,11 @@ staging → production) and keeps money and date bugs out of the UI.
   limits and themed placeholders. Large bundled images are forbidden.
 - Requests MUST be cancelled when their screen is disposed. Reference lists are cached long;
   home and bookings use stale-while-revalidate. Queries select only needed columns.
-- Realtime subscriptions are allowed only on payment verification and an open booking's
-  details, and MUST close on exit.
+- Realtime is allowed on two channels only. One watches the signed-in guest's own
+  `notifications` rows: it opens at sign-in, MUST close at sign-out or session end, and refreshes
+  the unread count, the support list, payment verification and an open booking's details. The
+  other watches an open support case and MUST close when that screen closes (decision D-003). An
+  event is only a hint: screen data is read again from the server.
 - Widgets use `const` wherever possible, `BlocSelector` to narrow rebuilds, small widget classes
   instead of `_buildX()` helpers, and `RepaintBoundary` around animated elements. Countdowns
   rebuild only their text.
@@ -296,9 +313,11 @@ criteria are the shared contract with the rest of the team.
 - **Crash monitoring:** exactly one tool for this app, aligned with the team where possible:
   Firebase Crashlytics, in each environment's Firebase project (decision D-005).
 - **Deep links:** `on-air.website`, claimed for the app's linkable paths only (decision D-006).
-- **Open decisions that MUST NOT be invented:** backend ownership (TODO(BACKEND_OWNERSHIP)),
-  numeral style (TODO(DIGITS)), Kashier return-URL format and capabilities, support contact
-  details, and the remaining items in Guest Plan §19.
+- **Backend ownership:** `onair-backend` has one owner, who makes every change; the other apps
+  ask through issues, and a shared (`common_*`) change needs the yes of each affected app's owner
+  (decision D-010).
+- **Open decisions that MUST NOT be invented:** Kashier return-URL format and capabilities,
+  support contact details, and the remaining items in Guest Plan §19.
   Code MUST keep these configurable or behind a clear placeholder until decided.
 
 ## Development Workflow & Quality Gates
@@ -347,4 +366,4 @@ criteria are the shared contract with the rest of the team.
   and `docs/UI_UX_DESIGN_SYSTEM.md` for visual tokens. Compliance is reviewed at the end of each
   G-phase.
 
-**Version**: 2.2.1 | **Ratified**: 2026-10-26 | **Last Amended**: 2026-12-01
+**Version**: 2.3.0 | **Ratified**: 2026-10-26 | **Last Amended**: 2026-12-01
