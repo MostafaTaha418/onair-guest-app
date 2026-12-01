@@ -63,6 +63,7 @@ Future<void> pumpVisitorApp(
 
 Future<void> pumpSignedInApp(
   WidgetTester tester, {
+  ConnectivityCubit? connectivityCubit,
   ListingsRepository? listingsRepository,
   InAppBrowser? inAppBrowser,
   BookingsRepository? bookingsRepository,
@@ -70,6 +71,7 @@ Future<void> pumpSignedInApp(
 }) async {
   await _pumpApp(
     tester,
+    connectivityCubit: connectivityCubit,
     account: GuestAccount(
       status: AccountStatus.active,
       id: 'guest',

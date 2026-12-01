@@ -77,7 +77,12 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                 // A debug-build shortcut: a screen reader must not offer it.
                 excludeFromSemantics: true,
                 onLongPress: ready == null ? null : () => _showTools(context),
-                child: Text(ready?.details.supportCase.code ?? ''),
+                // The status chip beside it leaves little room on a narrow
+                // screen with large text: the code shrinks before it is cut.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(ready?.details.supportCase.code ?? ''),
+                ),
               ),
               actions: [
                 if (ready != null)

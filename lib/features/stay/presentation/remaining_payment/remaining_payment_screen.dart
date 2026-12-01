@@ -73,7 +73,14 @@ final class _RemainingPaymentScreenState extends State<RemainingPaymentScreen> {
           final ready = state is RemainingReady ? state : null;
           final attemptState = context.watch<PaymentAttemptCubit>().state;
           return Scaffold(
-            appBar: AppBar(title: Text(l10n.remainingTitle)),
+            // «Pay the remaining amount» is wider than the header at large
+            // text: it shrinks instead of being cut.
+            appBar: AppBar(
+              title: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.remainingTitle),
+              ),
+            ),
             bottomNavigationBar: ready == null
                 ? null
                 : BottomActionBar(

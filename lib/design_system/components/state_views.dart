@@ -97,6 +97,36 @@ final class ErrorView extends StatelessWidget {
   }
 }
 
+/// Keeps [OfflineBanner] above the app rather than over it, so a screen's
+/// title and back button stay reachable offline. The tree keeps its shape
+/// either way: the screens under it are never rebuilt from scratch.
+final class OfflineBannerFrame extends StatelessWidget {
+  const OfflineBannerFrame({
+    required this.offline,
+    required this.child,
+    super.key,
+  });
+
+  final bool offline;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (offline) const OfflineBanner() else const SizedBox.shrink(),
+      Expanded(
+        // The banner holds the status bar inset while it shows.
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: offline,
+          child: child,
+        ),
+      ),
+    ],
+  );
+}
+
 final class OfflineBanner extends StatelessWidget {
   const OfflineBanner({super.key});
   @override

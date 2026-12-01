@@ -475,17 +475,14 @@ final class _OnAirAppState extends State<OnAirApp> {
                   children: [
                     // App-wide bottom SafeArea: every screen's content starts
                     // above the system 3-button / gesture navigation bar.
-                    if (child != null) SafeArea(top: false, child: child),
-                    BlocBuilder<ConnectivityCubit, ConnectivityState>(
-                      builder: (context, state) => state.isOnline
-                          ? const SizedBox.shrink()
-                          : const Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: OfflineBanner(),
-                            ),
-                    ),
+                    if (child != null)
+                      BlocSelector<ConnectivityCubit, ConnectivityState, bool>(
+                        selector: (state) => !state.isOnline,
+                        builder: (context, offline) => OfflineBannerFrame(
+                          offline: offline,
+                          child: SafeArea(top: false, child: child),
+                        ),
+                      ),
                     ValueListenableBuilder<PushMessage?>(
                       valueListenable: _banner,
                       builder: (context, message, _) => message == null
