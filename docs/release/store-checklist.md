@@ -27,8 +27,8 @@ scheduled for later; `Blocked` names what it waits on from
 | 16 | App Privacy entered in App Store Connect | store accounts | Blocked (P7) | Enter the types and linked flags of `PrivacyInfo.xcprivacy` |
 | 17 | Privacy manifest in the build | app | Open | `ios/Runner/PrivacyInfo.xcprivacy` is a Runner resource (tool test). Not yet seen inside a built `.app` or IPA |
 | 18 | Reviewer account and review notes | backend, store accounts | Blocked (P3, P7) | [reviewer-account.md](reviewer-account.md) |
-| 19 | Permission audit passes on the release build (T021) | app | Blocked (P7) | Passed locally on the production bundle and `Info.plist` 2026-11-29; the release workflow has not run |
-| 20 | Secret scan passes on the release build (T020) | app | Blocked (P7) | Passed locally on the production bundle 2026-11-29; the release workflow has not run |
+| 19 | Permission audit passes on the release build (T021) | app | Blocked (P7) | Passed locally on the production bundle and `Info.plist` 2026-11-29 and 2026-12-01; the release workflow has not run |
+| 20 | Secret scan passes on the release build (T020) | app | Blocked (P7) | Passed locally on the production bundle 2026-11-29 and 2026-12-01; the release workflow has not run |
 | 21 | Links verify on `on-air.website` | web, app | Blocked (P5) | [Link verification](#link-verification) |
 | 22 | Play closed-testing track `pilot` | store accounts | Blocked (P7) | |
 | 23 | TestFlight external group `pilot` | store accounts | Blocked (P7) | |

@@ -1251,7 +1251,7 @@ sequenceDiagram
 
 ### 11.4 Deep links والـ Payment return
 
-- App Links (Android) مع `assetlinks.json` و Universal Links (iOS) مع `apple-app-site-association` على نطاق OnAir.
+- App Links (Android) مع `assetlinks.json` و Universal Links (iOS) مع `apple-app-site-association` على نطاق OnAir: **`on-air.website`**، لمسارات التطبيق بس ([D-006](decisions/D-006-deep-link-domain.md)).
 - **أي Deep link لا يغير حالة.** شاشة `/payment/return` تقرأ الحالة من الخادم فقط؛ معاملات الرابط (`intent`, `status`) تُستخدم كمؤشر للتنقل فقط ولا يُثق بها.
 - التحقق من أن المعرفات في الرابط بالصيغة الصحيحة (UUID) قبل استخدامها.
 
@@ -1423,7 +1423,7 @@ sequenceDiagram
 
 ## 15. المراقبة والتشخيص
 
-- أداة أعطال واحدة لكل تطبيقات Flutter [يُحسم أثناء التنفيذ: Crashlytics أو Sentry].
+- أداة أعطال واحدة لكل تطبيقات Flutter: **Firebase Crashlytics** ([D-005](decisions/D-005-crash-tool-crashlytics.md)).
 - إرفاق `request_id` و`booking_id` (معرّف فقط) مع الأعطال المرتبطة بالحجز، **بدون بيانات شخصية**.
 - أحداث تشخيص أساسية بدون PII: `payment_started`، `payment_return_received`، `payment_verified`، `payment_verification_timeout`، `booking_cancel_requested`. تساعد على اكتشاف مشكلات Webhook أو التأخير.
 - Logger داخلي بمستويات؛ Release يرسل `warning` و`error` فقط.
@@ -1586,17 +1586,33 @@ sequenceDiagram
 
 ### G5 — المفضلة والتقييمات (P1)
 
-- [ ] المفضلة.
-- [ ] كتابة التقييم وحالة المراجعة، وعرض التقييمات المعتمدة في التفاصيل.
+- [x] المفضلة.
+- [x] كتابة التقييم وحالة المراجعة، وعرض التقييمات المعتمدة في التفاصيل.
+
+> **حالة G5 (1 ديسمبر 2026):** البندين متنفذين في Spec Kit 007 (`specs/007-guest-favorites-reviews/`). إرسال التقييم اتظبط مع السيرفر وشغال على Staging من 29 نوفمبر.
 
 ### G6 — التجهيز للـ Pilot (المرحلة 3)
 
 - [ ] مراجعة أمان شاملة (القسم 11) + اختبارات العزل.
-- [ ] قياس الأداء وإصلاح الـ Jank (القسم 12).
+- [x] قياس الأداء وإصلاح الـ Jank (القسم 12).
 - [ ] مراجعة إمكانية الوصول (TalkBack/VoiceOver).
-- [ ] تطبيق تصميم Figma النهائي إن توفر (خصوصًا تفاصيل الشقة).
+- [x] تطبيق تصميم Figma النهائي إن توفر (خصوصًا تفاصيل الشقة) — اتقفل: مفيش تصميم اتسلّم ([D-004](decisions/D-004-pilot-design-reference.md)).
 - [ ] تجهيز المتاجر وسياسة الخصوصية.
 - [ ] Obfuscation + رفع الرموز + مراقبة الأعطال في الإنتاج.
+
+> **حالة G6 (1 ديسمبر 2026)** — `specs/008-guest-pilot-readiness/` على `feature/008-guest-pilot-readiness`:
+>
+> **اللي اتعمل:**
+> - مراجعة الأمان مكتوبة ([`g6-review.md`](security/g6-review.md))، وإصلاحات التطبيق اللي طلعت منها، وحالات العزل الـ 12 نجحت على Staging يوم 29 نوفمبر. **المراجعة لسه مش موقّعة.**
+> - الأداء: كل أرقام 12.1 تحققت على Infinix Note 50s ([`g6-results.md`](perf/g6-results.md)).
+> - إمكانية الوصول: مرور TalkBack اتقفل بالتشغيل الآلي (محدش سمع الصوت) ([`g6-accessibility.md`](qa/g6-accessibility.md)). **VoiceOver لسه.**
+> - مراقبة الأعطال: Crashlytics بزر الإيقاف ([D-005](decisions/D-005-crash-tool-crashlytics.md))، واتجربت على Staging يوم 30 نوفمبر. ملف `production-release.yml` مكتوب ولسه متشغّلش.
+> - المتاجر: جرد البيانات وData safety وملف خصوصية iOS والأيقونات ودليل حساب المراجِع، وفحص شبكة لرحلة مسجّل دخول على Staging ([`store-checklist.md`](release/store-checklist.md)).
+>
+> **المتوقف أو المؤجل:**
+> - بنود خارجية P1–P8 (القسم 18): الإنتاج، حساب المراجِع، بيانات Staging، ملفات الروابط، حسابات المتاجر، سياسة الخصوصية.
+> - ميزات سيرفرها ناقص على Staging: الإلغاء، الدفع النقدي، مطالبة التلف، العرض البديل، حذف الحساب (U5)، تغيير الاسم (U7)، تغيير كلمة المرور (U8).
+> - VoiceOver (محتاج الماك)، ونص المتجر واللقطات (وقت الرفع)، وإيميل التواصل، وسياسة الحذف والاحتفاظ ([D-008](decisions/D-008-store-disclosures.md)).
 
 ---
 
@@ -1612,8 +1628,8 @@ sequenceDiagram
 | مطوّر المالك | رحلة التحصيل النقدي (المحصّل يسجل أو المستأجر يبدأ ← المستأجر يؤكد بكود على بريده) |
 | مطوّر لوحة الإدارة | مراجعة التقييمات، حالات الدعم وأنواعها، العرض البديل، مراحل الاسترداد التي يراها المستأجر |
 | مطوّر لوحة الإدارة | محتوى الأسئلة الشائعة و `app_config` (رقم الدعم، الإصدار الأدنى) |
-| الجميع | أداة مراقبة الأعطال الموحدة |
-| الجميع | نطاق OnAir للـ App Links / Universal Links (عودة الدفع وفتح الإشعارات والمشاركة؛ التحقق من البريد بالكود لا يحتاجه) |
+| الجميع | ~~أداة مراقبة الأعطال الموحدة~~ **اتحسمت لتطبيق المستأجر:** Crashlytics ([D-005](decisions/D-005-crash-tool-crashlytics.md))؛ تطبيق المالك يلتزم بنفس الاختيار |
+| الجميع | ~~نطاق OnAir للـ App Links / Universal Links~~ **اتحسم:** `on-air.website` ([D-006](decisions/D-006-deep-link-domain.md)) |
 | صاحب المشروع / المصمم | ملاحظات التباين (4.8)، المسافات والزوايا (4.5)، الأرقام عربية أم غربية، Figma لصفحة الشقة |
 | مالك الـ Backend [Spec 005] | تفعيل Google/Apple في Supabase Auth، وحالة `incomplete` و`phone_e164` nullable ليها بس، وغرض `phone_verify` بقناة واتساب و`common_start_phone_verification`، وجدول حدود الإرسال والحظر، وإرسال واتساب + Webhook + App Check في الـ Worker `onair-api`، ورفض `PROFILE_INCOMPLETE` (17 — S005) |
 | صاحب حساب Meta Business [Spec 005] | Business Portfolio موثّق، تطبيق Meta بمنتج WhatsApp، WABA ورقم مخصص، اسم العرض «OnAir»، قالب Authentication عربي وإنجليزي، System User بتوكن دائم، وسيلة دفع، وإعداد الـ Webhook على `https://api.on-air.website/v1/webhooks/whatsapp` |
@@ -1622,13 +1638,14 @@ sequenceDiagram
 | الجميع [Spec 005] | تحديث الـ Master Plan (2.3) والـ Backend Master Plan (5.1 و5.2) بقرار D-002؛ ولو تطبيق المالك هيدعم نفس الدخول الاجتماعي يلتزم بنفس قاعدة «حساب شخصي واحد» |
 | صاحب الحساب في Apple Developer / Google Cloud | Services ID ومفتاح Sign in with Apple، OAuth Client IDs (Web + Android + iOS) لكل Flavor، وتسجيل دومين البريد في Apple Private Email Relay |
 | مالك الـ Backend [Spec 006 / G4] | فروقات الخادم **U1–U10** في `specs/006-guest-support-account/contracts/`: جداول الدعم وRLS والـ publication، وRPCs الحالات والردود والحذف والجلسات والنبض والبروفايل والتفضيلات، و`POST /v1/account/password` في الـ Worker، وقيم `app_config` (الدعم، الروابط القانونية، حدود الرفع، تفعيل الإنجليزية) — قبل تشغيل وضع Remote على Staging |
+| أصحاب البنود [Spec 008 / G6 — Pilot] | قبل ما النسخة توصل للمدعوين: **P1** مشروع Supabase للإنتاج بكل الـ Migrations (مالك الـ Backend)، **P2** مسارات وأسرار الـ Worker للإنتاج (مالك الـ Backend)، **P3** حساب المراجِع (مالك الـ Backend)، **P4** بيانات Staging لاختبارات العزل (مالك الـ Backend)، **P5** ملفين `.well-known` (مالك الموقع / Cloudflare)، **P6** رابط العودة في Kashier الحقيقي (مالك الـ Backend)، **P7** حسابات Play وApp Store (صاحب حسابات المتاجر)، **P8** سياسة الخصوصية (صاحب المشروع / القانوني). التفاصيل والميزات الناقصة من السيرفر في `specs/008-guest-pilot-readiness/contracts/pilot-external-deltas.md` ([D-007](decisions/D-007-pilot-distribution.md)) |
 
 ---
 
 ## 19. نقاط مفتوحة [يُحسم أثناء التنفيذ]
 
 1. قدرات حساب Kashier الحقيقية: صيغة الـ Return URL، دعم Custom Tabs، المحافظ المتاحة، بيئة الاختبار.
-2. نطاق OnAir للـ Deep links.
+2. ~~نطاق OnAir للـ Deep links~~ — **محسوم:** `on-air.website` ([D-006](decisions/D-006-deep-link-domain.md)).
 3. منطق «الشقق المقترحة» في الرئيسية.
 4. ~~حدود حجم ونوع المرفقات~~ — **الافتراضي معمول بيه في G4:** صور حتى 10 ميجا وPDF حتى 15 ميجا وكحد أقصى 5 ملفات (الصور بتتنضف JPEG جودة 80 وأطول ضلع 2048)، والقيم بتتقرأ من `app_config.upload_limits` لو موجودة — تعديلها بقرار مالك لوحة الإدارة. **باقي البند:** حدود التعليق في التقييم (G5).
 5. ~~رقم وساعات خدمة العملاء~~ — **الافتراضي معمول بيه في G4:** `+201000000000` وساعات «يوميًا 9ص–9م» / "Daily 9am–9pm"، بتتقرأ من `app_config.support_phone` و`support_hours_ar/en`، والزر بيتخبى لو المفقود — الرقم الحقيقي بقرار صاحب المشروع ويُكتب في `app_config` (مطوّر لوحة الإدارة).

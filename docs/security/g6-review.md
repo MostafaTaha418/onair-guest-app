@@ -1,7 +1,12 @@
 # G6 Security Review — Guest Plan §11
 
-**Sign-off: not signed off** (2026-11-29). Open `high` rows are `blocked`: the incomplete-account
-rules (S4, and its suite waits on P4), the stay part of the release log capture (004) and the Production items (P1, P2, P5).
+**Sign-off: not signed off** (2026-12-01). It cannot be signed off yet:
+
+- Server finding **S4** is `high` and open: account deletion cannot work, and SC-001 allows no open
+  `high` finding.
+- Six `high` rows are `blocked`: §11.1-10 (P2), §11.2-5 (005 A7, 006 U5, P4), §11.4-2 (P5, P7),
+  §11.5-4 (004 S3, S5–S7), §11.8-4 (P8) and §11.8-5 (P7).
+- The `accepted` rows still need the project owner's confirmation, who also signs off.
 
 Statuses: `passing`, `fixed`, `blocked`, `accepted`. A `blocked` row names what it waits on: a
 P-item from [pilot-external-deltas.md](../../specs/008-guest-pilot-readiness/contracts/pilot-external-deltas.md),
@@ -14,11 +19,11 @@ command run on that date. Accepted rows still need the project owner's confirmat
 |---|---|---|---|---|---|
 | §11.1-1 | Session kept only in Keychain / Keystore (`first_unlock_this_device`) | passing | `test/core/auth/secure_session_storage_test.dart`; manual 2026-11-29 `lib/core/auth/secure_session_storage.dart` | | high |
 | §11.1-2 | Token refresh, one retry on 401 | passing | `test/core/network/interceptors_test.dart::adds UUID v4 and bearer token; refreshes and retries one 401`, `::second 401 surfaces UNAUTHENTICATED without another refresh` | | medium |
-| §11.1-3 | Sign-out removes the session, device token, caches and personal state | fixed (F2) | `test/features/account_gate/application/sign_out_purge_test.dart`, `sign_out_service_test.dart`, `presentation/session_ended_test.dart::personal data resets only after sign-out cleanup` | | high |
+| §11.1-3 | Sign-out removes the session, device token, caches and personal state | fixed (F2) | `test/features/account_gate/application/sign_out_purge_test.dart`, `sign_out_service_test.dart`, `presentation/session_ended_test.dart::personal data resets only after sign-out cleanup` . Staging capture 2026-12-01: sign-out called `common_unregister_device` then `logout` | | high |
 | §11.1-4 | The same on a real device (keystore and cache file) | passing | `integration_test/sign_out_test.dart::sign-out leaves nothing personal on the device`, passed on the Infinix Note 50s (Android 16, staging debug build) on 2026-11-29. The device row and the notification signal are asserted against fakes in the same run. On Staging the same day, sign-out from the app called `common_unregister_device` then `logout` (both 204) and left no device row; session expiry is §11.1-6/7 | | medium |
 | §11.1-5 | Refresh failure signs out, says so, and returns to the same screen | passing | `test/features/account_gate/presentation/session_ended_test.dart` | | medium |
 | §11.1-6 | 30-day idle expiry and server-side session termination | blocked | Server behaviour; not verified from the app | P1 | medium |
-| §11.1-7 | Active sessions can be listed and ended | blocked | App side: `test/features/account/presentation/security_cubit_test.dart`. Server side (006 U6) not verified on Staging | P1 | medium |
+| §11.1-7 | Active sessions can be listed and ended | blocked | App side: `test/features/account/presentation/security_cubit_test.dart`. Server side (006 U6) not verified on Staging . Staging 2026-12-01: the sessions list answered; ending a session not verified | P1 | medium |
 | §11.1-8 | Rate limits are enforced by the server; the app shows the wait and disables | blocked | App side: `test/features/auth/presentation/otp_screen_test.dart::resend ignores a rapid second tap`. Server limits not verified here | P1, P2 | medium |
 | §11.1-9 | WhatsApp codes and Meta secrets live only on the server | passing | `tool/scan_build_for_secrets.py` on the production bundle, manual 2026-11-29; `ci.yml` gitleaks job | | high |
 | §11.1-10 | App Check is required on code sending | blocked | App side: `test/core/network/otp_send_interceptor_test.dart`, `attestation_401_test.dart`. Enforcement is a Worker setting | P2 | high |
@@ -34,7 +39,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.2-4 | Repeated payment taps open one session (AC-023) | passing | `test/features/booking/presentation/payment_attempt_cubit_test.dart` (double tap). Staging 2026-11-29, after the S6 fix: `payment_isolation_staging_test.dart::five taps with one attempt key open one payment session` | | high |
 | §11.2-5 | An incomplete account is refused every account action (FR-005) | blocked | Staging 2026-11-29, probe in a rolled-back statement: quote, booking, favorite, review, support case and profile update were all refused. The codes are not `PROFILE_INCOMPLETE` (S1) and account deletion cannot be requested (S4). `incomplete_account_staging_test.dart` itself not run: no incomplete account is seeded | 005 A7, 006 U5, P4 | high |
 | §11.2-6 | Only the publishable / anon key ships | passing | `test/core/env/env_config_production_guard_test.dart`; `tool/scan_build_for_secrets.py` on the production bundle, manual 2026-11-29 | | high |
-| §11.2-7 | The built app is scanned for forbidden keys | blocked | APK: `staging-build.yml` runs the scan. AAB / IPA support added (`tool/tests/test_scan_store_artifacts.py`). `production-release.yml` scans both before the store upload (gate order pinned by `tool/tests/test_production_release_workflow.py`, 2026-11-30); it has not run yet | T039, P7 | medium |
+| §11.2-7 | The built app is scanned for forbidden keys | blocked | APK: `staging-build.yml` runs the scan. AAB / IPA support added (`tool/tests/test_scan_store_artifacts.py`). `production-release.yml` scans both before the store upload (gate order pinned by `tool/tests/test_production_release_workflow.py`, 2026-11-30); it has not run yet. Local builds 2026-12-01 (staging release APK, production-flavor AAB with Staging values) pass the scan | T039, P7 | medium |
 
 ## §11.3 Network
 
@@ -112,7 +117,7 @@ run. CI builds from a clean checkout.
 | §11.6-2 | Private attachments use short-lived signed URLs, never persisted; stored files stay private and leave with the session | passing | `test/core/files/no_disk_persistence_test.dart::FileUrlCache is memory-only and clear() drops every URL`; `private_file_store_test.dart`; `sign_out_purge_test.dart`; backup exclusion in §11.7-3. Constitution 2.2.0 second-developer review pending | | medium |
 | §11.6-3 | Type and size are checked in the app before upload | passing | `test/core/files/upload_limits_test.dart` | | low |
 | §11.6-4 | The server repeats the type and size checks | blocked | Staging, 2026-11-29: support attachment checks deployed (S5); refusals covered by `onair-backend` `110_support_draft_uploads.test.sql` and the Worker tests. Production not deployed | P1, P2 | medium |
-| §11.6-5 | EXIF (including location) is stripped from photos | passing | `test/core/files/image_sanitizer_test.dart::re-encodes as JPEG at quality 80 within 2048 and strips EXIF` | | medium |
+| §11.6-5 | EXIF (including location) is stripped from photos | passing | `test/core/files/image_sanitizer_test.dart::re-encodes as JPEG at quality 80 within 2048 and strips EXIF` . On the wire 2026-12-01: the uploaded camera photo carried no EXIF | | medium |
 
 ## §11.7 Build hardening
 
@@ -122,18 +127,18 @@ run. CI builds from a clean checkout.
 | §11.7-2 | R8 shrinking is on | passing | `android/app/build.gradle.kts` release `isMinifyEnabled`, production bundle built 2026-11-29 | | medium |
 | §11.7-3 | No backup or device transfer of app data | fixed (F4) | `allowBackup="false"`, `res/xml/data_extraction_rules.xml`; merged production manifest, manual 2026-11-29 | | high |
 | §11.7-4 | Not debuggable; debug tools and mock mode absent from release | passing | `isDebuggable = false`; debug tools behind `kDebugMode`; `env_config_production_guard_test.dart::production refuses the mock backend` | | high |
-| §11.7-5 | Mock fixtures are not in the production build | fixed (F6) | `tool/audit_permissions.py --assets` on the production bundle, manual 2026-11-29: 30 Flutter assets, 0 fixtures (the staging debug APK keeps all 12). The unit-test asset bundle leaves flavored assets out, so test helpers read fixtures from disk; the full suite passed | | low |
+| §11.7-5 | Mock fixtures are not in the production build | fixed (F6) | `tool/audit_permissions.py --assets` on the production bundle, manual 2026-11-29: 30 Flutter assets, 0 fixtures (the staging debug APK keeps all 12). The unit-test asset bundle leaves flavored assets out, so test helpers read fixtures from disk; the full suite passed; re-run 2026-12-01 on a local production-flavor bundle: passed | | low |
 | §11.7-6 | No root / jailbreak blocking | accepted | Guest Plan §11.7: it rejects real users; security is on the server. Approver: plan decision, owner confirmation pending | | low |
 
 ## §11.8 Privacy
 
 | id | requirement | status | evidence | blockedBy | severity |
 |---|---|---|---|---|---|
-| §11.8-1 | No location permission | passing | `tool/audit_permissions.py` on the merged production manifest and `ios/Runner/Info.plist`, manual 2026-11-29. The release workflow checks the built iOS plist; it has not run yet (T039) | | high |
+| §11.8-1 | No location permission | passing | `tool/audit_permissions.py` on the merged production manifest and `ios/Runner/Info.plist`, manual 2026-11-29. The release workflow checks the built iOS plist; it has not run yet (T039). Re-run 2026-12-01 on a local production-flavor bundle and `Info.plist`: passed | | high |
 | §11.8-2 | No permission the app does not use | fixed (F5) | Same audit. Secure storage writes, reads and deletes without the removed biometric permissions: `sign_out_test.dart` on the Infinix Note 50s, 2026-11-29 | | medium |
 | §11.8-3 | No ad tracking | passing | `AD_ID` removed and audited; no analytics package in `pubspec.yaml`, manual 2026-11-29 | | high |
 | §11.8-4 | The privacy policy names the Meta/WhatsApp phone use and the hashed device id | blocked | Policy text not published | P8 | high |
-| §11.8-5 | Privacy manifest and Data safety match what the app does | blocked | Written 2026-12-01 from the code; `tool/check_privacy_disclosures.py` (in `ci.yml`) holds the inventory, Data safety and `PrivacyInfo.xcprivacy` together. Open: the signed-in Staging network capture (`data-inventory.md` I1), the owner's answers (I2, I3, D3) and the console entry | T056, P7 | high |
+| §11.8-5 | Privacy manifest and Data safety match what the app does | blocked | `tool/check_privacy_disclosures.py` (in `ci.yml`) holds the inventory, Data safety and `PrivacyInfo.xcprivacy` together; signed-in Staging network capture and the owner’s answers recorded 2026-12-01 ([data-inventory.md](../release/data-inventory.md), D-008). Open: console entry, and the manifest not seen inside a built iOS app | P7 | high |
 
 ## Findings
 
@@ -149,6 +154,8 @@ run. CI builds from a clean checkout.
 | F6 | low | Mock fixtures shipped in production builds | Staging-only assets |
 | F7 | medium | Three old device tests could not prove anything: support isolation signed nobody in, profile isolation called an RPC the backend does not have, sign-out drove removed widgets | Rewritten |
 | F8 | low | Supabase requests carried no `x-request-id` | `RequestIdClient` on the Supabase HTTP client |
+| F9 | low | The app asked for the unread count and the pending payments while signed out (401 on Staging, 2026-12-01 capture) | Both reads need a signed-in guest (`d47802f`, `test/app/signed_out_reads_test.dart`) |
+| F10 | medium | An answer landing after sign-out could show the previous guest’s pending payment or unread count, and clear the next guest’s stored payment attempt. Found by reading the code | `reset()` ends the session those answers belong to (`7385538`, the two cubit tests) |
 
 ### Server findings (outside this repository)
 
@@ -164,6 +171,8 @@ S5 was fixed afterwards.
 | S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29 | 006 U5 |
 | S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed in `onair-backend` PR #42 (`ae94ee9`); migration and Worker (`6de66ca1`) on Staging 2026-11-29, image upload confirmed on the Infinix Note 50s | P1, P2 (Production) |
 | S6 | high | Retrying a payment while its link was still valid answered without `amount_minor` and `currency`, which the app and the contract require. Found by the isolation run; fixed in `onair-backend` PR #45 (`d358c44`), Worker `3fab0ba3` on Staging 2026-11-29, suite rerun passed | P2 (Production) |
+| S7 | low | Staging’s `common_update_profile` needs the name and the language together; the app sends one (006 U7), so changing the name and syncing the language fail. Found 2026-12-01 on the capture walk | 006 U7 |
+| S8 | medium | `POST /v1/account/password` answers 404 and is not in `server.mjs` (`4416ee5`), so a signed-in guest cannot change the password; recovery by email code is a separate path. Found 2026-12-01 by calling the route | 006 U8 |
 
 ## Isolation cases
 
@@ -200,3 +209,31 @@ support case for guest B; guest A’s name was restored.
 Not run: `incomplete_account_staging_test.dart`, since no `incomplete` account is seeded (P4). Its
 server rules were probed inside one statement that created a temporary guest and was aborted, so
 nothing was kept. Sign-out was not part of the probe.
+
+## Quickstart run (T072, 2026-12-01)
+
+[quickstart.md](../../specs/008-guest-pilot-readiness/quickstart.md) §1–§6, with the branch at `7385538`
+plus the Phase 9 documents. Local gate (T071): format, analyze, hardcoded styles, 2521 Flutter tests,
+tool tests and the disclosure check all passed.
+
+| § | Done on 2026-12-01 | Not run, and why |
+|---|---|---|
+| 1 Security | Flutter tests. Obfuscated staging release build: secret scan passed. Sign-out seen on the wire (device unregistered, then logout) | Staging isolation suites: the git-ignored test accounts file is not on this machine; last run 2026-11-29, 12 cases passed. Incomplete-account suite: P4. Release log capture: last run 2026-11-29 |
+| 2 Crash monitoring | Nothing new | Staging run stands (2026-11-30). Production run and the workflow dry run: T038, T039 (P1, P2, P7) |
+| 3 Accessibility | Automated guideline tests (`test/a11y`: 30 passed, and the rest in the full suite) | TalkBack walk stands (2026-11-30). VoiceOver: T044, T047 (iPhone) |
+| 4 Performance | Nothing new | The 2026-12-01 measurements stand ([g6-results.md](../perf/g6-results.md)); later changes are two signed-in guards, a dropped stale reply and one hint text |
+| 5 Store and links | Disclosure check. Local production-flavor bundle: permission and asset audit passed, secret scan passed. Network capture of the signed-in journey | Screenshots and listing: deferred (D-008). Privacy URL: P8. Reviewer account: P3. Links: P5 |
+| 6 Final design | [D-004](../decisions/D-004-pilot-design-reference.md) exists; no screen changed for US6 | |
+
+## Success criteria (008)
+
+| SC | Result | Evidence, or what blocks it |
+|---|---|---|
+| SC-001 every §11 row recorded and signed off, no open `high` | **Not met** | Every row has a status and evidence. S4 is open and `high`; six `high` rows blocked; not signed off |
+| SC-002 isolation cases refused on Staging | Met | [Isolation cases](#isolation-cases), 2026-11-29; forged and malformed links are refused in the app before any request. The extra incomplete-account suite waits on P4 |
+| SC-003 no secret in the artifact, no personal data in logs or crash reports | **Partly** | Local builds clean (2026-12-01); log capture clean for the walked journeys (2026-11-29), stay actions not walked (004 server); crash reports clean (T038). No CI release artifact yet (T039, P7) |
+| SC-004 test crashes readable within 15 minutes on the pilot build | **Not met** | Staging: both arrived readable, arrival time not measured. Pilot build: P1, P2, P7 (T038) |
+| SC-005 screen reader completes the journey on Android and iOS | **Not met** | TalkBack walked by script, nobody listened ([g6-accessibility.md](../qa/g6-accessibility.md)); VoiceOver not run (T044, T047) |
+| SC-006 performance targets | Met | [g6-results.md](../perf/g6-results.md); photo decoding while scrolling was not measured |
+| SC-007 accepted into both testing tracks | **Not started** | P3, P7, P8, account deletion (S4) and its web link ([data-safety.md](../release/data-safety.md#open-items) D1), screenshots |
+| SC-008 disclosures match what the app does | Met in the repository | `check_privacy_disclosures.py` and the capture. Console entry (P7) and the manifest inside a built iOS app are open |

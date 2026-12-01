@@ -68,8 +68,10 @@ favorites and review. Record every finding in `docs/qa/g6-accessibility.md`.
 payment verifying→confirmed change are announced. Nothing is clipped at the largest text size (SC-005).
 
 ```powershell
-flutter test test --plain-name "meetsGuideline"
+flutter test test/a11y
 ```
+
+The `meetsGuideline` checks outside that folder run with the full `flutter test`.
 
 ## 4. Performance (US4)
 
