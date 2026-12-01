@@ -312,7 +312,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n# Debug configurations produce no dSYM, so there is nothing to upload.\nif [ \"${DEBUG_INFORMATION_FORMAT}\" != \"dwarf-with-dsym\" ]; then\n  exit 0\nfi\n# Flutter overrides BUILD_DIR, so find the Swift package checkout from BUILD_ROOT.\nRUN_SCRIPT=\"${BUILD_ROOT%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nif [ ! -f \"${RUN_SCRIPT}\" ]; then\n  echo \"error: Crashlytics upload script not found: ${RUN_SCRIPT}\" >&2\n  exit 1\nfi\n\"${RUN_SCRIPT}\"\n";
+			shellScript = "set -e\n# Debug configurations produce no dSYM, so there is nothing to upload.\nif [ \"${DEBUG_INFORMATION_FORMAT}\" != \"dwarf-with-dsym\" ]; then\n  exit 0\nfi\n# `flutter build` clones Swift packages under its build folder. A build started in\n# Xcode keeps them in DerivedData, above BUILD_ROOT.\nRUN_PATH=\"SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nFLUTTER_PACKAGES=\"${FLUTTER_APPLICATION_PATH}/${FLUTTER_BUILD_DIR:-build}/ios\"\nXCODE_PACKAGES=\"${BUILD_ROOT%/Build/*}\"\nfor RUN_SCRIPT in \"${FLUTTER_PACKAGES}/${RUN_PATH}\" \"${XCODE_PACKAGES}/${RUN_PATH}\"; do\n  if [ -f \"${RUN_SCRIPT}\" ]; then\n    exec \"${RUN_SCRIPT}\"\n  fi\ndone\necho \"error: Crashlytics upload script not found under ${FLUTTER_PACKAGES} or ${XCODE_PACKAGES}\" >&2\nexit 1\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
