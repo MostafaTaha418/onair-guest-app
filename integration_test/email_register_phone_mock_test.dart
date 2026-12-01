@@ -70,6 +70,30 @@ void main() {
     );
   }
 
+  /// The legacy account signs in and lands on the booking dates.
+  ///
+  /// A device keeps the keyboard open after typing, and on a phone the
+  /// password field can sit under it, where finders no longer see it.
+  Future<void> signInAsLegacy(WidgetTester tester) async {
+    await openLoginFromApartment(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('email-field')),
+      'legacy@onair.test',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final password = find.byKey(const ValueKey('password-field'));
+    await pumpUntilFound(tester, password);
+    await tester.enterText(password, MockAuthRepository.legacyPassword);
+    await tester.pump();
+    await tapAndWait(
+      tester,
+      find.byKey(const ValueKey('email-submit-button')),
+      find.byType(DatesScreen),
+      dismissKeyboard: true,
+    );
+  }
+
   testWidgets(
     '(a) email registration finishes through «أكّد رقمك» with the number only',
     (tester) async {
@@ -125,23 +149,7 @@ void main() {
     tester,
   ) async {
     final auth = await bootMockApp(tester);
-    await openLoginFromApartment(tester);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('email-field')),
-      'legacy@onair.test',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('password-field')),
-      MockAuthRepository.legacyPassword,
-    );
-    await tester.pump();
-    await tapAndWait(
-      tester,
-      find.byKey(const ValueKey('email-submit-button')),
-      find.byType(DatesScreen),
-      dismissKeyboard: true,
-    );
+    await signInAsLegacy(tester);
 
     // An active legacy account: the WhatsApp step never opens.
     expect(
@@ -157,22 +165,7 @@ void main() {
     tester,
   ) async {
     final auth = await bootMockApp(tester);
-    await openLoginFromApartment(tester);
-    await tester.enterText(
-      find.byKey(const ValueKey('email-field')),
-      'legacy@onair.test',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('password-field')),
-      MockAuthRepository.legacyPassword,
-    );
-    await tester.pump();
-    await tapAndWait(
-      tester,
-      find.byKey(const ValueKey('email-submit-button')),
-      find.byType(DatesScreen),
-      dismissKeyboard: true,
-    );
+    await signInAsLegacy(tester);
 
     // The account change entry (Phase 10 adds the row; the route exists
     // since T070).
