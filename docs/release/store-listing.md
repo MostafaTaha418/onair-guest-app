@@ -1,7 +1,8 @@
 # Store Listing
 
 Copy for Google Play and the App Store (specs/008 FR-027, FR-030). Written 2026-12-01; not entered in
-either console yet, and the project owner has not approved it.
+either console yet. **The project owner does not approve it in full** (2026-12-01) and will revise it
+when the app is uploaded to the stores.
 
 It names only features whose server part runs today. It carries no price, offer, rating or count.
 **Left out until their server part ships**: cancellation, cash payment and its receipts, damage claims,
@@ -99,7 +100,7 @@ You can browse and search without an account. Booking needs an account and a mob
 |---|---|
 | Google Play category | Travel & Local |
 | App Store primary category | Travel |
-| Contact email | **Missing.** The only published address is the `no-reply` sender. The owner names a monitored one |
+| Contact email | **Not created yet** (owner, 2026-12-01). The only published address is the `no-reply` sender. When the owner gives it, add it here, in both consoles, in the privacy policy (P8) and on the deletion web page ([data-safety.md](data-safety.md#open-items) D1) |
 | Privacy policy URL, Arabic | `app_config.legal.privacy_url_ar` on Production. **Not set**: empty on Staging on 2026-12-01 (P8) |
 | Privacy policy URL, English | `app_config.legal.privacy_url_en` on Production. **Not set** (P8) |
 

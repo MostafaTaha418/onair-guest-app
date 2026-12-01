@@ -1,7 +1,8 @@
 # Store Checklist
 
 Everything a testing-track review needs (specs/008 FR-027–FR-033a). Status on 2026-12-01. `Done` needs
-evidence; `Open` is work left in this repository or by the team; `Blocked` names what it waits on from
+evidence; `Open` is work left in this repository or by the team; `Deferred` is open work the owner has
+scheduled for later; `Blocked` names what it waits on from
 [pilot-external-deltas.md](../../specs/008-guest-pilot-readiness/contracts/pilot-external-deltas.md).
 
 ## Checklist
@@ -11,17 +12,17 @@ evidence; `Open` is work left in this repository or by the team; `Blocked` names
 | 1 | Android launcher icon: adaptive, round, themed, legacy | app | Done | `res/mipmap-anydpi-v26`, `drawable/ic_launcher_*.xml`, `mipmap-mdpi`–`xxxhdpi` (48–192 px); the production flavor uses the main resources. Checked 2026-12-01 |
 | 2 | Google Play store icon, 512×512 32-bit PNG | app | Done | `assets/brand/store/play_store_icon_512.png`. Was 24-bit; converted with identical pixels on 2026-12-01 and the generator now keeps the alpha channel |
 | 3 | iOS app icon, 1024×1024, no alpha | app | Done | `AppIcon.appiconset` (default, dark, tinted), 24-bit PNG; `assets/brand/store/app_store_icon_1024.png`. Checked 2026-12-01 |
-| 4 | Play feature graphic, 1024×500 | design | Open | Not in the specs. Play asks for it in the store listing; none exists |
-| 5 | Screenshots, phone (Android) | app + owner | Open | Not captured: mock photos do not load, so the owner picks a photo source ([screenshots.md](screenshots.md)) |
-| 6 | Screenshots, iPhone 6.9" | app | Open | Needs a Mac with an iPhone simulator ([screenshots.md](screenshots.md#iphone)) |
-| 7 | Listing copy, Arabic and English | app, owner approves | Open | Drafted in [store-listing.md](store-listing.md); owner approval pending |
-| 8 | Contact email in both listings | owner | Open | No monitored address is published |
+| 4 | Play feature graphic, 1024×500 | design | Deferred | Not in the specs. Play asks for it in the store listing; none exists. With the screenshots, at upload time |
+| 5 | Screenshots, phone (Android) | app + owner | Deferred | To be agreed at upload time (owner, 2026-12-01); [screenshots.md](screenshots.md) |
+| 6 | Screenshots, iPhone 6.9" | app | Deferred | After the owner sets up the MacBook ([screenshots.md](screenshots.md#iphone)) |
+| 7 | Listing copy, Arabic and English | app, owner approves | Deferred | Draft in [store-listing.md](store-listing.md), not approved in full; revised at upload time |
+| 8 | Contact email in both listings | owner | Deferred | Not created yet; the owner gives it later ([where it goes](store-listing.md#category-contact-and-privacy-policy)) |
 | 9 | Privacy policy published and set in `app_config` | owner / legal | Blocked (P8) | `privacy_url_ar` and `privacy_url_en` are empty on Staging (2026-12-01) |
 | 10 | In-app privacy link opens the listing's URL | app | Blocked (P8) | App side done, see [below](#privacy-policy-url) |
 | 11 | Account deletion works | backend | Blocked (006 U5) | S4 in `docs/security/g6-review.md`: the server functions are missing |
 | 12 | Account deletion web link for Play | owner / web | Open | Not covered by P1–P8 ([data-safety.md](data-safety.md#open-items) D1) |
 | 13 | Data inventory | app | Open | [data-inventory.md](data-inventory.md) written from the code; the signed-in network capture is missing (I1) |
-| 14 | Data safety answers match the inventory | app | Done | `tool/check_privacy_disclosures.py`, also in `ci.yml`. Owner to confirm I2, I3, D3 |
+| 14 | Data safety answers match the inventory | app | Done | `tool/check_privacy_disclosures.py`, also in `ci.yml`. Owner decided I2, I3 and D3 on 2026-12-01 |
 | 15 | Data safety entered in Play Console | store accounts | Blocked (P7) | |
 | 16 | App Privacy entered in App Store Connect | store accounts | Blocked (P7) | Enter the types and linked flags of `PrivacyInfo.xcprivacy` |
 | 17 | Privacy manifest in the build | app | Open | `ios/Runner/PrivacyInfo.xcprivacy` is a Runner resource (tool test). Not yet seen inside a built `.app` or IPA |

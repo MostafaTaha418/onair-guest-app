@@ -2457,7 +2457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountCrashReportsHint =>
-      'Helps us fix problems — no personal data';
+      'Helps us fix problems. May be linked to a booking';
 
   @override
   String get settingsThemeSystem => 'System';

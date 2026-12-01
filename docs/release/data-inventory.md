@@ -13,7 +13,8 @@ yet** (see [Open items](#open-items)).
 
 - `sentTo`: `none` means the value never leaves the device. Such a row says `not collected` in both
   reference columns.
-- `linkedToGuest`: whether OnAir keeps it against the account.
+- `linkedToGuest`: whether OnAir keeps it against the account, or can match it to one (a booking or
+  request ID is enough).
 - `optional`: `yes` only when the guest chooses whether to give it, and can sign up, pay a booking by
   card and complete the stay without it. A row that is in doubt, or mixes both, says `no`. A visitor can
   browse and search without an account.
@@ -42,13 +43,19 @@ yet** (see [Open items](#open-items)).
 | Push token and platform | App functionality | FCM registration, with its Firebase installation ID, and `DeviceRegistrationService` after sign-in. Android registers even when notifications are off; iOS only when they are allowed | backend; Google Firebase | OnAir backend; Google Firebase | yes | no | Device or other IDs / Device or other IDs | DeviceID |
 | Device identifier for code sending limits | Fraud prevention / security | Android `ANDROID_ID`, or a random Keychain ID on iOS, sent only with `POST /v1/otp/send` (`OtpSendInterceptor`) | device Keychain (iOS); backend keeps a keyed hash | OnAir backend | yes | no | Device or other IDs / Device or other IDs | DeviceID |
 | App attestation token | Fraud prevention / security | Play Integrity or App Attest through Firebase App Check (`AppAttestation`) | none (memory) | Google Firebase; OnAir backend (checked, not kept) | no | no | Device or other IDs / Device or other IDs | DeviceID |
-| Crashlytics installation ID | Diagnostics | Firebase Crashlytics, while the switch is on | Crashlytics | Google Firebase | no | yes | Device or other IDs / Device or other IDs | DeviceID |
-| Crash logs | Diagnostics | Crashes, app-not-responding events and handled errors; messages are redacted on the device (`CrashlyticsCrashReporter`) | Crashlytics | Google Firebase | no | yes | App info and performance / Crash logs | CrashData |
-| Diagnostic events | Diagnostics | Payment and cancellation steps with `booking_id` or `request_id`, the `flavor` key, device and OS facts | Crashlytics | Google Firebase | no | yes | App info and performance / Diagnostics | OtherDiagnosticData |
+| Crashlytics installation ID | Diagnostics | Firebase Crashlytics, while the switch is on | Crashlytics | Google Firebase | yes | yes | Device or other IDs / Device or other IDs | DeviceID |
+| Crash logs | Diagnostics | Crashes, app-not-responding events and handled errors; messages are redacted on the device (`CrashlyticsCrashReporter`) | Crashlytics | Google Firebase | yes | yes | App info and performance / Crash logs | CrashData |
+| Diagnostic events | Diagnostics | Payment and cancellation steps with `booking_id` or `request_id`, the `flavor` key, device and OS facts | Crashlytics | Google Firebase | yes | yes | App info and performance / Diagnostics | OtherDiagnosticData |
 | Offline copies and device preferences | App functionality | Bookings cache, arrival instructions, open payment attempt, downloaded private files, public home and FAQ caches, theme, crash report switch | device secure storage; device prefs; app files | none | no | no | not collected | not collected |
 
 The crash report switch (Account → «إرسال تقارير الأعطال») is on by default. Off stops the last three
 Crashlytics rows at once and deletes unsent reports.
+
+The crash rows are **linked** (owner, 2026-12-01). The app sets no user ID, and a report holds no name,
+phone or email, but its `booking_id` or `request_id` can be matched to a guest in the backend. Apple
+counts that as linked to the user's identity. Checked the same day: WhatsApp's App Store label lists
+Diagnostics, crash data included, as linked to the user. InstaPay's labels declare no data collection at
+all, so they were not taken as a model.
 
 ## Not collected
 
@@ -63,16 +70,37 @@ Crashlytics rows at once and deletes unsent reports.
 
 - **Property owner or office**: sees the guest's name, the dates and the guest count of a booking
   request. The server shows it; the app sends nothing to them directly.
+- **Public**: an approved review is shown with the reviewer's name abbreviated.
 - **Supabase and Cloudflare** host the OnAir backend. **Resend** delivers email. **Meta** delivers the
   WhatsApp code. **Google Firebase** delivers pushes, attests the app and receives crash reports.
   **Kashier** takes the payment.
 - **Google and Apple sign-in** give the app a name, an email and an ID token after the guest chooses them.
+
+**Sharing** (project owner, 2026-12-01): OnAir shares no personal data with anyone; only the guest's
+name, and possibly a profile photo, is shown to others. The companies above handle data only to run the
+service for OnAir. **The app has no profile photo today** (deferred in 006); adding one changes this
+file, the Data safety answers and the manifest in the same commit.
+
+## After account deletion
+
+The owner's statement (2026-12-01), to be replaced by a full policy later:
+
+- All of the guest's personal data is deleted from the system as soon as the account is deleted.
+- Booking data is linked to other users, the owners of the apartments and properties, so it is not
+  deleted from their side.
+- The name of the person who booked stays recorded on the booking although the account is deleted.
+- A dedicated policy for this gets its own full plan and implementation later.
 
 ## Open items
 
 | # | Item | Owner |
 |---|---|---|
 | I1 | Take a network capture of the signed-in Staging journey and compare every host and field with this table. It needs a guest to sign in on the test phone | team, with the owner |
-| I2 | `booking_id` and `request_id` in crash reports can be matched to a guest in the backend, while the spec (008 T056) declares crash data as not linked. Apple counts data as linked when the developer can join it to an account. Keep `no`, or declare both Crashlytics rows linked | project owner |
-| I3 | The password has no store type of its own. It is declared under "Other info" / "Other data" | project owner |
-| I4 | How long deleted accounts' booking and payment records are kept (Guest Plan §19 item 7) | project owner / legal |
+| I4 | Write the deletion and retention policy ([above](#after-account-deletion), Guest Plan §19 item 7). The app's text (`deleteWhatStays`), Guest Plan §6.17 and the 006 backend contract still say kept records carry no personal data, so they change with it, and before the server deletion is built | project owner / legal |
+
+## Closed items
+
+| # | Decision (project owner, 2026-12-01) |
+|---|---|
+| I2 | The Crashlytics rows are declared linked |
+| I3 | The password stays under "Other info" / "Other data", the closest type either store offers |

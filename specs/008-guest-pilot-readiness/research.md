@@ -47,6 +47,10 @@ Crashlytics receives none of them.
 names and free text cannot be detected reliably. Setting the user id as a UUID was rejected because it
 makes Data safety "linked to user" and adds nothing the request reference does not.
 
+**Amended 2026-12-01 (owner)**: there is still no user identifier, but the stores are told crash data
+is linked to the guest, because `booking_id` and `request_id` can be matched to one in the backend
+(`docs/release/data-inventory.md`).
+
 ## R3 — The §15 diagnostic events without analytics
 
 **Decision**: A `DiagnosticEvent` enum (`paymentStarted`, `paymentReturnReceived`, `paymentVerified`,
@@ -226,7 +230,8 @@ tracking domains, and collected types (name, email, phone, user ID for app funct
 and performance data for diagnostics not linked to the guest, other user content for support/reviews,
 photos for attachments, device ID hashed for fraud prevention). Required-reason APIs: `UserDefaults`
 (CA92.1), file timestamp (C617.1), system boot time (35F9.1, if a plugin needs it), and disk space only
-if used, checked against the plugins' own manifests.
+if used, checked against the plugins' own manifests. **Amended 2026-12-01 (owner)**: crash data and
+diagnostics are declared linked (R2).
 
 **Rationale**: FR-028/FR-029 say both disclosures match one inventory. Deriving both from one document
 keeps them consistent. Apple rejects builds missing required-reason declarations.

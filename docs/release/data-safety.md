@@ -19,7 +19,9 @@ inventory row. Written 2026-12-01; not entered yet.
 `shared` is **No** for every type. The companies in
 [Other recipients](data-inventory.md#other-recipients) process data for OnAir (Play's service provider
 exception), and the owner or office sees a booking's guest name because the guest asked for that
-booking (the user-initiated exception). An approved review is public because the guest submitted it.
+booking (the user-initiated exception). An approved review is public, with an abbreviated name, because
+the guest submitted it. The owner confirmed these answers on 2026-12-01
+([data-inventory.md](data-inventory.md#other-recipients)).
 
 `ephemeral` is **Yes** only where nothing is kept after the request is answered.
 `required` is **Required** when any inventory row of the type is not optional.
@@ -61,6 +63,10 @@ crashes, which is the only use here: the app has no analytics SDK.
 - No location is collected.
 - There is no ad tracking and no advertising ID.
 - Crash reports are on by default and can be turned off in Account.
+- A crash report holds no name, phone or email, but it can be matched to a booking.
+- The owner or office of a booked apartment sees the guest's name.
+- Deleting the account deletes the guest's personal data, but a booking keeps the booker's name
+  ([After account deletion](data-inventory.md#after-account-deletion), policy pending).
 
 ## Open items
 
@@ -68,4 +74,5 @@ crashes, which is the only use here: the app has no analytics SDK.
 |---|---|---|
 | D1 | Publish a web page where a guest can ask to delete the account and its data, and give Play its URL. The specs and P1–P8 do not cover it yet | project owner / web (with P8) |
 | D2 | Account deletion must work on the server before answering Yes (S4, 006 U5) | backend owner |
-| D3 | Confirm the "shared: No" answers, in particular the guest name shown to owners | project owner |
+
+D3 (the "shared: No" answers) was confirmed by the project owner on 2026-12-01.

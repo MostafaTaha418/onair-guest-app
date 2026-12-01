@@ -4313,7 +4313,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountCrashReportsHint.
   ///
   /// In ar, this message translates to:
-  /// **'بتساعدنا نصلّح المشاكل، ومن غير أي بيانات شخصية'**
+  /// **'بتساعدنا نصلّح المشاكل، وممكن تتربط بحجزك'**
   String get accountCrashReportsHint;
 
   /// No description provided for @settingsThemeSystem.

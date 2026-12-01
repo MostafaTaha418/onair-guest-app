@@ -2,7 +2,8 @@
 
 How the Arabic store screenshots are taken (specs/008 FR-027, research R14).
 
-**Status (2026-12-01): no store screenshot exists yet.**
+**Status (2026-12-01): no store screenshot exists yet. Deferred**: the owner agrees every detail, the
+photo source included, when the app is about to be uploaded to the stores.
 
 - The mock fixtures point every photo at `cdn.mock.onair.test`, which does not resolve. A mock build
   installed on the Infinix Note 50s showed the broken-image placeholder on every photo of the Home

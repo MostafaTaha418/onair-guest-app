@@ -2449,7 +2449,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountCrashReportsHint =>
-      'بتساعدنا نصلّح المشاكل، ومن غير أي بيانات شخصية';
+      'بتساعدنا نصلّح المشاكل، وممكن تتربط بحجزك';
 
   @override
   String get settingsThemeSystem => 'حسب الجهاز';

@@ -217,6 +217,10 @@ audit passes, the reviewer account reaches the main screens and is refused at pa
 - [ ] T056 [US5] Write `docs/release/data-inventory.md` from the code and a staging network capture. Add one DataInventoryEntry per data type (data-model.md fields: `dataType`, `purpose`, `source`, `storedWhere`, `sentTo`, `linkedToGuest`, `optional`, `dataSafetyRef`, `privacyManifestRef`). Cover at least: name, email, phone (sent to Meta/WhatsApp via the backend for the code), the account ID, booking and payment references (Kashier in the browser, no card data in the app), support messages and attachments (photos with EXIF stripped, PDFs), review text, favorites, the push token, the hashed device ID (fraud prevention only), the App Check token, crash data and diagnostics (Crashlytics, not linked to the guest, optional via the switch), language and theme preferences, and **no location and no advertising ID** (FR-028, FR-029).
   *Written 2026-12-01 from the code*. Open: the signed-in Staging network capture, which needs a guest to
   sign in on the test phone (`data-inventory.md` I1).
+  *Amended 2026-12-01 (owner)*: crash data and diagnostics are declared **linked** to the guest, because
+  `booking_id`/`request_id` can be matched in the backend. The switch's hint («accountCrashReportsHint»,
+  T030) now says so: «بتساعدنا نصلّح المشاكل، وممكن تتربط بحجزك» / "Helps us fix problems. May be linked
+  to a booking".
 - [X] T057 [US5] Write `docs/release/data-safety.md` as the Google Play Data safety answers, derived line by line from T056, with the "data is encrypted in transit" and "users can request deletion (in-app account deletion)" answers. (depends on T056)
   *Done 2026-12-01*: not entered in Play Console. The deletion answer is true only after 006 U5, and Play
   also asks for a deletion web link that no task or P-item covers (`data-safety.md` D1-D3).
@@ -262,7 +266,7 @@ reference (clarification 2026-11-29).
 
 ## Phase 9: Polish & Cross-Cutting
 
-- [ ] T068 [P] Write `docs/decisions/D-005-crash-tool-crashlytics.md` (Crashlytics, opt-out switch, no user ID, free-text ban; resolves constitution `TODO(CRASH_TOOL)`) and `docs/decisions/D-006-deep-link-domain.md` (`on-air.website`, linkable paths only, the existing paths are kept; resolves `TODO(DEEP_LINK_DOMAIN)`) (FR-038).
+- [ ] T068 [P] Write `docs/decisions/D-005-crash-tool-crashlytics.md` (Crashlytics, opt-out switch, no user ID, free-text ban; resolves constitution `TODO(CRASH_TOOL)`) and `docs/decisions/D-006-deep-link-domain.md` (`on-air.website`, linkable paths only, the existing paths are kept; resolves `TODO(DEEP_LINK_DOMAIN)`) (FR-038). D-005 also records that the stores are told crash data is linked to the guest (owner, 2026-12-01).
 - [ ] T069 Update `docs/OnAir Guest App Plan.md`: tick the G5 boxes (shipped in 007) and the G6 boxes that are done, add a «حالة G6» status note in the style of the G3/G4 notes (what is done, what is P-blocked), replace "[يُحسم أثناء التنفيذ: Crashlytics أو Sentry]" in §15 with D-005, record the domain in §11.4 with D-006, and add a pilot row to §18 listing P1–P8 with their owners.
 - [ ] T070 Propose the constitution amendment as a PATCH (wording only, same meaning) in `.specify/memory/constitution.md`: replace `TODO(CRASH_TOOL)` and `TODO(DEEP_LINK_DOMAIN)` with the D-005/D-006 decisions, bump the version and Last Amended date, and add the Sync Impact Report note (Governance: needs reviewer approval).
 - [ ] T071 Run the full local gate: `dart format --set-exit-if-changed .`, `flutter analyze`, `bash tool/check_hardcoded_styles.sh`, `flutter test --concurrency=1`, `python -m unittest discover -s tool/tests -v`. Fix everything until it is clean.
