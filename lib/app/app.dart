@@ -158,7 +158,8 @@ final class _OnAirAppState extends State<OnAirApp> {
     // A finished attempt (success, conflict, «Try again») means the banner's
     // reason is gone — the pending tab may have changed with it.
     _paymentAttemptSubscription = _paymentAttemptCubit.stream.listen((state) {
-      if (state is AttemptIdle) {
+      // Sign-out drops the attempt too, with nothing left to ask for.
+      if (state is AttemptIdle && _signedIn) {
         unawaited(_unfinishedPaymentCubit.refresh());
       }
     });
@@ -237,6 +238,10 @@ final class _OnAirAppState extends State<OnAirApp> {
     );
   }
 
+  /// The unread count and the unfinished payment belong to a signed-in guest:
+  /// the server refuses them without a session.
+  bool get _signedIn => _authCubit.state is SignedIn;
+
   void _onAuthStateChanged(AuthState state) => switch (state) {
     SignedIn(:final account) => () {
       unawaited(_signals.start(account.id));
@@ -310,8 +315,10 @@ final class _OnAirAppState extends State<OnAirApp> {
   }
 
   void _onResume() {
-    unawaited(_unreadCountCubit.refresh());
-    unawaited(_refreshUnfinished());
+    if (_signedIn) {
+      unawaited(_unreadCountCubit.refresh());
+      unawaited(_refreshUnfinished());
+    }
     // Only an attempt the guest has not seen the verification screen for
     // still pulls them back (US6).
     final state = _paymentAttemptCubit.state;

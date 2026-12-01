@@ -21,9 +21,11 @@ import 'package:on_air/core/share/share_service.dart';
 import 'package:on_air/features/auth/domain/account_enums.dart';
 import 'package:on_air/features/auth/domain/auth_repository.dart';
 import 'package:on_air/features/auth/domain/guest_account.dart';
+import 'package:on_air/features/bookings/domain/bookings_repository.dart';
 import 'package:on_air/features/home/data/home_feed_cache.dart';
 import 'package:on_air/features/listings/data/reference_data_cache.dart';
 import 'package:on_air/features/listings/domain/listings_repository.dart';
+import 'package:on_air/features/notifications/domain/notifications_repository.dart';
 import 'package:on_air/features/notifications/presentation/push_permission_coordinator.dart';
 import 'package:on_air/features/search/domain/last_search_store.dart';
 import 'package:on_air/features/support/domain/support_case.dart';
@@ -45,6 +47,8 @@ Future<void> pumpVisitorApp(
   VersionGate? versionGate,
   ListingsRepository? listingsRepository,
   InAppBrowser? inAppBrowser,
+  BookingsRepository? bookingsRepository,
+  NotificationsRepository? notificationsRepository,
 }) async {
   await _pumpApp(
     tester,
@@ -52,6 +56,8 @@ Future<void> pumpVisitorApp(
     versionGate: versionGate,
     listingsRepository: listingsRepository,
     inAppBrowser: inAppBrowser,
+    bookingsRepository: bookingsRepository,
+    notificationsRepository: notificationsRepository,
   );
 }
 
@@ -59,6 +65,8 @@ Future<void> pumpSignedInApp(
   WidgetTester tester, {
   ListingsRepository? listingsRepository,
   InAppBrowser? inAppBrowser,
+  BookingsRepository? bookingsRepository,
+  NotificationsRepository? notificationsRepository,
 }) async {
   await _pumpApp(
     tester,
@@ -73,6 +81,8 @@ Future<void> pumpSignedInApp(
     ),
     listingsRepository: listingsRepository,
     inAppBrowser: inAppBrowser,
+    bookingsRepository: bookingsRepository,
+    notificationsRepository: notificationsRepository,
   );
 }
 
@@ -102,6 +112,8 @@ Future<void> _pumpApp(
   ListingsRepository? listingsRepository,
   InAppBrowser? inAppBrowser,
   Duration? restoreDelay,
+  BookingsRepository? bookingsRepository,
+  NotificationsRepository? notificationsRepository,
 }) async {
   final auth = FakeAuthRepository()..account = account;
   if (restoreDelay != null) {
@@ -156,6 +168,15 @@ Future<void> _pumpApp(
           value: const ShareLinks(linkDomain: 'on-air.website'),
         ),
         ...bookingBackend.appProviders(),
+        // The nearest provider wins, so these replace the mock backend's.
+        if (bookingsRepository != null)
+          RepositoryProvider<BookingsRepository>.value(
+            value: bookingsRepository,
+          ),
+        if (notificationsRepository != null)
+          RepositoryProvider<NotificationsRepository>.value(
+            value: notificationsRepository,
+          ),
         RepositoryProvider<NotificationPermission>.value(
           value: FakeNotificationPermission(),
         ),

@@ -124,7 +124,7 @@ personal field outside the table was found.
 |---|---|
 | Changing the name fails: Staging's `common_update_profile` needs the name and the language together, and the app sends one of them (006 U7, partial update). The language sync fails the same way | backend |
 | `POST /v1/account/password` answers 404 (006 U8), so changing the password cannot work. Found by calling the route, not on the walk | backend |
-| The app asks for bookings and the unread count while signed out, and gets 401 | app |
+| The app asks for bookings and the unread count while signed out, and gets 401 | app, fixed the same day (`test/app/signed_out_reads_test.dart`) |
 
 A tool note for the next capture: an app started paused holds **every** isolate. The first walk left the
 JSON decoder paused, so replies over 10,000 bytes never arrived and Home, search and notifications
