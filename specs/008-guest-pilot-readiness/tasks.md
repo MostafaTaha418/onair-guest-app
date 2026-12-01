@@ -277,7 +277,9 @@ reference (clarification 2026-11-29).
 - [X] T069 Update `docs/OnAir Guest App Plan.md`: tick the G5 boxes (shipped in 007) and the G6 boxes that are done, add a «حالة G6» status note in the style of the G3/G4 notes (what is done, what is P-blocked), replace "[يُحسم أثناء التنفيذ: Crashlytics أو Sentry]" in §15 with D-005, record the domain in §11.4 with D-006, and add a pilot row to §18 listing P1–P8 with their owners.
   *Done 2026-12-01*: accessibility, store and production-monitoring boxes of G6 stay open; security review
   box too, until it is signed off.
-- [ ] T070 (*proposed 2026-12-01 in `docs/decisions/D-009-constitution-patch-2.2.1.md`; the constitution is unchanged until the owner approves*) Propose the constitution amendment as a PATCH (wording only, same meaning) in `.specify/memory/constitution.md`: replace `TODO(CRASH_TOOL)` and `TODO(DEEP_LINK_DOMAIN)` with the D-005/D-006 decisions, bump the version and Last Amended date, and add the Sync Impact Report note (Governance: needs reviewer approval).
+- [X] T070 Propose the constitution amendment as a PATCH (wording only, same meaning) in `.specify/memory/constitution.md`: replace `TODO(CRASH_TOOL)` and `TODO(DEEP_LINK_DOMAIN)` with the D-005/D-006 decisions, bump the version and Last Amended date, and add the Sync Impact Report note (Governance: needs reviewer approval).
+  *Done 2026-12-01*: 2.2.1, approved by the project owner (`D-009`). The second-developer review is
+  pending, as for 2.2.0.
 - [X] T071 Run the full local gate: `dart format --set-exit-if-changed .`, `flutter analyze`, `bash tool/check_hardcoded_styles.sh`, `flutter test --concurrency=1`, `python -m unittest discover -s tool/tests -v`. Fix everything until it is clean.
   *Done 2026-12-01*: all clean (2521 Flutter tests). The styles script ran with `rg` exported to Bash.
 - [ ] T072 Run quickstart §1–§6 end to end. Mark `docs/security/g6-review.md` signed off with the remaining rows `blocked` on named P-items, and make sure each spec Success Criterion SC-001–SC-008 has its evidence linked or its blocking P-item named.
