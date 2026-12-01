@@ -190,7 +190,7 @@ When in doubt, **stop and ask**. Do not guess a business rule (Constitution I).
 | `prefsDeviceBlocked` | إشعارات الجهاز مقفولة للتطبيق | Device notifications are off for this app |
 | `prefsOpenSettings` | افتح الإعدادات | Open settings |
 | `prefsPush` / `prefsEmail` | إشعارات الجهاز / البريد | Device notifications / Email |
-| `prefsMandatory` | إشعارات ضرورية للحجز والدفع ومش بتتقفل | Essential booking and payment notifications can't be turned off |
+| `prefsMandatory` | إشعارات ضرورية ومش بتتقفل | Essential notifications can't be turned off |
 | `prefsMandatoryLabel` | إلزامي | Required |
 | `prefsSaveFailed` | مقدرناش نحفظ التغيير | Couldn't save the change |
 | `notifCategory<Key>` (one per server category) + `notifCategoryUnknown` | (from the server category list) / أخرى | … / Other |

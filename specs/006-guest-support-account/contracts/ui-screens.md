@@ -74,8 +74,9 @@ The **language and appearance sheets** use radio rows. English is hidden when
 - An `InfoBanner` when device notifications are blocked: «إشعارات الجهاز مقفولة» + «افتح الإعدادات»
   (`app_settings`).
 - One card per category: title, then switch rows «إشعارات الجهاز» / «البريد».
-- Mandatory categories show a lock icon, disabled switches set on, and the note «إشعارات ضرورية للحجز
-  والدفع ومش بتتقفل». Semantics announce «إلزامي».
+- Mandatory categories show a lock icon, disabled switches set on, and the note «إشعارات ضرورية ومش
+  بتتقفل» (it also sits under account security, so it names no topic; owner, 2026-12-01). Semantics
+  announce «إلزامي».
 
 ### Delete account (`/account/delete`) — US4
 

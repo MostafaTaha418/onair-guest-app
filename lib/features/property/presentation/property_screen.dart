@@ -365,7 +365,7 @@ final class _OfflineBody extends StatelessWidget {
     return BlocBuilder<ConnectivityCubit, ConnectivityState>(
       builder: (context, connectivity) => Column(
         children: [
-          if (!connectivity.isOnline) const OfflineBanner(),
+          if (!connectivity.isOnline) const ScreenOfflineBanner(),
           Expanded(
             child: ErrorView(
               message: l10n.errorNoConnection,

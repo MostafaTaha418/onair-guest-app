@@ -120,11 +120,35 @@ final class OfflineBannerFrame extends StatelessWidget {
         child: MediaQuery.removePadding(
           context: context,
           removeTop: offline,
-          child: child,
+          child: _AppStrip(shown: offline, child: child),
         ),
       ),
     ],
   );
+}
+
+/// Tells the screens below whether [OfflineBannerFrame] shows its strip.
+final class _AppStrip extends InheritedWidget {
+  const _AppStrip({required this.shown, required super.child});
+
+  final bool shown;
+
+  @override
+  bool updateShouldNotify(_AppStrip oldWidget) => shown != oldWidget.shown;
+}
+
+/// A screen's own offline strip, for what only the screen knows (a request
+/// that failed while the device reports a connection). It stays out of the
+/// way while the app-wide strip already says it.
+final class ScreenOfflineBanner extends StatelessWidget {
+  const ScreenOfflineBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final shown =
+        context.dependOnInheritedWidgetOfExactType<_AppStrip>()?.shown ?? false;
+    return shown ? const SizedBox.shrink() : const OfflineBanner();
+  }
 }
 
 final class OfflineBanner extends StatelessWidget {

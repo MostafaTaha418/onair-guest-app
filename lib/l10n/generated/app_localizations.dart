@@ -4466,6 +4466,12 @@ abstract class AppLocalizations {
   /// **'خروج'**
   String get accountEndSession;
 
+  /// No description provided for @accountEndSessionOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج من {device}'**
+  String accountEndSessionOn(String device);
+
   /// No description provided for @accountEndOthers.
   ///
   /// In ar, this message translates to:
@@ -4511,7 +4517,7 @@ abstract class AppLocalizations {
   /// No description provided for @prefsMandatory.
   ///
   /// In ar, this message translates to:
-  /// **'إشعارات ضرورية للحجز والدفع ومش بتتقفل'**
+  /// **'إشعارات ضرورية ومش بتتقفل'**
   String get prefsMandatory;
 
   /// No description provided for @prefsMandatoryLabel.

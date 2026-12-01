@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,6 +131,30 @@ void main() {
     }
     await tester.pump();
   }
+
+  testWidgets('the collector label is read in full above the field', (
+    tester,
+  ) async {
+    // The 320 wide screen with large text is in the goldens, with the real
+    // font: the test font is far wider than Cairo.
+    await pumpCash(tester, _booking20);
+
+    final label = find.text(l10n.cashPhoneLabel);
+    expect(label, findsOneWidget);
+    expect(
+      tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+      isFalse,
+    );
+    expect(
+      tester.getRect(label).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(TextField)).top),
+    );
+    // A screen reader still hears the field's name.
+    expect(
+      find.bySemanticsLabel(RegExp(RegExp.escape(l10n.cashPhoneLabel))),
+      findsOneWidget,
+    );
+  });
 
   Future<void> reachCodeStep(WidgetTester tester) async {
     await tester.enterText(find.byType(TextField), '01000000001');

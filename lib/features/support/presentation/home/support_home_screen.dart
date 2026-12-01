@@ -60,7 +60,7 @@ final class _SupportHomeScreenState extends State<SupportHomeScreen> {
           children: [
             if ((state is SupportHomeReady && state.offline) ||
                 (state is SupportHomeEmpty && state.offline))
-              const OfflineBanner(),
+              const ScreenOfflineBanner(),
             Expanded(child: _body(context, state)),
           ],
         ),
@@ -102,10 +102,16 @@ final class _SupportHomeScreenState extends State<SupportHomeScreen> {
           if (items.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: EmptyView(
-                icon: Icons.forum_outlined,
-                message: l10n.supportEmpty,
-              ),
+              // Without a connection nobody knows whether there are cases.
+              child: state is SupportHomeEmpty && state.offline
+                  ? ErrorView(
+                      message: l10n.errorNoConnection,
+                      onRetry: context.read<SupportHomeCubit>().load,
+                    )
+                  : EmptyView(
+                      icon: Icons.forum_outlined,
+                      message: l10n.supportEmpty,
+                    ),
             )
           else ...[
             SliverPadding(

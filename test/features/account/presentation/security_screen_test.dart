@@ -128,6 +128,12 @@ void main() {
     expect(find.byKey(const ValueKey('end-session-other')), findsOneWidget);
   });
 
+  testWidgets("a device's sign-out says which device", (tester) async {
+    await pump(tester, hasPassword: true);
+    expect(find.text('خروج'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^خروج من .+')), findsOneWidget);
+  });
+
   testWidgets(
     'all-others is hidden with one session and actions disable offline',
     (

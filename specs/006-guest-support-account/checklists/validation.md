@@ -36,7 +36,8 @@ TalkBack 17.1 on the phone, Arabic, driven by real swipes with its speech shown 
 listened to the audio): account, security, notification preferences, delete account, support home,
 new case and a case. Controls were reached and said, in an order that follows the screen top to
 bottom and right to left. Locked notification groups say «إلزامي», and their switches are disabled
-to the accessibility tree. Open: «خروج» on a signed-in device does not say which device.
+to the accessibility tree. «خروج» on a signed-in device did not say which device; fixed afterwards
+(finding 8), checked by a widget test, not walked again.
 **VoiceOver on iPhone is open**, so T101 stays open.
 
 ## Case list and photo preparation (T102)
@@ -50,8 +51,12 @@ See [docs/perf/g6-results.md](../../../docs/perf/g6-results.md#support-case-list
 | 1 | The offline strip covered every screen's title and back button | Fixed (`OfflineBannerFrame`, `test/app/offline_banner_test.dart`) |
 | 2 | The case code was cut to «SC-1…» at 1.3× on 320 dp | Fixed |
 | 3 | «Pay the remaining amount» was cut in the header at 1.3× | Fixed |
-| 4 | The cash collector's phone label is cut in English, and in Arabic at 1.3× on 320 dp | Open: the fix moves or shortens the label (project owner) |
-| 5 | Under «أمان الحساب» the locked note speaks of booking and payment notifications | Open: the sentence is set by spec 006 (project owner) |
-| 6 | Support opened offline with nothing loaded says no case was ever opened | Open (project owner) |
-| 7 | Support home and new case show the offline strip twice | Open, minor |
-| 8 | A device's «خروج» button does not name the device to a screen reader | Open, minor |
+| 4 | The cash collector's phone label is cut in English, and in Arabic at 1.3× on 320 dp | Fixed: the label sits above the field, same words (owner) |
+| 5 | Under «أمان الحساب» the locked note speaks of booking and payment notifications | Fixed: «إشعارات ضرورية ومش بتتقفل» (owner) |
+| 6 | Support opened offline with nothing loaded says no case was ever opened | Fixed: «مفيش اتصال بالإنترنت» with a retry |
+| 7 | Support home and new case show the offline strip twice | Fixed (`ScreenOfflineBanner`; also on property, reviews and results) |
+| 8 | A device's «خروج» button does not name the device to a screen reader | Fixed: it says «خروج من» and the device |
+
+Findings 4–8 were fixed on 2026-12-01 after this run, and the English «Not available yet» now reads
+«Not available». They are checked by widget tests and golden images on the PC; the phone still holds
+the build from before them.

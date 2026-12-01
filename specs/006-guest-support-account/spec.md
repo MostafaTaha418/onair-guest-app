@@ -257,8 +257,8 @@ change the password on A and verify the old password stops working.
 
 Under «الإشعارات» in settings, the guest sees notification categories (e.g. reminders, support
 replies, reviews, account security) with switches per channel (إشعارات الجهاز، البريد). Booking and
-money notifications that cannot be turned off are shown locked with «إشعارات ضرورية للحجز والدفع ومش
-بتتقفل». In-app notifications in the notifications center are always kept.
+money notifications that cannot be turned off are shown locked with «إشعارات ضرورية ومش بتتقفل».
+In-app notifications in the notifications center are always kept.
 
 **Why this priority**: Useful for comfort but not needed for any booking or support journey; the
 server already sends mandatory notifications regardless.

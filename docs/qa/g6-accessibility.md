@@ -399,4 +399,5 @@ blurs into gray. These two are checked by their colors instead, and the test nam
 Walked after phase 5 with the same scripted method on account, security, preferences, delete
 account, support home, new case and a case:
 [006 validation](../../specs/006-guest-support-account/checklists/validation.md#talkback-t101-android).
-One open minor finding: a device's «خروج» does not name the device.
+One minor finding, fixed afterwards: a device's «خروج» did not name the device. It now says 
+«خروج من» and the device (`security_screen_test.dart`); not walked again on the phone.

@@ -22,6 +22,7 @@ final class OnAirTextField extends StatefulWidget {
     this.pill = false,
     this.maxLength,
     this.maxLines = 1,
+    this.labelAbove = false,
     this.minLines,
     this.hintMaxLines,
     this.maxLengthEnforcement,
@@ -45,6 +46,10 @@ final class OnAirTextField extends StatefulWidget {
   final bool pill;
   final int? maxLength;
   final int maxLines;
+
+  /// Puts [label] over the field, where it wraps: inside the field a long one
+  /// is cut. It still names the field to a screen reader.
+  final bool labelAbove;
   final int? minLines;
   final int? hintMaxLines;
 
@@ -125,7 +130,8 @@ final class _OnAirTextFieldState extends State<OnAirTextField> {
       ),
       borderSide: BorderSide(color: color),
     );
-    return FilledFieldName(
+    final above = widget.labelAbove ? widget.label : null;
+    final field = FilledFieldName(
       controller: _controller,
       name: widget.pill ? (widget.label ?? widget.hint) : null,
       child: TextField(
@@ -144,7 +150,7 @@ final class _OnAirTextFieldState extends State<OnAirTextField> {
         buildCounter: widget.buildCounter,
         style: context.textStyles.input.copyWith(color: colors.textPrimary),
         decoration: InputDecoration(
-          labelText: widget.pill ? null : widget.label,
+          labelText: widget.pill || above != null ? null : widget.label,
           hintText: widget.pill ? (widget.label ?? widget.hint) : widget.hint,
           hintMaxLines: widget.hintMaxLines,
           floatingLabelBehavior: widget.pill
@@ -172,6 +178,24 @@ final class _OnAirTextFieldState extends State<OnAirTextField> {
           errorStyle: TextStyle(color: colors.errorText),
         ),
       ),
+    );
+    if (above == null) return field;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Read once, as the field's name.
+        ExcludeSemantics(
+          child: Text(
+            above,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.textPrimary),
+          ),
+        ),
+        const SizedBox(height: Dimens.space8),
+        Semantics(label: above, child: field),
+      ],
     );
   }
 }

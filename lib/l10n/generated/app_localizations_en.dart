@@ -166,7 +166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'Notifications';
 
   @override
-  String get notAvailable => 'Not available yet';
+  String get notAvailable => 'Not available';
 
   @override
   String get searchEmpty => 'Start looking for your next stay.';
@@ -2539,6 +2539,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountEndSession => 'Sign out';
 
   @override
+  String accountEndSessionOn(String device) {
+    return 'Sign out of $device';
+  }
+
+  @override
   String get accountEndOthers => 'Sign out of all other devices';
 
   @override
@@ -2562,8 +2567,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefsEmail => 'Email';
 
   @override
-  String get prefsMandatory =>
-      'Essential booking and payment notifications can\'t be turned off';
+  String get prefsMandatory => 'Essential notifications can\'t be turned off';
 
   @override
   String get prefsMandatoryLabel => 'Required';

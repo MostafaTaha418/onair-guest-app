@@ -258,6 +258,7 @@ final class _PhoneStep extends StatelessWidget {
                 OnAirTextField(
                   controller: controller,
                   label: l10n.cashPhoneLabel,
+                  labelAbove: true,
                   hint: l10n.cashPhoneHint,
                   keyboardType: TextInputType.phone,
                   errorText: state.phoneError ? l10n.cashPhoneInvalid : null,

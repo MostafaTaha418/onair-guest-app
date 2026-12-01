@@ -225,7 +225,11 @@ final class _SessionRow extends StatelessWidget {
                   : TextButton(
                       key: ValueKey('end-session-${session.id}'),
                       onPressed: enabled ? onEnd : null,
-                      child: Text(l10n.accountEndSession),
+                      // A screen reader hears which device this ends.
+                      child: Text(
+                        l10n.accountEndSession,
+                        semanticsLabel: l10n.accountEndSessionOn(label),
+                      ),
                     ),
           ],
         ),

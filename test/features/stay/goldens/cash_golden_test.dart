@@ -205,6 +205,30 @@ void main() {
       );
     }
   }
+  // The narrowest screen with large text: the collector label wraps.
+  for (final (name, mode) in [
+    ('light_RTL_320_1_3x', ThemeMode.light),
+    ('dark_RTL_320_1_3x', ThemeMode.dark),
+  ]) {
+    unawaited(
+      goldenTest(
+        'cash phone — $name',
+        fileName: 'cash_phone_$name',
+        constraints: const BoxConstraints(maxWidth: 360, maxHeight: 1200),
+        pumpBeforeTest: _pumpUntilSettled,
+        builder: () => GoldenTestScenario(
+          name: name,
+          child: _theme(
+            mode,
+            1.3,
+            320,
+            1100,
+            _confirmChild(bookingId: _booking20),
+          ),
+        ),
+      ),
+    );
+  }
   unawaited(
     goldenTest(
       'cash phone — light_LTR_en',

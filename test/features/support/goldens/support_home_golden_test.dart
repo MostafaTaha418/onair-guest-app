@@ -62,6 +62,7 @@ void main() {
 
   final states = <(String, SupportHomeState)>[
     ('empty', const SupportHomeEmpty()),
+    ('offline_empty', const SupportHomeEmpty(offline: true)),
     (
       'list',
       SupportHomeReady(items: [open, finished], nextCursor: null),

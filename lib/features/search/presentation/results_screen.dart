@@ -413,7 +413,7 @@ final class OfflineBannerVisibility extends StatelessWidget {
       BlocBuilder<ConnectivityCubit, ConnectivityState>(
         builder: (context, connectivity) => connectivity.isOnline
             ? const SizedBox.shrink()
-            : const OfflineBanner(),
+            : const ScreenOfflineBanner(),
       );
 }
 

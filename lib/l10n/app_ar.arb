@@ -1354,6 +1354,12 @@
   },
   "accountUnknownDevice": "جهاز",
   "accountEndSession": "خروج",
+  "accountEndSessionOn": "خروج من {device}",
+  "@accountEndSessionOn": {
+    "placeholders": {
+      "device": {"type": "String"}
+    }
+  },
   "accountEndOthers": "تسجيل الخروج من كل الأجهزة التانية",
   "accountEndOthersConfirm": "هتخرج من كل الأجهزة ما عدا الجهاز ده",
   "accountSessionIsCurrent": "ده الجهاز اللي معاك. استخدم «تسجيل الخروج»",
@@ -1361,7 +1367,7 @@
   "prefsOpenSettings": "افتح الإعدادات",
   "prefsPush": "إشعارات الجهاز",
   "prefsEmail": "البريد",
-  "prefsMandatory": "إشعارات ضرورية للحجز والدفع ومش بتتقفل",
+  "prefsMandatory": "إشعارات ضرورية ومش بتتقفل",
   "prefsMandatoryLabel": "إلزامي",
   "prefsSaveFailed": "مقدرناش نحفظ التغيير",
   "prefsUnavailable": "إعدادات الإشعارات مش متاحة دلوقتي. جرّب تاني بعد شوية",

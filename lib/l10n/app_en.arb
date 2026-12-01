@@ -69,7 +69,7 @@
     }
   },
   "notifications": "Notifications",
-  "notAvailable": "Not available yet",
+  "notAvailable": "Not available",
   "searchEmpty": "Start looking for your next stay.",
   "bookingsEmpty": "Your bookings will appear here.",
   "favoritesEmpty": "Your saved places will appear here.",
@@ -1061,6 +1061,12 @@
   },
   "accountUnknownDevice": "Device",
   "accountEndSession": "Sign out",
+  "accountEndSessionOn": "Sign out of {device}",
+  "@accountEndSessionOn": {
+    "placeholders": {
+      "device": {"type": "String"}
+    }
+  },
   "accountEndOthers": "Sign out of all other devices",
   "accountEndOthersConfirm": "You'll be signed out everywhere except this device",
   "accountSessionIsCurrent": "This is your current device. Use \"Sign out\"",
@@ -1068,7 +1074,7 @@
   "prefsOpenSettings": "Open settings",
   "prefsPush": "Device notifications",
   "prefsEmail": "Email",
-  "prefsMandatory": "Essential booking and payment notifications can't be turned off",
+  "prefsMandatory": "Essential notifications can't be turned off",
   "prefsMandatoryLabel": "Required",
   "prefsSaveFailed": "Couldn't save the change",
   "prefsUnavailable": "Notification settings aren't available right now. Try again shortly",

@@ -31,7 +31,10 @@ void main() {
 
   tearDown(() => connectivity.dispose());
 
-  Future<SupportHomeCubit> pump(WidgetTester tester) async {
+  Future<SupportHomeCubit> pump(
+    WidgetTester tester, {
+    bool underAppStrip = false,
+  }) async {
     final connectivityCubit = connectivity.createCubit();
     final cubit = SupportHomeCubit(
       repository: repository,
@@ -49,6 +52,10 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           theme: OnAirTheme.light,
+          builder: underAppStrip
+              ? (context, child) =>
+                    OfflineBannerFrame(offline: true, child: child!)
+              : null,
           home: const SupportHomeScreen(),
         ),
       ),
@@ -111,5 +118,39 @@ void main() {
     await tester.pump();
     expect(find.byType(OfflineBanner), findsOneWidget);
     expect(find.textContaining('SC-1042'), findsOneWidget);
+  });
+
+  testWidgets('offline with nothing loaded offers a retry, not «no cases»', (
+    tester,
+  ) async {
+    repository.pages.add(
+      CasePage(items: [sampleSupportCase()], nextCursor: null),
+    );
+    final cubit = await pump(tester);
+    connectivity.goOffline();
+    await tester.pump();
+    await cubit.load();
+    await tester.pump();
+
+    expect(find.text(l10n.supportEmpty), findsNothing);
+    expect(find.text(l10n.retry), findsOneWidget);
+    // The questions stay one tap away without a connection.
+    expect(find.text(l10n.supportFaq), findsOneWidget);
+
+    connectivity.goOnline();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SC-1042'), findsOneWidget);
+    expect(find.text(l10n.retry), findsNothing);
+  });
+
+  testWidgets('the app-wide offline strip is not repeated', (tester) async {
+    repository.pages.add(
+      CasePage(items: [sampleSupportCase()], nextCursor: null),
+    );
+    final cubit = await pump(tester, underAppStrip: true);
+    await cubit.load();
+    connectivity.goOffline();
+    await tester.pump();
+    expect(find.byType(OfflineBanner), findsOneWidget);
   });
 }

@@ -14,7 +14,7 @@ test opened 36 screens in six variants (AR light, AR dark, EN light, EN dark at 
 | 1. Deposit-only confirmed booking details | Pass | Pass | Pass | Pass | Walk |
 | 2. Pay remaining online succeeds | Pass | Pass | Pass | Pass | Journey and walk; the English title was cut at 1.3× and is fixed |
 | 3. Failed remaining payment and fast double tap | Screen | Screen | Screen | Screen | Screens seen; failure and double tap: Host only |
-| 4. Cash phone validation and authorization | Pass | Pass | **Fail** | **Fail** | Journey: wrong, unauthorized and valid phone. The field label is cut in English, and in Arabic at 1.3× on 320 dp (open) |
+| 4. Cash phone validation and authorization | Pass | Pass | **Fail** | **Fail** | Journey: wrong, unauthorized and valid phone. The field label was cut in English, and in Arabic at 1.3× on 320 dp; fixed afterwards, to be seen again on a device |
 | 5. Cash OTP, resend, receipt, offline receipt | Not seen | Pass | Not seen | Not seen | Journey: wrong code, right code, receipt reopened. Resend and offline receipt: Host only |
 | 6. Collector-recorded cash notification | Not seen | Partial | Not seen | Not seen | Journey opens the collector entry from the booking; the notification tap is Host only |
 | 7. Check-in acknowledgement | Pass | Pass | Pass | Pass | Journey and walk |
@@ -25,11 +25,12 @@ test opened 36 screens in six variants (AR light, AR dark, EN light, EN dark at 
 | 12. Damage claim and dispute validation | Pass | Pass | Pass | Pass | Journey and walk (mock photos are plain squares) |
 | 13. Accept, decline and expire replacement offer | Pass | Pass | Pass | Pass | Journey accepts; the walk shows the expired offer. Decline: Host only |
 | 14. Offline cached details | Pass | Pass | Pass | Pass | Walk with the connection cut inside the app. The offline strip covered the header; fixed |
-| 15. Cross-guest cancellation and claim links | Pass | Pass | Pass | Pass | Walk: a neutral «غير متاح حاليًا» (English reads "Not available yet") |
-| 16. Visual pass, 320 dp and tablet | Pass | Pass | Pass | **Fail** | Walk; the cash label (4) is the open item. The receipt and code steps were not in the walk |
+| 15. Cross-guest cancellation and claim links | Pass | Pass | Pass | Pass | Walk: a neutral «غير متاح حاليًا» (English read "Not available yet"; "Not available" since this run) |
+| 16. Visual pass, 320 dp and tablet | Pass | Pass | Pass | **Fail** | Walk; the cash label (4) failed, fixed afterwards. The receipt and code steps were not in the walk |
 
 Open before T095 is done: scenarios 3, 5 (resend, offline receipt), 6 (notification tap) and 13
-(decline) on a device, and the cash label.
+(decline) on a device, and the cash label (4, 16): it now sits above the field, checked on the PC at
+320 dp and 1.3× (`cash_phone_*_320_1_3x` goldens), not yet on a device.
 
 ## Run of 2026-11-06
 

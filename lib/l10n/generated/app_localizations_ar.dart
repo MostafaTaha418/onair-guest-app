@@ -2530,6 +2530,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountEndSession => 'خروج';
 
   @override
+  String accountEndSessionOn(String device) {
+    return 'خروج من $device';
+  }
+
+  @override
   String get accountEndOthers => 'تسجيل الخروج من كل الأجهزة التانية';
 
   @override
@@ -2552,7 +2557,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prefsEmail => 'البريد';
 
   @override
-  String get prefsMandatory => 'إشعارات ضرورية للحجز والدفع ومش بتتقفل';
+  String get prefsMandatory => 'إشعارات ضرورية ومش بتتقفل';
 
   @override
   String get prefsMandatoryLabel => 'إلزامي';
