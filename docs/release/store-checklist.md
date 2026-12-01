@@ -21,7 +21,7 @@ scheduled for later; `Blocked` names what it waits on from
 | 10 | In-app privacy link opens the listing's URL | app | Blocked (P8) | App side done, see [below](#privacy-policy-url) |
 | 11 | Account deletion works | backend | Blocked (006 U5) | S4 in `docs/security/g6-review.md`: the server functions are missing |
 | 12 | Account deletion web link for Play | owner / web | Open | Not covered by P1–P8 ([data-safety.md](data-safety.md#open-items) D1) |
-| 13 | Data inventory | app | Open | [data-inventory.md](data-inventory.md) written from the code; the signed-in network capture is missing (I1) |
+| 13 | Data inventory | app | Done | [data-inventory.md](data-inventory.md), from the code and the [signed-in network capture](data-inventory.md#network-capture-2026-12-01) of 2026-12-01 |
 | 14 | Data safety answers match the inventory | app | Done | `tool/check_privacy_disclosures.py`, also in `ci.yml`. Owner decided I2, I3 and D3 on 2026-12-01 |
 | 15 | Data safety entered in Play Console | store accounts | Blocked (P7) | |
 | 16 | App Privacy entered in App Store Connect | store accounts | Blocked (P7) | Enter the types and linked flags of `PrivacyInfo.xcprivacy` |

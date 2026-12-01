@@ -18,3 +18,18 @@ The security review (`docs/security/g6-review.md`) marks dependent rows `blocked
 
 When an item lands, record the date and the evidence in the review doc, then rerun the dependent
 quickstart section.
+
+## Server parts missing on Staging (checked 2026-12-01)
+
+Every server function and route the app calls was compared with Staging. These do not work yet, and P1
+needs them too:
+
+| Missing | Guest feature | Spec delta |
+|---|---|---|
+| `guest_preview_cancellation`, `guest_cancel_booking` | Cancellation and refund | 004 |
+| `guest_start_cash_confirmation`, `guest_confirm_cash_payment` | Cash payment | 004 |
+| `guest_get_damage_claim`, `guest_respond_damage_claim` | Damage claim | 004 |
+| `guest_respond_replacement_offer` | Replacement offer | 004 |
+| `common_request_account_deletion`, `common_confirm_account_deletion` | Account deletion | 006 U5 |
+| `common_update_profile` accepting either parameter alone (Staging requires name and language together) | Change name, language of emails and push | 006 U7 |
+| `POST /v1/account/password` (404) | Change password | 006 U8 |

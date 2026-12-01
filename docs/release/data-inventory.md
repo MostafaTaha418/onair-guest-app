@@ -5,9 +5,9 @@ source for [data-safety.md](data-safety.md) and `ios/Runner/PrivacyInfo.xcprivac
 `python tool/check_privacy_disclosures.py` fails when the three disagree. A change to what the app
 sends changes all three in the same commit.
 
-Basis: the app code read on 2026-12-01, and the `onair-backend` checkout (`develop`, `4416ee5`) where a
-row says what the server keeps. **No signed-in network capture of the Staging journey has been taken
-yet** (see [Open items](#open-items)).
+Basis: the app code read on 2026-12-01, the `onair-backend` checkout (`develop`, `4416ee5`) where a
+row says what the server keeps, and a [network capture](#network-capture-2026-12-01) of the signed-in
+Staging journey.
 
 ## How to read the table
 
@@ -32,7 +32,7 @@ yet** (see [Open items](#open-items)).
 | Account ID and session | Account management; App functionality | Supabase Auth; the session token goes with every signed-in request | device secure storage; backend | OnAir backend | yes | no | Personal info / User IDs | UserID |
 | Password | Account management | Email sign-up, sign-in, recovery and change. Not asked for Google or Apple sign-in. The app never stores it | backend (hashed by the auth service) | OnAir backend | yes | yes | Personal info / Other info | OtherDataTypes |
 | Language and accepted terms version | Account management; App functionality | Sign-up, profile, device registration (`locale`, `accepted_terms_version`) | device prefs (language); backend | OnAir backend | yes | no | Personal info / Other info | OtherDataTypes |
-| App version, OS version and device model | Account management; Fraud prevention / security | `User-Agent` header (`UserAgentBuilder`); shown to the guest in the active sessions list | backend (sessions, request logs) | OnAir backend | yes | no | Personal info / Other info | OtherDataTypes |
+| App version, OS version and device model | Account management; Fraud prevention / security | `User-Agent` header (`UserAgentBuilder`), shown to the guest in the active sessions list; the Supabase client's `x-client-info` header, which adds the OS build string | backend (sessions, request logs) | OnAir backend | yes | no | Personal info / Other info | OtherDataTypes |
 | Bookings, payment references and receipts | App functionality | Quote, payment start, remaining payment, cash confirmation (`SupabaseBookingFlowRepository`, `SupabaseStayRepository`). Card data is typed on Kashier's page in the system browser and never reaches the app | backend; device cache (offline copy) | OnAir backend; Kashier (in browser) | yes | no | Financial info / Purchase history | PurchaseHistory |
 | Search criteria | App functionality | Destination text, dates, guests and filters (`SupabaseListingsRepository`). The search functions are read-only, so they store nothing | device prefs (last search) | OnAir backend | yes | no | App activity / In-app search history | SearchHistory |
 | Support messages | App functionality | New case and replies (`SupabaseSupportRepository`) | backend | OnAir backend | yes | yes | Messages / Other in-app messages | CustomerSupport |
@@ -91,16 +91,55 @@ The owner's statement (2026-12-01), to be replaced by a full policy later:
 - The name of the person who booked stays recorded on the booking although the account is deleted.
 - A dedicated policy for this gets its own full plan and implementation later.
 
+## Network capture (2026-12-01)
+
+Two walks by the project owner on the Infinix Note 50s, with a profile build of `staging` against the
+Staging backend, recorded through the Dart VM service. Only hosts, masked paths, header names and body
+field names were kept.
+
+**Hosts**: the Staging Supabase project (auth, REST, RPC, Realtime socket) and `api.on-air.website`
+(payment start, upload signing and upload, file link and download, code sending). The only other
+requests were to `cdn.mock.onair.test`, from a Home cache an earlier mock build had left on the phone.
+Listing photos came from the on-device image cache, so no image host was recorded.
+
+**Rows seen on the wire**: email and password (sign-in); account ID and session; guest phone number
+(phone change); name (profile update, refused, see below); language; app version, OS version and device
+model; search criteria; booking and payment references (quote, payment start, a test payment); support
+messages (new case and reply); photos (**JPEG without EXIF**); PDF; favorites and notification
+settings; push token and platform; device identifier (`X-Device-Id`, on `POST /v1/otp/send` only). No
+personal field outside the table was found.
+
+**Not covered**:
+
+- Sign-up, Google sign-in, reviews, check-in and check-out confirmation, and everything whose server
+  part is missing (cash collector's phone, cancellation, damage claim, replacement offer).
+- The App Check token: Play Integrity refuses a sideloaded build, so the code send was refused
+  (`APP_ATTESTATION_FAILED`) and carried no token.
+- Traffic of the native Firebase libraries (push, installations, crash reports, App Check), the Kashier
+  page in the browser, and the Realtime socket's messages.
+
+**Found during the walks** (not disclosure issues):
+
+| Finding | Where it is fixed |
+|---|---|
+| Changing the name fails: Staging's `common_update_profile` needs the name and the language together, and the app sends one of them (006 U7, partial update). The language sync fails the same way | backend |
+| `POST /v1/account/password` answers 404 (006 U8), so changing the password cannot work. Found by calling the route, not on the walk | backend |
+| The app asks for bookings and the unread count while signed out, and gets 401 | app |
+
+A tool note for the next capture: an app started paused holds **every** isolate. The first walk left the
+JSON decoder paused, so replies over 10,000 bytes never arrived and Home, search and notifications
+seemed broken. The second walk released all isolates and showed none of that.
+
 ## Open items
 
 | # | Item | Owner |
 |---|---|---|
-| I1 | Take a network capture of the signed-in Staging journey and compare every host and field with this table. It needs a guest to sign in on the test phone | team, with the owner |
 | I4 | Write the deletion and retention policy ([above](#after-account-deletion), Guest Plan §19 item 7). The app's text (`deleteWhatStays`), Guest Plan §6.17 and the 006 backend contract still say kept records carry no personal data, so they change with it, and before the server deletion is built | project owner / legal |
 
 ## Closed items
 
-| # | Decision (project owner, 2026-12-01) |
+| # | Outcome (2026-12-01) |
 |---|---|
+| I1 | The network capture was taken and compared (above); its gaps are listed there |
 | I2 | The Crashlytics rows are declared linked |
 | I3 | The password stays under "Other info" / "Other data", the closest type either store offers |

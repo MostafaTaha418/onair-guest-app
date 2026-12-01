@@ -214,13 +214,16 @@ audit passes, the reviewer account reaches the main screens and is refused at pa
 
 ### Implementation for User Story 5
 
-- [ ] T056 [US5] Write `docs/release/data-inventory.md` from the code and a staging network capture. Add one DataInventoryEntry per data type (data-model.md fields: `dataType`, `purpose`, `source`, `storedWhere`, `sentTo`, `linkedToGuest`, `optional`, `dataSafetyRef`, `privacyManifestRef`). Cover at least: name, email, phone (sent to Meta/WhatsApp via the backend for the code), the account ID, booking and payment references (Kashier in the browser, no card data in the app), support messages and attachments (photos with EXIF stripped, PDFs), review text, favorites, the push token, the hashed device ID (fraud prevention only), the App Check token, crash data and diagnostics (Crashlytics, not linked to the guest, optional via the switch), language and theme preferences, and **no location and no advertising ID** (FR-028, FR-029).
+- [X] T056 [US5] Write `docs/release/data-inventory.md` from the code and a staging network capture. Add one DataInventoryEntry per data type (data-model.md fields: `dataType`, `purpose`, `source`, `storedWhere`, `sentTo`, `linkedToGuest`, `optional`, `dataSafetyRef`, `privacyManifestRef`). Cover at least: name, email, phone (sent to Meta/WhatsApp via the backend for the code), the account ID, booking and payment references (Kashier in the browser, no card data in the app), support messages and attachments (photos with EXIF stripped, PDFs), review text, favorites, the push token, the hashed device ID (fraud prevention only), the App Check token, crash data and diagnostics (Crashlytics, not linked to the guest, optional via the switch), language and theme preferences, and **no location and no advertising ID** (FR-028, FR-029).
   *Written 2026-12-01 from the code*. Open: the signed-in Staging network capture, which needs a guest to
   sign in on the test phone (`data-inventory.md` I1).
   *Amended 2026-12-01 (owner)*: crash data and diagnostics are declared **linked** to the guest, because
   `booking_id`/`request_id` can be matched in the backend. The switch's hint («accountCrashReportsHint»,
   T030) now says so: «بتساعدنا نصلّح المشاكل، وممكن تتربط بحجزك» / "Helps us fix problems. May be linked
   to a booking".
+  *Capture done 2026-12-01*: two walks on the Infinix Note 50s; no personal field outside the table.
+  Its gaps (native Firebase traffic, App Check token, journeys without a server part) are listed in the
+  document.
 - [X] T057 [US5] Write `docs/release/data-safety.md` as the Google Play Data safety answers, derived line by line from T056, with the "data is encrypted in transit" and "users can request deletion (in-app account deletion)" answers. (depends on T056)
   *Done 2026-12-01*: not entered in Play Console. The deletion answer is true only after 006 U5, and Play
   also asks for a deletion web link that no task or P-item covers (`data-safety.md` D1-D3).
@@ -249,7 +252,8 @@ audit passes, the reviewer account reaches the main screens and is refused at pa
   *Blocked 2026-12-01* on **P5** and a Production build; the steps and result table are in the checklist.
 
 **Checkpoint**: everything needed for testing-track review is ready. Only the P-items are left.
-*Not yet*: besides the P-items, T056 (network capture), T060 (owner input) and T061 (screenshots) are open.
+*Not yet*: besides the P-items, T060 (owner input) and T061 (screenshots) are open, both deferred by
+the owner on 2026-12-01.
 
 ---
 
