@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:on_air/core/config/app_config.dart';
 import 'package:on_air/core/config/app_config_repository.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
@@ -77,7 +78,7 @@ Future<void> showSupportNumberSheet(BuildContext context, String phone) {
                     SnackBar(content: Text(l10n.supportCallCopied)),
                   );
               },
-              icon: const Icon(Icons.copy_rounded),
+              icon: const Icon(AppIcons.copy),
               label: Text(l10n.supportCallCopied),
             ),
           ],
@@ -152,7 +153,7 @@ final class _CallSupportButtonState extends State<CallSupportButton> {
             padding: const EdgeInsetsDirectional.all(Dimens.space16),
             child: Row(
               children: [
-                const Icon(Icons.support_agent),
+                const Icon(AppIcons.supportAgent),
                 const SizedBox(width: Dimens.space12),
                 Expanded(
                   child: Column(
@@ -179,7 +180,7 @@ final class _CallSupportButtonState extends State<CallSupportButton> {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right,
+                  AppIcons.chevronForward,
                   textDirection: Directionality.of(context),
                 ),
               ],

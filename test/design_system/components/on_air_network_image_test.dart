@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/images/image_variants.dart';
 import 'package:on_air/design_system/components/on_air_network_image.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 
 void main() {
@@ -34,7 +35,7 @@ void main() {
     expect(find.byType(CachedNetworkImage), findsNothing);
     expect(find.byType(ColoredBox), findsWidgets);
     expect(
-      find.byIcon(Icons.image_not_supported_outlined),
+      find.byIcon(AppIcons.imageNotSupportedOutlined),
       findsNothing,
     );
   });

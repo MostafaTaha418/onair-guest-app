@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -114,7 +115,7 @@ final class MessageBubble extends StatelessWidget {
                   child: InkWell(
                     onTap: onRetry,
                     child: Icon(
-                      Icons.refresh,
+                      AppIcons.refresh,
                       size: 18,
                       color: foreground,
                     ),
@@ -142,7 +143,7 @@ final class MessageBubble extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.support_agent,
+                  AppIcons.supportAgent,
                   size: 17,
                   color: dark ? colors['textAccent'] : colors.primary,
                 ),

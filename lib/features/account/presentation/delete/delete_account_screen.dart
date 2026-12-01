@@ -143,7 +143,7 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             padding: const EdgeInsetsDirectional.all(Dimens.screenSide),
             children: [
               Icon(
-                Icons.delete_forever_outlined,
+                AppIcons.deleteForever,
                 size: 56,
                 color: colors.errorText,
               ),
@@ -215,7 +215,7 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       padding: const EdgeInsetsDirectional.all(Dimens.screenSide),
       children: [
         NoticeCard(
-          icon: Icons.block_outlined,
+          icon: AppIcons.blocked,
           message: l10n.deleteBlockedTitle,
         ),
         const SizedBox(height: Dimens.space16),
@@ -223,10 +223,10 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           Card(
             margin: EdgeInsets.zero,
             child: ListTile(
-              leading: const Icon(Icons.lock_outline),
+              leading: const Icon(AppIcons.lockOutlineRounded),
               title: Text(_blockerLabel(l10n, blocker)),
               trailing: Icon(
-                Icons.chevron_right,
+                AppIcons.chevronForward,
                 textDirection: Directionality.of(context),
               ),
               onTap: blocker.id.isEmpty

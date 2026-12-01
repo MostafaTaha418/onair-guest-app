@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:on_air/app/settings/app_settings_cubit.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -164,7 +165,7 @@ Widget _radio({
   return ListTile(
     contentPadding: EdgeInsets.zero,
     leading: Icon(
-      selected ? Icons.radio_button_checked : Icons.radio_button_off,
+      selected ? AppIcons.radioChecked : AppIcons.radioButtonUnchecked,
       color: selected ? colors.primary : colors['textMuted'],
     ),
     title: Text(label),

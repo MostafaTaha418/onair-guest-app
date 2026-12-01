@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -41,32 +42,32 @@ final class CaseStatusChip extends StatelessWidget {
       SupportCaseStatus.open => (
         l10n.supportStatusOpen,
         StatusTone.pending,
-        Icons.mark_chat_unread_outlined,
+        AppIcons.chatUnread,
       ),
       SupportCaseStatus.inProgress => (
         l10n.supportStatusInProgress,
         StatusTone.badge,
-        Icons.sync,
+        AppIcons.sync,
       ),
       SupportCaseStatus.waitingUser => (
         l10n.supportStatusWaitingUser,
         StatusTone.warning,
-        Icons.reply_outlined,
+        AppIcons.reply,
       ),
       SupportCaseStatus.resolved => (
         l10n.supportStatusResolved,
         StatusTone.success,
-        Icons.check_circle_outline,
+        AppIcons.checkCircleOutline,
       ),
       SupportCaseStatus.closed => (
         l10n.supportStatusClosed,
         StatusTone.cancelled,
-        Icons.lock_outline,
+        AppIcons.lockOutlineRounded,
       ),
       SupportCaseStatus.unknown => (
         l10n.supportStatusUnknown,
         StatusTone.cancelled,
-        Icons.help_outline,
+        AppIcons.helpOutline,
       ),
     };
     return StatusChip(label: label, tone: tone, icon: icon);

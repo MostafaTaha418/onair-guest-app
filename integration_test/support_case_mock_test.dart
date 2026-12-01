@@ -8,6 +8,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:on_air/core/files/attachment_picker.dart';
 import 'package:on_air/design_system/components/attachment_tile.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/features/support/data/mock_support_server.dart';
 import 'package:on_air/features/support/domain/support_case.dart';
 import 'package:on_air/features/support/presentation/case/case_details_screen.dart';
@@ -187,7 +188,7 @@ void main() {
     await tester.pump();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pump();
-    await tapVisible(tester, find.byIcon(Icons.send_rounded));
+    await tapVisible(tester, find.byIcon(AppIcons.send));
     await pumpUntilFound(tester, find.text(l10n.supportStatusOpen));
 
     // 8. Closing it offers «افتح حالة جديدة», pre-linking the booking.

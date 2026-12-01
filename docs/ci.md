@@ -23,7 +23,7 @@ Six jobs (the device jobs start after `format & analyze`); every one of them mus
 
 | Check name | What it runs |
 |---|---|
-| `format & analyze` | `flutter pub get`, `dart format --set-exit-if-changed .`, `flutter analyze` (very_good_analysis, zero warnings), `tool/check_hardcoded_styles.sh` (no hard-coded colors/font sizes outside the design system) |
+| `format & analyze` | `flutter pub get`, `dart format --set-exit-if-changed .`, `flutter analyze` (very_good_analysis, zero warnings), `tool/check_hardcoded_styles.sh` (no hard-coded colors/font sizes outside the design system, no Material `Icons.*` in `lib/`) |
 | `generated code up to date` | Re-runs all codegen (`build_runner`, `flutter gen-l10n`, `swagger_parser`) and fails if any tracked file changes — generated code must be committed, never edited by hand (Constitution VII) |
 | `unit, widget & golden tests` | `flutter test` (unit + widget + goldens), Python CI security-helper tests, and `tool/check_privacy_disclosures.py` (the data inventory, Data safety answers and iOS privacy manifest declare the same data types). Uses `windows-2025`, matching the existing reference images, which preserve real Cairo text (`obscureText: false`). The Alchemist `ci` folder name does not make these text-rendering baselines cross-platform. Failed image comparisons are uploaded as artifacts. |
 | `secret scan (gitleaks)` | gitleaks over the full git history with `.gitleaks.toml` |

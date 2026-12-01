@@ -90,7 +90,7 @@ Supabase/Node/Firebase projects.
 flutter test                      # unit + widget + golden (alchemist CI mode)
 dart format --set-exit-if-changed .
 flutter analyze                   # very_good_analysis, zero warnings
-bash tool/check_hardcoded_styles.sh   # no hard-coded colors/sizes outside the design system
+bash tool/check_hardcoded_styles.sh   # no hard-coded colors/sizes outside the design system, no Material Icons.*
 ```
 
 Golden baselines are renderer-specific (Cairo text); CI runs on Windows and the committed

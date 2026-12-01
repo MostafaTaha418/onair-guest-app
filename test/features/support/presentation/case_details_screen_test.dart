@@ -17,6 +17,7 @@ import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/design_system/components/message_bubble.dart'
     hide MessageAuthor, MessageSendState;
 import 'package:on_air/design_system/components/state_views.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/features/support/data/mock_support_server.dart';
 import 'package:on_air/features/support/domain/support_case.dart';
@@ -231,7 +232,7 @@ void main() {
 
       final top = size.height - keyboard;
       expect(
-        tester.getRect(find.byIcon(Icons.send_rounded)).bottom,
+        tester.getRect(find.byIcon(AppIcons.send)).bottom,
         lessThanOrEqualTo(top),
       );
       expect(

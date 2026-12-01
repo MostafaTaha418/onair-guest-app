@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/files/attachment_picker.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/features/support/domain/attachment_draft.dart';
 import 'package:on_air/features/support/presentation/widgets/attachment_strip.dart';
@@ -265,7 +266,7 @@ void main() {
       await pick(tester);
       expect(changes.last, hasLength(1));
 
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byIcon(AppIcons.close));
       await tester.pump();
       expect(changes.last, isEmpty);
 
@@ -298,7 +299,7 @@ void main() {
       expect(changes.last, hasLength(1));
       expect(compressor.compressCalls, 1);
 
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byIcon(AppIcons.close));
       await tester.pump();
       expect(changes.last, isEmpty);
 
@@ -390,7 +391,7 @@ void main() {
     put.failAfterGate = false;
     put.gates.add(retried);
     await tester.runAsync(() async {
-      await tester.tap(find.byIcon(Icons.refresh));
+      await tester.tap(find.byIcon(AppIcons.refresh));
       await tester.pump();
       await settle();
     });

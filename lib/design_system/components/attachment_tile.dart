@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -69,8 +70,8 @@ final class AttachmentTile extends StatelessWidget {
                   Center(
                     child: Icon(
                       kind == AttachmentTileKind.pdf
-                          ? Icons.picture_as_pdf_outlined
-                          : Icons.image_outlined,
+                          ? AppIcons.document
+                          : AppIcons.imageOutlined,
                       color: colors.primary,
                       size: 30,
                     ),
@@ -142,7 +143,10 @@ final class AttachmentTile extends StatelessWidget {
                       child: InkWell(
                         onTap: onRetry,
                         child: Center(
-                          child: Icon(Icons.refresh, color: colors.errorText),
+                          child: Icon(
+                            AppIcons.refresh,
+                            color: colors.errorText,
+                          ),
                         ),
                       ),
                     ),
@@ -169,7 +173,7 @@ final class AttachmentTile extends StatelessWidget {
                                 padding: EdgeInsetsDirectional.all(
                                   Dimens.space4,
                                 ),
-                                child: Icon(Icons.close, size: 16),
+                                child: Icon(AppIcons.close, size: 16),
                               ),
                             ),
                           ),

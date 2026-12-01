@@ -8,6 +8,7 @@ import 'package:on_air/core/errors/error_message.dart';
 import 'package:on_air/design_system/components/notice_card.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
 import 'package:on_air/design_system/components/on_air_text_field.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/account/presentation/security/change_password_cubit.dart';
 import 'package:on_air/features/auth/presentation/widgets/password_strength_hint.dart';
@@ -145,7 +146,7 @@ final class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               if (state.error case final error?) ...[
                 const SizedBox(height: Dimens.space16),
                 NoticeCard(
-                  icon: Icons.error_outline,
+                  icon: AppIcons.errorOutline,
                   message: rateLimited
                       ? l10n.authRateLimited(_waitText(rateLimitRemaining))
                       : apiErrorMessage(error, l10n),
@@ -193,7 +194,7 @@ final class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     suffix: IconButton(
       onPressed: enabled ? onToggle : null,
       icon: Icon(
-        visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+        visible ? AppIcons.visibilityOff : AppIcons.visibility,
       ),
     ),
   );

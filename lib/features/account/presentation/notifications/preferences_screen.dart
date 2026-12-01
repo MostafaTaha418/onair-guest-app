@@ -8,6 +8,7 @@ import 'package:on_air/design_system/components/info_banner.dart';
 import 'package:on_air/design_system/components/settings_row.dart';
 import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/account/domain/notification_preference.dart';
@@ -58,7 +59,7 @@ final class PreferencesScreen extends StatelessWidget {
                 message: l10n.prefsDeviceBlocked,
                 actionLabel: l10n.prefsOpenSettings,
                 tone: StatusTone.warning,
-                icon: Icons.notifications_off_outlined,
+                icon: AppIcons.notificationsOffOutlined,
                 onAction: () => unawaited(
                   context.read<PushPermissionCoordinator>().enableFromNotice(),
                 ),
@@ -70,7 +71,7 @@ final class PreferencesScreen extends StatelessWidget {
                 message: l10n.prefsSaveFailed,
                 actionLabel: l10n.retry,
                 tone: StatusTone.rejected,
-                icon: Icons.sync_problem_outlined,
+                icon: AppIcons.syncProblem,
                 onAction: () => unawaited(
                   context.read<PreferencesCubit>().retryFailure(),
                 ),
@@ -126,7 +127,7 @@ final class _PreferenceGroup extends StatelessWidget {
               child: ExcludeSemantics(
                 child: Row(
                   children: [
-                    const Icon(Icons.lock_outline, size: 18),
+                    const Icon(AppIcons.lockOutlineRounded, size: 18),
                     const SizedBox(width: Dimens.space8),
                     Expanded(child: Text(l10n.prefsMandatory)),
                   ],
@@ -151,8 +152,8 @@ final class _PreferenceGroup extends StatelessWidget {
         : l10n.prefsEmail;
     return SettingsRow(
       icon: channel == NotificationChannel.push
-          ? Icons.notifications_outlined
-          : Icons.email_outlined,
+          ? AppIcons.notificationsOutlined
+          : AppIcons.mailOutlineRounded,
       title: title,
       enabled: enabled,
       locked: preference.isMandatory,

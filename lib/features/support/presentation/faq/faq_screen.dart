@@ -9,6 +9,7 @@ import 'package:on_air/design_system/components/on_air_primary_button.dart';
 import 'package:on_air/design_system/components/on_air_text_field.dart';
 import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
@@ -85,7 +86,7 @@ final class _FaqScreenState extends State<FaqScreen> {
       return ListView(
         children: [
           const SizedBox(height: 96),
-          const Center(child: Icon(Icons.search_off, size: 56)),
+          const Center(child: Icon(AppIcons.searchOff, size: 56)),
           const SizedBox(height: Dimens.space16),
           Center(
             child: Text(
@@ -109,7 +110,7 @@ final class _FaqScreenState extends State<FaqScreen> {
       return ListView(
         children: [
           const SizedBox(height: 96),
-          const Center(child: Icon(Icons.quiz_outlined, size: 56)),
+          const Center(child: Icon(AppIcons.faq, size: 56)),
           const SizedBox(height: Dimens.space16),
           Center(child: Text(l10n.supportFaqNoResults)),
         ],
@@ -174,7 +175,7 @@ final class _FaqHero extends StatelessWidget {
           OnAirTextField(
             key: const ValueKey('faq-search-field'),
             pill: true,
-            prefixIcon: Icons.search,
+            prefixIcon: AppIcons.search,
             hint: l10n.supportFaqSearch,
             onChanged: context.read<FaqCubit>().search,
           ),

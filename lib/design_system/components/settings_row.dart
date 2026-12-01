@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 
@@ -130,14 +131,14 @@ final class SettingsRow extends StatelessWidget {
                     if (locked) ...[
                       const SizedBox(width: Dimens.space8),
                       Icon(
-                        Icons.lock_outline,
+                        AppIcons.lockOutlineRounded,
                         size: 20,
                         color: colors.textSecondary,
                       ),
                     ] else if (showChevron) ...[
                       const SizedBox(width: Dimens.space4),
                       Icon(
-                        Icons.chevron_right,
+                        AppIcons.chevronForward,
                         textDirection: Directionality.of(context),
                         color: colors.textSecondary,
                       ),

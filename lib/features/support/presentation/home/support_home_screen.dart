@@ -9,6 +9,7 @@ import 'package:on_air/core/time/relative_time.dart';
 import 'package:on_air/design_system/components/booking_flow_kit.dart';
 import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
@@ -109,7 +110,7 @@ final class _SupportHomeScreenState extends State<SupportHomeScreen> {
                       onRetry: context.read<SupportHomeCubit>().load,
                     )
                   : EmptyView(
-                      icon: Icons.forum_outlined,
+                      icon: AppIcons.forum,
                       message: l10n.supportEmpty,
                     ),
             )
@@ -216,7 +217,11 @@ final class _SupportHero extends StatelessWidget {
               color: colors.onPrimary.withValues(alpha: .16),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.support_agent, color: colors.onPrimary, size: 28),
+            child: Icon(
+              AppIcons.supportAgent,
+              color: colors.onPrimary,
+              size: 28,
+            ),
           ),
           const SizedBox(height: Dimens.space12),
           Text(
@@ -254,7 +259,7 @@ final class _SupportActions extends StatelessWidget {
         children: [
           Expanded(
             child: _ActionCard(
-              icon: Icons.add,
+              icon: AppIcons.add,
               label: l10n.supportNewCase,
               filled: true,
               onTap: () => context.push(AppRoutes.supportNew),
@@ -263,7 +268,7 @@ final class _SupportActions extends StatelessWidget {
           const SizedBox(width: Dimens.space12),
           Expanded(
             child: _ActionCard(
-              icon: Icons.quiz_outlined,
+              icon: AppIcons.faq,
               label: l10n.supportFaq,
               filled: false,
               onTap: () => context.push(AppRoutes.supportFaq),
@@ -555,7 +560,7 @@ final class _CaseCard extends StatelessWidget {
                               label: l10n.supportLinkedBooking(code),
                             ),
                           _MetaLine(
-                            icon: Icons.schedule,
+                            icon: AppIcons.schedule,
                             text: l10n.supportLastUpdate(
                               relativeTimeLabel(
                                 item.lastActivityAt,
@@ -601,7 +606,7 @@ final class _BookingChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.link, size: 13, color: foreground),
+          Icon(AppIcons.link, size: 13, color: foreground),
           const SizedBox(width: Dimens.space4),
           Text(
             label,

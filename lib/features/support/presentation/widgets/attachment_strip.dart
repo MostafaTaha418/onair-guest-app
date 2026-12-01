@@ -8,6 +8,7 @@ import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/design_system/components/attachment_tile.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/support/domain/attachment_draft.dart';
@@ -82,7 +83,7 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt_outlined),
+              leading: const Icon(AppIcons.camera),
               title: Text(l10n.supportAttachCamera),
               onTap: () => Navigator.pop(
                 context,
@@ -90,7 +91,7 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(AppIcons.photoStack),
               title: Text(l10n.supportAttachGallery),
               onTap: () => Navigator.pop(
                 context,
@@ -98,7 +99,7 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.picture_as_pdf_outlined),
+              leading: const Icon(AppIcons.document),
               title: Text(l10n.supportAttachPdf),
               onTap: () => Navigator.pop(context, AttachmentPickSource.pdf),
             ),
@@ -313,7 +314,7 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.add),
+                        const Icon(AppIcons.add),
                         Text(l10n.supportAttach),
                       ],
                     ),

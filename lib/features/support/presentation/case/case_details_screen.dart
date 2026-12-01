@@ -20,6 +20,7 @@ import 'package:on_air/design_system/components/booking_flow_kit.dart';
 import 'package:on_air/design_system/components/message_bubble.dart' as design;
 import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
@@ -125,7 +126,7 @@ final class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
     if (state is CaseDetailsLoading) return const LoadingView();
     if (state is CaseDetailsNotFound) {
       return EmptyView(
-        icon: Icons.search_off_outlined,
+        icon: AppIcons.searchOff,
         message: l10n.supportCaseNotFound,
         action: TextButton(
           onPressed: () => context.go(AppRoutes.support),
@@ -378,7 +379,7 @@ final class _CaseInfoCard extends StatelessWidget {
               children: [
                 if (hasBooking)
                   _CaseTag(
-                    icon: Icons.link,
+                    icon: AppIcons.link,
                     label: l10n.supportLinkedBooking(supportCase.bookingCode!),
                     onTap: () => context.push(
                       AppRoutes.bookingDetails(supportCase.bookingId!),
@@ -386,7 +387,7 @@ final class _CaseInfoCard extends StatelessWidget {
                   ),
                 if (supportCase.propertyTitle case final title?)
                   _CaseTag(
-                    icon: Icons.apartment_outlined,
+                    icon: AppIcons.apartment,
                     label: l10n.supportLinkedProperty(title),
                   ),
               ],

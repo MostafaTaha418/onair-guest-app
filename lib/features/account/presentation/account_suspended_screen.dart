@@ -33,7 +33,7 @@ final class AccountSuspendedScreen extends StatelessWidget {
                 foregroundColor: context.colors['textAccent'],
                 minimumSize: const Size(0, Dimens.minTouchTarget),
               ),
-              icon: const Icon(Icons.quiz_outlined),
+              icon: const Icon(AppIcons.faq),
               label: Text(l10n.supportFaq),
             ),
             const SizedBox(height: Dimens.space12),

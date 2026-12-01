@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:on_air/app/settings/app_settings_store.dart';
 import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:on_air/design_system/components/settings_row.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
 
@@ -92,7 +93,7 @@ final class _CrashReportsRowState extends State<CrashReportsRow> {
           );
     return SettingsRow(
       key: const ValueKey('account-crash-reports-row'),
-      icon: Icons.bug_report_outlined,
+      icon: AppIcons.bug,
       tone: SettingsIconTone.neutral,
       title: l10n.accountCrashReports,
       subtitle: l10n.accountCrashReportsHint,

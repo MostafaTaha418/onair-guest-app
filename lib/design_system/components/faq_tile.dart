@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/motion/app_motion.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
@@ -51,7 +52,7 @@ final class _FaqTileState extends State<FaqTile> {
                   turns: _open ? 0.5 : 0,
                   duration: duration,
                   curve: AppMotion.curve,
-                  child: Icon(Icons.expand_more, color: colors.textSecondary),
+                  child: Icon(AppIcons.expandMore, color: colors.textSecondary),
                 ),
                 onTap: () => setState(() => _open = !_open),
               ),

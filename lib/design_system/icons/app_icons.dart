@@ -90,4 +90,56 @@ abstract final class AppIcons {
   static const IconData leave = LucideIcons.logOut;
   static const IconData wifi = CupertinoIcons.wifi;
   static const IconData wifiOff = LucideIcons.wifiOff;
+
+  // Account, support and attachments (moved off the Material icon set).
+  static const IconData add = CupertinoIcons.add;
+  static const IconData bug = LucideIcons.bug;
+  static const IconData camera = CupertinoIcons.camera;
+  static const IconData chatBubble = CupertinoIcons.chat_bubble;
+  static const IconData chatUnread = CupertinoIcons.chat_bubble_text;
+  static const IconData darkMode = CupertinoIcons.moon;
+  static const IconData deleteForever = CupertinoIcons.trash;
+  static const IconData devicesOther = LucideIcons.monitorSmartphone;
+  static const IconData document = CupertinoIcons.doc_text;
+  static const IconData edit = CupertinoIcons.pencil;
+  static const IconData expandMore = CupertinoIcons.chevron_down;
+  static const IconData faq = CupertinoIcons.question_circle;
+  static const IconData forum = CupertinoIcons.chat_bubble_2;
+  static const IconData language = CupertinoIcons.globe;
+  static const IconData link = CupertinoIcons.link;
+  static const IconData luggage = LucideIcons.luggage;
+  static const IconData password = LucideIcons.rectangleEllipsis;
+  static const IconData phoneAndroid = LucideIcons.smartphone;
+  static const IconData phoneIphone = CupertinoIcons.device_phone_portrait;
+  static const IconData privacy = CupertinoIcons.lock_shield;
+  static const IconData replay = CupertinoIcons.arrow_counterclockwise;
+  static const IconData shield = CupertinoIcons.shield;
+  static const IconData sync = CupertinoIcons.arrow_2_circlepath;
+  static const IconData syncProblem = LucideIcons.refreshCwOff;
+  static const IconData ticket = CupertinoIcons.ticket;
+  static const IconData visibility = CupertinoIcons.eye;
+  static const IconData visibilityOff = CupertinoIcons.eye_slash;
+
+  // Directional: these mirror with the text direction (`matchTextDirection`),
+  // as the Material versions did. The Cupertino glyphs do not set the flag, so
+  // the same code points are declared here with it on.
+  static const IconData chevronForward = CupertinoIcons.right_chevron;
+  static const IconData helpOutline = IconData(
+    0xf78f, // CupertinoIcons.question_circle
+    fontFamily: CupertinoIcons.iconFont,
+    fontPackage: CupertinoIcons.iconFontPackage,
+    matchTextDirection: true,
+  );
+  static const IconData reply = IconData(
+    0xf4c6, // CupertinoIcons.reply
+    fontFamily: CupertinoIcons.iconFont,
+    fontPackage: CupertinoIcons.iconFontPackage,
+    matchTextDirection: true,
+  );
+  static const IconData send = IconData(
+    0xf733, // CupertinoIcons.paperplane
+    fontFamily: CupertinoIcons.iconFont,
+    fontPackage: CupertinoIcons.iconFontPackage,
+    matchTextDirection: true,
+  );
 }

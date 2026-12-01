@@ -15,6 +15,7 @@ import 'package:on_air/design_system/components/on_air_confirm_sheet.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
 import 'package:on_air/design_system/components/on_air_text_field.dart';
 import 'package:on_air/design_system/components/state_views.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
 import 'package:on_air/features/auth/presentation/widgets/rapid_submit_guard.dart';
@@ -195,7 +196,7 @@ final class _NewCaseScreenState extends State<NewCaseScreen> {
           else
             OutlinedButton.icon(
               onPressed: state.submitting ? null : _pickBooking,
-              icon: const Icon(Icons.link),
+              icon: const Icon(AppIcons.link),
               label: Text(l10n.supportLinkBooking),
             ),
           const SizedBox(height: Dimens.space16),
@@ -245,13 +246,11 @@ final class _LinkedChip extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: InputChip(
         avatar: Icon(
-          isBooking
-              ? Icons.confirmation_number_outlined
-              : Icons.apartment_outlined,
+          isBooking ? AppIcons.ticket : AppIcons.apartment,
           size: 18,
         ),
         label: Text(label),
-        deleteIcon: const Icon(Icons.close, size: 18),
+        deleteIcon: const Icon(AppIcons.close, size: 18),
         materialTapTargetSize: MaterialTapTargetSize.padded,
         onDeleted: () => context.read<NewCaseCubit>().unlink(),
       ),
@@ -334,7 +333,7 @@ final class _BookingLinkSheetState extends State<_BookingLinkSheet> {
                   ? const Center(child: CircularProgressIndicator())
                   : _bookings!.isEmpty
                   ? EmptyView(
-                      icon: Icons.luggage_outlined,
+                      icon: AppIcons.luggage,
                       message: l10n.bookingsEmptyCurrent,
                     )
                   : ListView.builder(
@@ -344,7 +343,7 @@ final class _BookingLinkSheetState extends State<_BookingLinkSheet> {
                         final locale = l10n.localeName;
                         return ListTile(
                           leading: const Icon(
-                            Icons.confirmation_number_outlined,
+                            AppIcons.ticket,
                           ),
                           title: Text(booking.code),
                           subtitle: Text(

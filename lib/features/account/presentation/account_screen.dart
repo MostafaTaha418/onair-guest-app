@@ -89,14 +89,14 @@ final class _SignedInAccount extends StatelessWidget {
           children: [
             SettingsRow(
               key: const ValueKey('account-notifications-row'),
-              icon: Icons.notifications_outlined,
+              icon: AppIcons.notificationsOutlined,
               title: l10n.accountNotifications,
               showChevron: true,
               onTap: () => context.push(AppRoutes.accountNotifications),
             ),
             SettingsRow(
               key: const ValueKey('account-appearance-row'),
-              icon: Icons.dark_mode_outlined,
+              icon: AppIcons.darkMode,
               tone: SettingsIconTone.teal,
               title: l10n.accountAppearance,
               value: _appearanceLabel(context),
@@ -105,7 +105,7 @@ final class _SignedInAccount extends StatelessWidget {
             ),
             SettingsRow(
               key: const ValueKey('account-language-row'),
-              icon: Icons.language_outlined,
+              icon: AppIcons.language,
               tone: SettingsIconTone.orange,
               title: l10n.accountLanguage,
               value: _languageLabel(context),
@@ -121,7 +121,7 @@ final class _SignedInAccount extends StatelessWidget {
           children: [
             SettingsRow(
               key: const ValueKey('account-security-row'),
-              icon: Icons.shield_outlined,
+              icon: AppIcons.shield,
               tone: SettingsIconTone.neutral,
               title: l10n.accountSecurityRow,
               showChevron: true,
@@ -137,7 +137,7 @@ final class _SignedInAccount extends StatelessWidget {
           children: [
             SettingsRow(
               key: const ValueKey('account-terms-row'),
-              icon: Icons.description_outlined,
+              icon: AppIcons.document,
               tone: SettingsIconTone.neutral,
               title: l10n.accountTerms,
               showChevron: true,
@@ -145,7 +145,7 @@ final class _SignedInAccount extends StatelessWidget {
             ),
             SettingsRow(
               key: const ValueKey('account-privacy-row'),
-              icon: Icons.privacy_tip_outlined,
+              icon: AppIcons.privacy,
               tone: SettingsIconTone.neutral,
               title: l10n.accountPrivacy,
               showChevron: true,
@@ -159,7 +159,7 @@ final class _SignedInAccount extends StatelessWidget {
             const _SignOutRow(),
             SettingsRow(
               key: const ValueKey('account-delete-row'),
-              icon: Icons.delete_forever_outlined,
+              icon: AppIcons.deleteForever,
               tone: SettingsIconTone.danger,
               title: l10n.deleteTitle,
               showChevron: true,
@@ -379,7 +379,7 @@ final class _AccountHeader extends StatelessWidget {
                   currentName: account.fullName ?? '',
                 )
               : null,
-          icon: const Icon(Icons.edit_outlined, size: 16),
+          icon: const Icon(AppIcons.edit, size: 16),
           label: Text(l10n.accountEdit),
           style: TextButton.styleFrom(
             foregroundColor: colors['textAccent'],
@@ -415,7 +415,7 @@ final class _SupportSettingsGroup extends StatelessWidget {
           children: [
             SettingsRow(
               key: const ValueKey('account-support-row'),
-              icon: Icons.support_agent_outlined,
+              icon: AppIcons.supportAgent,
               title: l10n.supportTitle,
               showChevron: true,
               trailing: const _SupportUnreadDot(),
@@ -423,7 +423,7 @@ final class _SupportSettingsGroup extends StatelessWidget {
             ),
             SettingsRow(
               key: const ValueKey('account-faq-row'),
-              icon: Icons.quiz_outlined,
+              icon: AppIcons.faq,
               tone: SettingsIconTone.teal,
               title: l10n.supportFaq,
               showChevron: true,
@@ -432,7 +432,7 @@ final class _SupportSettingsGroup extends StatelessWidget {
             if (phone != null && phone.isNotEmpty)
               SettingsRow(
                 key: const ValueKey('account-call-row'),
-                icon: Icons.call_outlined,
+                icon: AppIcons.phoneOutlined,
                 title: l10n.supportCall,
                 showChevron: true,
                 onTap: () => launchSupportDial(context, phone),
@@ -481,7 +481,7 @@ final class _SignOutRowState extends State<_SignOutRow> {
   @override
   Widget build(BuildContext context) => SettingsRow(
     key: const ValueKey('account-sign-out-row'),
-    icon: Icons.logout_outlined,
+    icon: AppIcons.logout,
     tone: SettingsIconTone.danger,
     title: AppLocalizations.of(context).accountSignOut,
     showChevron: true,
@@ -565,7 +565,7 @@ final class _VisitorAccount extends StatelessWidget {
           children: [
             SettingsRow(
               key: const ValueKey('account-appearance-row'),
-              icon: Icons.dark_mode_outlined,
+              icon: AppIcons.darkMode,
               tone: SettingsIconTone.teal,
               title: l10n.accountAppearance,
               showChevron: true,
@@ -573,7 +573,7 @@ final class _VisitorAccount extends StatelessWidget {
             ),
             SettingsRow(
               key: const ValueKey('account-language-row'),
-              icon: Icons.language_outlined,
+              icon: AppIcons.language,
               tone: SettingsIconTone.orange,
               title: l10n.accountLanguage,
               showChevron: true,
@@ -588,7 +588,7 @@ final class _VisitorAccount extends StatelessWidget {
           children: [
             SettingsRow(
               key: const ValueKey('account-faq-row'),
-              icon: Icons.quiz_outlined,
+              icon: AppIcons.faq,
               tone: SettingsIconTone.teal,
               title: l10n.supportFaq,
               showChevron: true,
@@ -602,7 +602,7 @@ final class _VisitorAccount extends StatelessWidget {
           children: [
             SettingsRow(
               key: const ValueKey('account-terms-row'),
-              icon: Icons.description_outlined,
+              icon: AppIcons.document,
               tone: SettingsIconTone.neutral,
               title: l10n.accountTerms,
               showChevron: true,
@@ -610,7 +610,7 @@ final class _VisitorAccount extends StatelessWidget {
             ),
             SettingsRow(
               key: const ValueKey('account-privacy-row'),
-              icon: Icons.privacy_tip_outlined,
+              icon: AppIcons.privacy,
               tone: SettingsIconTone.neutral,
               title: l10n.accountPrivacy,
               showChevron: true,

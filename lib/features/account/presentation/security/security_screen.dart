@@ -10,6 +10,7 @@ import 'package:on_air/design_system/components/on_air_confirm_sheet.dart';
 import 'package:on_air/design_system/components/settings_row.dart';
 import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
@@ -87,7 +88,7 @@ final class _SecurityScreenState extends State<SecurityScreen> {
             children: [
               SettingsRow(
                 key: const ValueKey('change-password-row'),
-                icon: Icons.password_outlined,
+                icon: AppIcons.password,
                 tone: SettingsIconTone.neutral,
                 title: l10n.accountChangePassword,
                 showChevron: true,
@@ -141,7 +142,7 @@ final class _SecurityScreenState extends State<SecurityScreen> {
                     dimension: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.logout_outlined),
+                : const Icon(AppIcons.logout),
             label: Text(l10n.accountEndOthers),
             style: OutlinedButton.styleFrom(
               foregroundColor: context.colors.errorText,
@@ -238,10 +239,10 @@ final class _SessionRow extends StatelessWidget {
   }
 
   IconData get _icon => switch (session.platform) {
-    SessionPlatform.android => Icons.android_outlined,
-    SessionPlatform.ios => Icons.phone_iphone_outlined,
-    SessionPlatform.web => Icons.language_outlined,
-    SessionPlatform.unknown => Icons.devices_other_outlined,
+    SessionPlatform.android => AppIcons.phoneAndroid,
+    SessionPlatform.ios => AppIcons.phoneIphone,
+    SessionPlatform.web => AppIcons.language,
+    SessionPlatform.unknown => AppIcons.devicesOther,
   };
 
   String _relative(AppLocalizations l10n) {

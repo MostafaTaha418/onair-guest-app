@@ -9,6 +9,7 @@ import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
 import 'package:on_air/design_system/components/state_views.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/features/bookings/domain/booking_status.dart';
 import 'package:on_air/features/bookings/domain/bookings_repository.dart';
@@ -177,7 +178,7 @@ void main() {
     await tester.pump();
     expect(find.text(l10n.supportLinkedBooking('OA-2042')), findsOneWidget);
     expect(find.text(l10n.supportLinkBooking), findsNothing);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(AppIcons.close));
     await tester.pump();
     expect(find.text(l10n.supportLinkedBooking('OA-2042')), findsNothing);
     expect(find.text(l10n.supportLinkBooking), findsOneWidget);

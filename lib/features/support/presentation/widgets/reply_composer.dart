@@ -4,6 +4,7 @@ import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/design_system/components/on_air_text_field.dart';
+import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/auth/presentation/widgets/rapid_submit_guard.dart';
 import 'package:on_air/features/support/domain/attachment_draft.dart';
@@ -140,7 +141,7 @@ final class _ReplyComposerState extends State<ReplyComposer> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Icon(Icons.send_rounded),
+                              : const Icon(AppIcons.send),
                         ),
                       ),
                     ),
