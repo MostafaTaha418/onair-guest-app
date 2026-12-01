@@ -97,6 +97,8 @@ jobs:
       - run: flutter test --concurrency=1
       - name: Test CI security helpers
         run: python -m unittest discover -s tool/tests -v
+      - name: Check privacy disclosures match the data inventory
+        run: python tool/check_privacy_disclosures.py
 
       - name: Upload golden failure images
         if: failure()

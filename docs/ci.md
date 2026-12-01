@@ -25,7 +25,7 @@ Six jobs (the device jobs start after `format & analyze`); every one of them mus
 |---|---|
 | `format & analyze` | `flutter pub get`, `dart format --set-exit-if-changed .`, `flutter analyze` (very_good_analysis, zero warnings), `tool/check_hardcoded_styles.sh` (no hard-coded colors/font sizes outside the design system) |
 | `generated code up to date` | Re-runs all codegen (`build_runner`, `flutter gen-l10n`, `swagger_parser`) and fails if any tracked file changes — generated code must be committed, never edited by hand (Constitution VII) |
-| `unit, widget & golden tests` | `flutter test` (unit + widget + goldens) and Python CI security-helper tests. Uses `windows-2025`, matching the existing reference images, which preserve real Cairo text (`obscureText: false`). The Alchemist `ci` folder name does not make these text-rendering baselines cross-platform. Failed image comparisons are uploaded as artifacts. |
+| `unit, widget & golden tests` | `flutter test` (unit + widget + goldens), Python CI security-helper tests, and `tool/check_privacy_disclosures.py` (the data inventory, Data safety answers and iOS privacy manifest declare the same data types). Uses `windows-2025`, matching the existing reference images, which preserve real Cairo text (`obscureText: false`). The Alchemist `ci` folder name does not make these text-rendering baselines cross-platform. Failed image comparisons are uploaded as artifacts. |
 | `secret scan (gitleaks)` | gitleaks over the full git history with `.gitleaks.toml` |
 | `android device (API 24)` / `android device (API 34)` | Emulator on the minimum (24) and a recent (34) Android: builds a debug APK, installs, launches, and fails if the app is not running 20 s later or crashed (`tool/ci/android_device_check.sh`) |
 | `ios device (build + simulator)` | macOS 26 with Xcode 26.2: unsigned release build for devices, then install and launch on the newest available iPhone simulator (`tool/ci/ios_device_check.sh`) |
@@ -294,6 +294,7 @@ dart format lib/core/api/generated lib/l10n/generated
 git status --porcelain   # must be empty
 flutter test
 python3 -m unittest discover -s tool/tests -v
+python3 tool/check_privacy_disclosures.py
 ```
 
 ## Secret scan policy (.gitleaks.toml)

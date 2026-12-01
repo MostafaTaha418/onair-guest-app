@@ -95,6 +95,7 @@ void main() {
     GuestAccount? signedInAccount,
     bool hasSupportPhone = true,
     bool online = true,
+    String language = 'ar',
   }) async {
     tester.view.physicalSize = const Size(800, 1800);
     tester.view.devicePixelRatio = 1;
@@ -163,6 +164,9 @@ void main() {
                 legal: LegalLinks(
                   termsUrlAr: Uri.parse('https://example.invalid/terms'),
                   privacyUrlAr: Uri.parse('https://example.invalid/privacy'),
+                  privacyUrlEn: Uri.parse(
+                    'https://example.invalid/privacy-en',
+                  ),
                 ),
               ),
             ),
@@ -173,7 +177,7 @@ void main() {
           child: BlocProvider<AppSettingsCubit>.value(
             value: settings,
             child: MaterialApp.router(
-              locale: const Locale('ar'),
+              locale: Locale(language),
               supportedLocales: AppLocalizations.supportedLocales,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               theme: OnAirTheme.light,
@@ -301,6 +305,28 @@ void main() {
       'https://example.invalid/privacy',
     ]);
   });
+
+  for (final signedIn in [true, false]) {
+    for (final language in ['ar', 'en']) {
+      final viewer = signedIn ? 'a guest' : 'a visitor';
+      testWidgets('$viewer reading $language opens that privacy policy', (
+        tester,
+      ) async {
+        await pump(tester, signedIn: signedIn, language: language);
+        await tester.pump();
+        final privacy = find.byKey(const ValueKey('account-privacy-row'));
+        await tester.ensureVisible(privacy);
+        await tester.tap(privacy);
+        await tester.pump();
+        expect(browser.opened.map((url) => url.toString()), [
+          if (language == 'en')
+            'https://example.invalid/privacy-en'
+          else
+            'https://example.invalid/privacy',
+        ]);
+      });
+    }
+  }
 
   testWidgets('the call row is hidden without a published number', (
     tester,

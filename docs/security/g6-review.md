@@ -49,7 +49,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | id | requirement | status | evidence | blockedBy | severity |
 |---|---|---|---|---|---|
 | §11.4-1 | The app claims only its own linkable paths | fixed (F3) | `AndroidManifest.xml` intent filter; merged production manifest, manual 2026-11-29 | | medium |
-| §11.4-2 | App Links and Universal Links verify on `on-air.website` | blocked | The two `.well-known` files are not published | P5 | high |
+| §11.4-2 | App Links and Universal Links verify on `on-air.website` | blocked | The two `.well-known` files are not published. Steps and result table: `docs/release/store-checklist.md` "Link verification" (T066, not run) | P5, P7 | high |
 | §11.4-3 | A link never changes state; payment return reads the server only | passing | `test/features/booking/presentation/payment_return_screen_test.dart::the link cannot turn a failed payment into a success`; `link_parser_test.dart` forged status case | | high |
 | §11.4-4 | Foreign hosts, other paths and non-UUID ids are rejected before use | passing | `test/app/router/link_parser_test.dart` group `forged links (008 FR-003)` | | high |
 
@@ -133,7 +133,7 @@ run. CI builds from a clean checkout.
 | §11.8-2 | No permission the app does not use | fixed (F5) | Same audit. Secure storage writes, reads and deletes without the removed biometric permissions: `sign_out_test.dart` on the Infinix Note 50s, 2026-11-29 | | medium |
 | §11.8-3 | No ad tracking | passing | `AD_ID` removed and audited; no analytics package in `pubspec.yaml`, manual 2026-11-29 | | high |
 | §11.8-4 | The privacy policy names the Meta/WhatsApp phone use and the hashed device id | blocked | Policy text not published | P8 | high |
-| §11.8-5 | Privacy manifest and Data safety match what the app does | blocked | Not written yet | T056–T059, P7 | high |
+| §11.8-5 | Privacy manifest and Data safety match what the app does | blocked | Written 2026-12-01 from the code; `tool/check_privacy_disclosures.py` (in `ci.yml`) holds the inventory, Data safety and `PrivacyInfo.xcprivacy` together. Open: the signed-in Staging network capture (`data-inventory.md` I1), the owner's answers (I2, I3, D3) and the console entry | T056, P7 | high |
 
 ## Findings
 

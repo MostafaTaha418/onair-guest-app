@@ -324,8 +324,9 @@ function androidLegacy(resDir, staging) {
 function storeIcons() {
   const dir = path.join(brandDir, 'store');
   const svg = fs.readFileSync(path.join(brandDir, 'onair_app_icon.svg'), 'utf8');
-  // Google Play: 512x512, full bleed, Play applies the mask.
-  renderPng(svg, path.join(dir, 'play_store_icon_512.png'), { width: 512, opaque: true });
+  // Google Play: 512x512, full bleed, Play applies the mask. It asks for a
+  // 32-bit PNG, so the (fully opaque) alpha channel stays.
+  renderPng(svg, path.join(dir, 'play_store_icon_512.png'), { width: 512 });
   // App Store Connect uses the 1024 icon from the iOS asset catalog.
   renderPng(svg, path.join(dir, 'app_store_icon_1024.png'), { width: 1024, opaque: true });
 }
