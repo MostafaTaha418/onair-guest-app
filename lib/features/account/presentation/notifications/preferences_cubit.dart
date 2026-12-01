@@ -94,6 +94,13 @@ final class PreferencesCubit extends Cubit<PreferencesState> {
   final Future<bool> Function() _deviceNotificationsBlocked;
   final Map<PreferenceKey, bool> _queued = {};
 
+  /// A save outlives the screen, so the guest's last choice still reaches the
+  /// server; only the screen updates stop.
+  @override
+  void emit(PreferencesState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   Future<void> load() async {
     emit(const PreferencesLoading());
     try {

@@ -79,6 +79,7 @@ final class AppSettingsCubit extends Cubit<AppSettings> {
       return true;
     }
     await store.writeLocale(Locale(code));
+    if (isClosed) return true;
     emit(state.copyWith(locale: Locale(code), pendingLocaleSync: false));
     if (_isSignedIn()) await _syncLocale(code);
     return true;
@@ -87,6 +88,7 @@ final class AppSettingsCubit extends Cubit<AppSettings> {
   Future<void> setThemeMode(ThemeMode mode) async {
     if (state.themeMode == mode) return;
     await store.writeThemeMode(mode);
+    if (isClosed) return;
     emit(state.copyWith(themeMode: mode));
   }
 

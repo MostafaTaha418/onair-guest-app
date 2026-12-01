@@ -80,10 +80,12 @@ flutter run --profile --trace-startup --flavor staging -t lib/main_staging.dart 
 Repeat 5 times after force-stop, and read `build/start_up_info.json`.
 
 ```powershell
-flutter drive --profile --driver=test_driver/perf_driver.dart --target=integration_test/results_scroll_perf_test.dart --flavor staging -t lib/main_staging.dart --dart-define-from-file=env/staging.json -d <infinix-id>
+flutter drive --profile --keep-app-running --driver=test_driver/perf_driver.dart --target=integration_test/results_scroll_perf_test.dart --flavor staging --dart-define-from-file=env/example.json -d <infinix-id>
 ```
 
-Repeat for the bookings, notifications, reviews and favorites perf tests.
+Repeat for the bookings, notifications, reviews and favorites perf tests. The runs measure mock data,
+so a remote env file makes them skip. Read the two cautions under "List scrolling" in
+`docs/perf/g6-results.md` first: a phone with an upload-key build loses its app data otherwise.
 
 ```powershell
 flutter build appbundle --flavor production -t lib/main_production.dart --analyze-size --target-platform android-arm64 --dart-define-from-file=env/staging.json

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/errors/api_error.dart';
@@ -48,6 +49,38 @@ void main() {
   });
 
   tearDown(() => cubit.close());
+
+  test('close cancels uploads, the live channel and the poll', () async {
+    final local = CaseDetailsCubit(
+      caseId: sampleSupportCase().id,
+      repository: repository,
+      pollInterval: const Duration(milliseconds: 1),
+    );
+    await local.load();
+    final uploading = CancelToken();
+    local.updateAttachments([
+      AttachmentDraft(
+        localId: 'a1',
+        kind: AttachmentKind.image,
+        displayName: 'photo.jpg',
+        tempPath: 'photo.jpg',
+        sizeBytes: 1024,
+        state: const AttachmentUploadState.uploading(0.5),
+        cancelToken: uploading,
+      ),
+    ]);
+
+    await local.close();
+    final reads = repository.getCalls;
+    repository.changes.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(uploading.isCancelled, isTrue);
+    expect(repository.changes.hasListener, isFalse);
+    expect(repository.connected.hasListener, isFalse);
+    expect(repository.closedCaseIds, [sampleSupportCase().id]);
+    expect(repository.getCalls, reads);
+  });
 
   test('load returns ready with ascending messages', () async {
     await cubit.load();

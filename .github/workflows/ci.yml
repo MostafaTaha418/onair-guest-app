@@ -180,6 +180,14 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash tool/ci/android_device_check.sh
 
+      - name: Upload the scroll performance trend
+        if: matrix.api-level == 34
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: perf-trend-${{ github.sha }}
+          path: build/perf/results_scroll_timeline_summary.json
+          if-no-files-found: error
+
   ios-device:
     name: ios device (build + simulator)
     # Unsigned release build for devices, then install and launch on the newest

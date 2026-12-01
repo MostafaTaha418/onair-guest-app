@@ -94,7 +94,7 @@ final class SupabaseSupportRepository implements SupportRepository {
   Stream<bool> get liveConnected => live.connected;
 
   @override
-  Future<void> closeCaseChanges() => live.close();
+  Future<void> closeCaseChanges(String caseId) => live.close(caseId);
 
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {

@@ -53,20 +53,25 @@ final class _BookingCardState extends State<BookingCard> {
     super.didUpdateWidget(oldWidget);
     final deadline = widget.booking.ownerResponseDeadline;
     if (deadline != _countdownDeadline) {
-      _countdown?.cancel();
-      _countdown = null;
+      _dropCountdown();
       _countdownDeadline = deadline;
-      unawaited(_deadlineSubscription?.cancel());
-      _deadlineSubscription = null;
       _deadlineNotified = false;
     }
   }
 
   @override
   void dispose() {
-    _countdown?.cancel();
-    unawaited(_deadlineSubscription?.cancel());
+    _dropCountdown();
     super.dispose();
+  }
+
+  /// The subscription goes first: closing a countdown ends its stream, which
+  /// a listener reads as the deadline passing.
+  void _dropCountdown() {
+    unawaited(_deadlineSubscription?.cancel());
+    _deadlineSubscription = null;
+    _countdown?.cancel();
+    _countdown = null;
   }
 
   void _notifyDeadlineReached() {

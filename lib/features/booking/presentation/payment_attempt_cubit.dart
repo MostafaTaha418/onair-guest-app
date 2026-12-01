@@ -147,6 +147,7 @@ final class PaymentAttemptCubit extends Cubit<PaymentAttemptState> {
     } on AppFailure catch (failure) {
       if (isClosed) return;
       final attempt = await _store.read();
+      if (isClosed) return;
       emit(AttemptFailed(failure.error, attempt));
     } finally {
       _starting = false;
@@ -209,6 +210,7 @@ final class PaymentAttemptCubit extends Cubit<PaymentAttemptState> {
     } on AppFailure catch (failure) {
       if (isClosed) return;
       final attempt = await _store.read();
+      if (isClosed) return;
       emit(AttemptFailed(failure.error, attempt));
     } finally {
       _starting = false;

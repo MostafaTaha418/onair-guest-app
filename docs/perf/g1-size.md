@@ -1,5 +1,8 @@
 # G1 App Size (T106)
 
+The G6 figures, with this file's command and per-ABI download sizes, are in
+[g6-results.md](g6-results.md#release-size).
+
 Per-ABI release APK sizes before and after G1, against the SC-002 budget
 (**< ~30 MB** per ABI). Both builds from the same machine and toolchain
 (Flutter 3.44.3 / Dart 3.12.2, R8 minify + resource shrinking on, icon

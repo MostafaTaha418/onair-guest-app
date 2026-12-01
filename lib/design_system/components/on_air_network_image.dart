@@ -21,7 +21,9 @@ final class OnAirNetworkImage extends StatelessWidget {
   final BorderRadius? borderRadius;
 
   /// When set, the image participates in Hero transitions between the card
-  /// and the details screen.
+  /// and the details screen. It then decodes at the screen's width wherever it
+  /// is drawn, so the card, the flight and the details header share one cached
+  /// image and none of them starts on a placeholder (Guest Plan §12.1).
   final String? heroTag;
   final String? semanticLabel;
 
@@ -32,16 +34,19 @@ final class OnAirNetworkImage extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+          final logicalWidth = heroTag == null
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width;
           final picked = ImageVariants.pick(
             variants: variants,
-            logicalWidth: constraints.maxWidth,
+            logicalWidth: logicalWidth,
             devicePixelRatio: devicePixelRatio,
           );
           if (picked == null) return _placeholder(context);
           return CachedNetworkImage(
             imageUrl: picked.url.toString(),
             fit: fit,
-            memCacheWidth: (constraints.maxWidth * devicePixelRatio).round(),
+            memCacheWidth: (logicalWidth * devicePixelRatio).round(),
             placeholder: (_, _) => _placeholder(context),
             errorWidget: (_, _, _) => _errorBox(context),
           );

@@ -50,7 +50,7 @@ abstract interface class SupportRepository {
   Future<List<Map<String, dynamic>>> listFaq();
   Stream<void> caseChanges(String caseId);
   Stream<bool> get liveConnected;
-  Future<void> closeCaseChanges();
+  Future<void> closeCaseChanges(String caseId);
 
   /// Whether any case on the first page still carries a staff reply the
   /// guest has not read — the account screen's support-row dot (T073).

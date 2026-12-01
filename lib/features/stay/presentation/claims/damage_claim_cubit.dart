@@ -115,6 +115,7 @@ final class DamageClaimCubit extends Cubit<ClaimState> {
     }
     try {
       final claim = await _stay.getDamageClaim(_claimId);
+      if (isClosed) return;
       if (claim.bookingId != _bookingId) {
         emit(const ClaimNotAvailable());
         return;

@@ -1,13 +1,14 @@
-// Host-side driver for the G1 performance run (T105).
+// Host-side driver for the scroll performance runs (T105, 008 T048).
 //
-//   flutter drive \
+//   flutter drive --profile \
 //     --driver=test_driver/perf_driver.dart \
 //     --target=integration_test/results_scroll_perf_test.dart \
-//     --flavor staging -t lib/main_staging.dart
+//     --flavor staging --dart-define-from-file=env/staging.json
 //
-// The timeline recorded by `binding.traceAction(..., reportKey: 'results_scroll')`
-// arrives here through responseDataCallback and each entry lands in
-// build/perf/<reportKey>_timeline_summary.json.
+// The frame statistics recorded by
+// `binding.watchPerformance(..., reportKey: '<name>')` arrive here through
+// responseDataCallback and each entry lands in
+// build/perf/<name>_timeline_summary.json.
 import 'dart:convert';
 import 'dart:io';
 

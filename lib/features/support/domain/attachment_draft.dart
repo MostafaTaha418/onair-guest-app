@@ -67,3 +67,10 @@ final class AttachmentDraft {
     cancelToken: cancelToken ?? this.cancelToken,
   );
 }
+
+/// Stops the uploads still on their way when their composer is left (FR-024).
+void cancelPendingUploads(Iterable<AttachmentDraft> drafts) {
+  for (final draft in drafts) {
+    if (!draft.state.isUploaded) draft.cancelToken?.cancel();
+  }
+}

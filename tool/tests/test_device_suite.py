@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INTEGRATION = ROOT / "integration_test"
 SUITE = INTEGRATION / "device_suite_test.dart"
-EXCLUDED = {"device_suite_test.dart", "results_scroll_perf_test.dart"}
+# Frame timings are only meaningful in profile mode, one target per drive run.
+PERFORMANCE_SUFFIX = "_perf_test.dart"
 
 
 class DeviceSuiteTest(unittest.TestCase):
@@ -16,7 +17,8 @@ class DeviceSuiteTest(unittest.TestCase):
         expected = {
             path.name
             for path in INTEGRATION.glob("*_test.dart")
-            if path.name not in EXCLUDED
+            if path.name != SUITE.name
+            and not path.name.endswith(PERFORMANCE_SUFFIX)
         }
         self.assertEqual(imported, expected)
 
