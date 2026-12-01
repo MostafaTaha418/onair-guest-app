@@ -264,7 +264,8 @@ reference (clarification 2026-11-29).
 
 **Independent Test**: the decision record exists, and no screen changed for this story.
 
-- [ ] T067 [US6] Write `docs/decisions/D-004-pilot-design-reference.md`. No final Figma had been delivered as of 2026-11-29, so `DESIGN.md` + `docs/design_reference/` remain the pilot reference, and if a final design arrives before the pilot freeze it is applied per FR-034 in a follow-up limited to the delivered screens. Link it from Guest Plan §19 item 9.
+- [X] T067 [US6] Write `docs/decisions/D-004-pilot-design-reference.md`. No final Figma had been delivered as of 2026-11-29, so `DESIGN.md` + `docs/design_reference/` remain the pilot reference, and if a final design arrives before the pilot freeze it is applied per FR-034 in a follow-up limited to the delivered screens. Link it from Guest Plan §19 item 9.
+  *Done 2026-12-01*: no screen changed for this story.
 
 ---
 
