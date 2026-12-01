@@ -3,6 +3,7 @@ import 'package:on_air/core/files/attachment_picker.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/files/upload_limits.dart';
+import 'package:on_air/design_system/components/on_air_text_field.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/auth/presentation/widgets/rapid_submit_guard.dart';
 import 'package:on_air/features/support/domain/attachment_draft.dart';
@@ -99,40 +100,48 @@ final class _ReplyComposerState extends State<ReplyComposer> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: TextField(
+                    child: FilledFieldName(
                       controller: _controller,
-                      enabled: !widget.submitting,
-                      minLines: 1,
-                      maxLines: 5,
-                      maxLength: 4000,
-                      textInputAction: TextInputAction.newline,
-                      decoration: InputDecoration(
-                        hintText: l10n.supportReplyHint,
-                        counterText: '',
+                      name: l10n.supportReplyHint,
+                      child: TextField(
+                        controller: _controller,
+                        enabled: !widget.submitting,
+                        minLines: 1,
+                        maxLines: 5,
+                        maxLength: 4000,
+                        textInputAction: TextInputAction.newline,
+                        decoration: InputDecoration(
+                          hintText: l10n.supportReplyHint,
+                          counterText: '',
+                        ),
+                        onChanged: widget.onBodyChanged,
                       ),
-                      onChanged: widget.onBodyChanged,
                     ),
                   ),
                   const SizedBox(width: Dimens.space8),
-                  Semantics(
-                    button: true,
-                    label: l10n.supportSend,
-                    child: SizedBox.square(
-                      dimension: 48,
-                      child: IconButton.filled(
-                        onPressed: _canSend
-                            ? () {
-                                if (_guard.tryEnter()) widget.onSend();
-                              }
-                            : null,
-                        icon: widget.submitting
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.send_rounded),
+                  // One node: the name, the press and whether it can be pressed.
+                  MergeSemantics(
+                    child: Semantics(
+                      button: true,
+                      label: l10n.supportSend,
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: IconButton.filled(
+                          tooltip: l10n.supportSend,
+                          onPressed: _canSend
+                              ? () {
+                                  if (_guard.tryEnter()) widget.onSend();
+                                }
+                              : null,
+                          icon: widget.submitting
+                              ? const SizedBox.square(
+                                  dimension: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.send_rounded),
+                        ),
                       ),
                     ),
                   ),

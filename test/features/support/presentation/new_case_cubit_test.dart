@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
@@ -42,6 +43,32 @@ void main() {
     sizeBytes: 1024,
     state: state ?? const AttachmentUploadState.uploaded('attachment-1'),
   );
+
+  test('close cancels an upload still on its way', () async {
+    final uploading = CancelToken();
+    final done = CancelToken();
+    final local = NewCaseCubit(repository: repository)
+      ..updateAttachments([
+        attachment(
+          state: const AttachmentUploadState.uploading(0.5),
+        ).copyWith(cancelToken: uploading),
+        attachment(id: 'a2').copyWith(cancelToken: done),
+      ]);
+    await local.close();
+    expect(uploading.isCancelled, isTrue);
+    expect(done.isCancelled, isFalse, reason: 'that file is already there');
+  });
+
+  test('close stops following the connection', () async {
+    final network = FakeConnectivity();
+    final connection = network.createCubit();
+    final local = NewCaseCubit(repository: repository, connection: connection);
+    await local.close();
+    network.goOffline();
+    await Future<void>.delayed(Duration.zero);
+    await connection.close();
+    network.dispose();
+  });
 
   test('a fresh form creates one v4 draft id', () {
     final before = ready().draftId;

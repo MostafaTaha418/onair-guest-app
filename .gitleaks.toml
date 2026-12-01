@@ -127,6 +127,24 @@ targetRules = ["jwt"]
 paths = ['''^test/core/network/otp_send_interceptor_test\.dart$''']
 commits = ["a2d7974232c125c3258d701900afb388a6472995"]
 
+# Two 008 test fixtures, each scoped to its introducing commit, exact file, and one rule so
+# every other finding stays enabled. The first is a test name that only says the key role;
+# the key it builds is split and fake. The second is the public jwt.io sample token, used to
+# check that crash reports drop JWT-shaped text.
+[[allowlists]]
+description = "Name of the production guard test that refuses a backend key"
+condition = "AND"
+targetRules = ["supabase-service-role-literal"]
+paths = ['''^test/core/env/env_config_production_guard_test\.dart$''']
+commits = ["e48946e29f44be2832917f8f511241f2ed24c57c"]
+
+[[allowlists]]
+description = "Synthetic JWT used by the crash report redaction test"
+condition = "AND"
+targetRules = ["jwt"]
+paths = ['''^test/core/logging/crashlytics_crash_reporter_test\.dart$''']
+commits = ["4ce19dbe8cd932edb1d46078141a42b6c310f238"]
+
 # Firebase API keys are public client configuration (Constitution IV allows "public
 # Firebase config"); they are restricted per service in the Firebase console. Scope the
 # default GCP and generic key rules away from the FlutterFire config files only.

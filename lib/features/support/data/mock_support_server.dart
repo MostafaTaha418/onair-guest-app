@@ -437,7 +437,8 @@ final class MockSupportServer implements SupportRepository {
   Stream<bool> get liveConnected => _connected.stream;
 
   @override
-  Future<void> closeCaseChanges() async {
+  Future<void> closeCaseChanges(String caseId) async {
+    if (_openedCaseId != caseId) return;
     _openedCaseId = null;
     _connected.add(false);
   }

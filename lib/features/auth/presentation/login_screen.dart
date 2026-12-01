@@ -317,6 +317,7 @@ final class _LoginScreenState extends State<LoginScreen> {
         if (social.errorKey != null) ...[
           const SizedBox(height: Dimens.space12),
           Semantics(
+            container: true,
             liveRegion: true,
             child: Text(
               l10n.authSocialFailed,
@@ -365,6 +366,7 @@ final class _LoginScreenState extends State<LoginScreen> {
   Widget _generalErrorText() => Padding(
     padding: const EdgeInsetsDirectional.only(top: Dimens.space12),
     child: Semantics(
+      container: true,
       liveRegion: true,
       child: Text(
         _generalError!,
@@ -518,6 +520,7 @@ final class _LoginScreenState extends State<LoginScreen> {
     if (invalidCredentials) ...[
       const SizedBox(height: Dimens.space12),
       Semantics(
+        container: true,
         liveRegion: true,
         child: Text(
           l10n.authInvalidCredentials,
@@ -653,6 +656,7 @@ final class _LoginScreenState extends State<LoginScreen> {
       ),
     if (invalidCredentials)
       Semantics(
+        container: true,
         liveRegion: true,
         child: Text(
           l10n.authInvalidCredentials,

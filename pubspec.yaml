@@ -21,6 +21,7 @@ dependencies:
   # SPM-only 13.x line otherwise conflicts on GTMSessionFetcher.
   firebase_app_check: 0.4.9
   firebase_core: 4.15.1
+  firebase_crashlytics: 5.4.1
   firebase_messaging: 16.7.1
   flutter:
     sdk: flutter
@@ -68,9 +69,16 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - lib/features/listings/data/fixtures/
-    - lib/features/bookings/data/fixtures/
-    - lib/features/stay/data/fixtures/
+    # Mock fixtures ship in Staging builds only (specs/008 research R9).
+    - path: lib/features/listings/data/fixtures/
+      flavors:
+        - staging
+    - path: lib/features/bookings/data/fixtures/
+      flavors:
+        - staging
+    - path: lib/features/stay/data/fixtures/
+      flavors:
+        - staging
     - assets/images/social/
   fonts:
     - family: Cairo

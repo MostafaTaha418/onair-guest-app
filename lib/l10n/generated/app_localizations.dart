@@ -428,6 +428,18 @@ abstract class AppLocalizations {
   /// **'تعذّر تحديث المفضلة. جرّب مرة أخرى.'**
   String get favoriteSaveFailed;
 
+  /// No description provided for @favoriteAddedAnnouncement.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضافت للمفضلة'**
+  String get favoriteAddedAnnouncement;
+
+  /// No description provided for @favoriteRemovedAnnouncement.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتشالت من المفضلة'**
+  String get favoriteRemovedAnnouncement;
+
   /// No description provided for @favoritesLoadFailed.
   ///
   /// In ar, this message translates to:
@@ -1361,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingSemantics.
   ///
   /// In ar, this message translates to:
-  /// **'التقييم {rating} من 5، {count} تقييم'**
+  /// **'التقييم {rating} من 5، {count, plural, =1{تقييم واحد} =2{تقييمين} few{{count} تقييمات} other{{count} تقييم}}'**
   String ratingSemantics(String rating, int count);
 
   /// No description provided for @propertyContactOnAir.
@@ -1639,6 +1651,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المالك قدامه {time} للرد'**
   String ownerDeadlineCountdown(String time);
+
+  /// No description provided for @ownerDeadlineSpoken.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالك لديه حتى {deadline} للرد.'**
+  String ownerDeadlineSpoken(String deadline);
 
   /// No description provided for @paymentViewBooking.
   ///
@@ -1957,6 +1975,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اكتملت إقامتك. شاركنا رأيك!'**
   String get bookingMsgCompleted;
+
+  /// No description provided for @bookingMsgCompletedNoReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت إقامتك.'**
+  String get bookingMsgCompletedNoReview;
 
   /// No description provided for @bookingMsgRejected.
   ///
@@ -2294,16 +2318,28 @@ abstract class AppLocalizations {
   /// **'من {count} س'**
   String notificationsHoursAgo(int count);
 
+  /// No description provided for @notificationsMinutesAgoSpoken.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من دقيقة} =2{من دقيقتين} few{من {count} دقايق} other{من {count} دقيقة}}'**
+  String notificationsMinutesAgoSpoken(int count);
+
+  /// No description provided for @notificationsHoursAgoSpoken.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من ساعة} =2{من ساعتين} few{من {count} ساعات} other{من {count} ساعة}}'**
+  String notificationsHoursAgoSpoken(int count);
+
   /// No description provided for @notificationsDaysAgo.
   ///
   /// In ar, this message translates to:
-  /// **'من {count} أيام'**
+  /// **'{count, plural, =1{من يوم} =2{من يومين} few{من {count} أيام} other{من {count} يوم}}'**
   String notificationsDaysAgo(int count);
 
   /// No description provided for @notificationsWeeksAgo.
   ///
   /// In ar, this message translates to:
-  /// **'من {count} أسابيع'**
+  /// **'{count, plural, =1{من أسبوع} =2{من أسبوعين} few{من {count} أسابيع} other{من {count} أسبوع}}'**
   String notificationsWeeksAgo(int count);
 
   /// No description provided for @notificationsEmpty.
@@ -2351,8 +2387,20 @@ abstract class AppLocalizations {
   /// No description provided for @unreadBadge.
   ///
   /// In ar, this message translates to:
-  /// **'{count} إشعار غير مقروء'**
-  String unreadBadge(String count);
+  /// **'{count, plural, =1{إشعار واحد غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعارًا غير مقروء} other{{count} إشعار غير مقروء}}'**
+  String unreadBadge(int count);
+
+  /// No description provided for @notificationUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقروء'**
+  String get notificationUnread;
+
+  /// No description provided for @supportNewReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد جديد'**
+  String get supportNewReply;
 
   /// No description provided for @notifBookingRequestReceivedTitle.
   ///
@@ -4256,6 +4304,18 @@ abstract class AppLocalizations {
   /// **'اللغة'**
   String get accountLanguage;
 
+  /// No description provided for @accountCrashReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال تقارير الأعطال'**
+  String get accountCrashReports;
+
+  /// No description provided for @accountCrashReportsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتساعدنا نصلّح المشاكل، وممكن تتربط بحجزك'**
+  String get accountCrashReportsHint;
+
   /// No description provided for @settingsThemeSystem.
   ///
   /// In ar, this message translates to:
@@ -4406,6 +4466,12 @@ abstract class AppLocalizations {
   /// **'خروج'**
   String get accountEndSession;
 
+  /// No description provided for @accountEndSessionOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج من {device}'**
+  String accountEndSessionOn(String device);
+
   /// No description provided for @accountEndOthers.
   ///
   /// In ar, this message translates to:
@@ -4451,7 +4517,7 @@ abstract class AppLocalizations {
   /// No description provided for @prefsMandatory.
   ///
   /// In ar, this message translates to:
-  /// **'إشعارات ضرورية للحجز والدفع ومش بتتقفل'**
+  /// **'إشعارات ضرورية ومش بتتقفل'**
   String get prefsMandatory;
 
   /// No description provided for @prefsMandatoryLabel.
@@ -4609,6 +4675,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط مرة أخرى للخروج'**
   String get exitConfirmHint;
+
+  /// No description provided for @otpFieldLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود التأكيد، 6 أرقام'**
+  String get otpFieldLabel;
 }
 
 class _AppLocalizationsDelegate

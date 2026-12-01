@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
@@ -10,12 +12,19 @@ final class StubNotifications implements NotificationsRepository {
   int count = 0;
   AppFailure? nextCountError;
 
+  /// Holds the next answer back, like a slow network.
+  Completer<int>? gate;
+
   @override
   Future<List<AppNotification>> list({DateTime? before, int limit = 30}) =>
       throw UnimplementedError();
 
   @override
   Future<int> unreadCount() async {
+    if (gate case final held?) {
+      gate = null;
+      return held.future;
+    }
     final error = nextCountError;
     if (error != null) {
       nextCountError = null;
@@ -118,5 +127,31 @@ void main() {
     await cubit.refresh();
     cubit.reset();
     expect(cubit.state, 0);
+  });
+
+  test('an answer that lands after sign-out is dropped', () async {
+    final held = Completer<int>();
+    repo.gate = held;
+    final late = cubit.refresh();
+
+    cubit.reset();
+    held.complete(7);
+    await late;
+
+    expect(cubit.state, 0);
+  });
+
+  test('the next guest keeps their count over an older answer', () async {
+    final held = Completer<int>();
+    repo.gate = held;
+    final late = cubit.refresh();
+    cubit.reset();
+
+    repo.count = 2;
+    await cubit.refresh();
+    held.complete(7);
+    await late;
+
+    expect(cubit.state, 2);
   });
 }

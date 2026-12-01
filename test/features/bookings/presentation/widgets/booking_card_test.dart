@@ -152,4 +152,46 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(refreshCalls, 1);
   });
+
+  // 008 T053: closing the countdown read as the deadline passing, so a card
+  // scrolled out of view reloaded the list and threw the guest to its top.
+  testWidgets('leaving or replacing the card is not a passed deadline', (
+    tester,
+  ) async {
+    final fixedNow = DateTime.utc(2026, 11, 1, 10);
+    var refreshCalls = 0;
+    Future<void> show(DateTime? deadline) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: OnAirTheme.light,
+          home: Scaffold(
+            body: ListView(
+              children: [
+                if (deadline != null)
+                  BookingCard(
+                    booking: awaitingOwner(deadline),
+                    onTap: () {},
+                    now: () => fixedNow,
+                    onDeadlineReached: () => refreshCalls++,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await show(fixedNow.add(const Duration(minutes: 30)));
+    // The server moved the deadline.
+    await show(fixedNow.add(const Duration(minutes: 45)));
+    expect(refreshCalls, 0);
+
+    // The card is gone: scrolled away, or another tab.
+    await show(null);
+    expect(refreshCalls, 0);
+  });
 }

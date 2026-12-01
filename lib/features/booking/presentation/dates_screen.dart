@@ -329,6 +329,7 @@ final class _ReadyBody extends StatelessWidget {
         // Two-step picking: the hint names the step the guest is on, so a
         // fresh calendar never reads like a stuck selection.
         Semantics(
+          container: true,
           liveRegion: true,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: Dimens.minTouchTarget),
@@ -346,6 +347,7 @@ final class _ReadyBody extends StatelessWidget {
         ),
         if (state.error != null)
           Semantics(
+            container: true,
             liveRegion: true,
             child: Text(
               apiErrorMessage(state.error!, l10n),
@@ -440,7 +442,8 @@ final class _StepCell extends StatelessWidget {
       container: true,
       excludeSemantics: true,
       selected: current,
-      label: '$label، $shown',
+      // The dash of an unpicked day means nothing when read aloud.
+      label: done ? '$label${l10n.listSeparator}$shown' : label,
       child: AnimatedContainer(
         duration: duration,
         padding: const EdgeInsetsDirectional.symmetric(

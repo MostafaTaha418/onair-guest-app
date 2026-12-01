@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final class StoredAppSettings {
-  const StoredAppSettings({required this.locale, required this.themeMode});
+  const StoredAppSettings({
+    required this.locale,
+    required this.themeMode,
+    required this.crashReportsEnabled,
+  });
 
   final Locale locale;
   final ThemeMode themeMode;
+  final bool crashReportsEnabled;
 }
 
 final class AppSettingsStore {
@@ -15,6 +20,9 @@ final class AppSettingsStore {
 
   static const localeKey = 'localeCode';
   static const themeModeKey = 'themeMode';
+
+  /// A device preference, not personal data: it survives sign-out.
+  static const crashReportsKey = 'crash_reports_enabled';
   final Future<SharedPreferences> Function() _preferences;
 
   Future<StoredAppSettings> read() async {
@@ -28,7 +36,11 @@ final class AppSettingsStore {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
-    return StoredAppSettings(locale: Locale(localeCode), themeMode: theme);
+    return StoredAppSettings(
+      locale: Locale(localeCode),
+      themeMode: theme,
+      crashReportsEnabled: prefs.getBool(crashReportsKey) ?? true,
+    );
   }
 
   Future<void> writeLocale(Locale locale) async {
@@ -37,5 +49,16 @@ final class AppSettingsStore {
 
   Future<void> writeThemeMode(ThemeMode mode) async {
     await (await _preferences()).setString(themeModeKey, mode.name);
+  }
+
+  /// Throws when the value was not saved, so the switch can revert.
+  // One value, named by the method.
+  // ignore: avoid_positional_boolean_parameters
+  Future<void> writeCrashReportsEnabled(bool enabled) async {
+    final saved = await (await _preferences()).setBool(
+      crashReportsKey,
+      enabled,
+    );
+    if (!saved) throw StateError('The crash report preference was not saved');
   }
 }

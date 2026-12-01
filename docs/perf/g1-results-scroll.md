@@ -8,15 +8,15 @@ mode; the SC-002 size/cold-start budget lives in [g0-baseline.md](g0-baseline.md
 ## Run command (mid-range Android device or emulator)
 
 ```bash
-flutter drive \
+flutter drive --profile --keep-app-running \
   --driver=test_driver/perf_driver.dart \
   --target=integration_test/results_scroll_perf_test.dart \
-  --flavor staging -t lib/main_staging.dart \
-  --dart-define-from-file=env/staging.json
+  --flavor staging \
+  --dart-define-from-file=env/staging-mock.json
 ```
 
-The driver writes the timeline summary to `build/perf/results_scroll_timeline_summary.json`
-(`test_driver/perf_driver.dart` receives it through `responseDataCallback`).
+The driver writes the frame statistics to `build/perf/results_scroll_timeline_summary.json`
+(`test_driver/perf_driver.dart` receives them through `responseDataCallback`).
 The test itself skips with a printed reason in remote mode: it measures the
 mock fixture list, not the network.
 
@@ -30,10 +30,12 @@ mock fixture list, not the network.
   placeholder box; on a Staging run with real images, re-measure and note the
   difference.
 
-## Results (pending device run)
+## Results
+
+Measured for G6 on the G6 build (two runs; details in [g6-results.md](g6-results.md#list-scrolling)).
 
 | Metric | Target | Measured | Date / device |
 |---|---|---|---|
-| Average frame build time (results scroll) | < 16 ms | Pending device | — |
-| 99th percentile frame build time | < 32 ms | Pending device | — |
-| Worst frame during pagination (loadMore) | no visible stall | Pending device | — |
+| Average frame build time (results scroll) | < 16 ms | 1.59 / 1.66 ms | 2026-12-01, Infinix Note 50s |
+| 99th percentile frame build time | < 32 ms | 9.41 / 9.01 ms | 2026-12-01, Infinix Note 50s |
+| Worst frame during pagination (loadMore) | no visible stall | Worst of the whole run, pagination included: build 18.4 ms, raster 24.6 ms | 2026-12-01, Infinix Note 50s |

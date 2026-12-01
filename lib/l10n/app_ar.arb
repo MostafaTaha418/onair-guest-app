@@ -76,6 +76,8 @@
   "favoriteAdd": "إضافة إلى المفضلة",
   "favoriteRemove": "إزالة من المفضلة",
   "favoriteSaveFailed": "تعذّر تحديث المفضلة. جرّب مرة أخرى.",
+  "favoriteAddedAnnouncement": "اتضافت للمفضلة",
+  "favoriteRemovedAnnouncement": "اتشالت من المفضلة",
   "favoritesLoadFailed": "تعذّر تحميل المفضلة. جرّب مرة أخرى.",
   "favoritesUnavailable": "غير متاحة حاليًا",
   "actionRateStay": "قيّم إقامتك",
@@ -435,7 +437,7 @@
   },
   "reviewsNone": "لسه مفيش تقييمات.",
   "reviewsSeeAll": "عرض كل التقييمات",
-  "ratingSemantics": "التقييم {rating} من 5، {count} تقييم",
+  "ratingSemantics": "التقييم {rating} من 5، {count, plural, =1{تقييم واحد} =2{تقييمين} few{{count} تقييمات} other{{count} تقييم}}",
   "@ratingSemantics": {
     "placeholders": {
       "rating": {
@@ -530,6 +532,14 @@
       }
     }
   },
+  "ownerDeadlineSpoken": "المالك لديه حتى {deadline} للرد.",
+  "@ownerDeadlineSpoken": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
   "paymentViewBooking": "عرض الحجز",
   "paymentFailedTitle": "لم تكتمل عملية الدفع",
   "paymentFailedBody": "ولم يُخصم أي مبلغ.",
@@ -618,6 +628,7 @@
   },
   "bookingMsgCheckedIn": "نتمنى لك إقامة سعيدة.",
   "bookingMsgCompleted": "اكتملت إقامتك. شاركنا رأيك!",
+  "bookingMsgCompletedNoReview": "اكتملت إقامتك.",
   "bookingMsgRejected": "اعتذر المالك عن قبول الطلب. سيتم رد كامل المبلغ ({amount}). سيتواصل معك فريق OnAir وقد يقترح بديلًا إن رغبت.",
   "@bookingMsgRejected": {
     "placeholders": {
@@ -709,7 +720,23 @@
       }
     }
   },
-  "notificationsDaysAgo": "من {count} أيام",
+  "notificationsMinutesAgoSpoken": "{count, plural, =1{من دقيقة} =2{من دقيقتين} few{من {count} دقايق} other{من {count} دقيقة}}",
+  "@notificationsMinutesAgoSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsHoursAgoSpoken": "{count, plural, =1{من ساعة} =2{من ساعتين} few{من {count} ساعات} other{من {count} ساعة}}",
+  "@notificationsHoursAgoSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsDaysAgo": "{count, plural, =1{من يوم} =2{من يومين} few{من {count} أيام} other{من {count} يوم}}",
   "@notificationsDaysAgo": {
     "placeholders": {
       "count": {
@@ -717,7 +744,7 @@
       }
     }
   },
-  "notificationsWeeksAgo": "من {count} أسابيع",
+  "notificationsWeeksAgo": "{count, plural, =1{من أسبوع} =2{من أسبوعين} few{من {count} أسابيع} other{من {count} أسبوع}}",
   "@notificationsWeeksAgo": {
     "placeholders": {
       "count": {
@@ -732,14 +759,16 @@
   "pushPermissionBody": "عشان تعرف فورًا لما المالك يرد على طلبك.",
   "pushPermissionEnable": "فعّل",
   "pushPermissionLater": "مش دلوقتي",
-  "unreadBadge": "{count} إشعار غير مقروء",
+  "unreadBadge": "{count, plural, =1{إشعار واحد غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعارًا غير مقروء} other{{count} إشعار غير مقروء}}",
   "@unreadBadge": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
+  "notificationUnread": "غير مقروء",
+  "supportNewReply": "رد جديد",
   "notifBookingRequestReceivedTitle": "تم الدفع وأُرسل طلبك",
   "notifBookingRequestReceivedBody": "المالك هيرد خلال 24 ساعة. اضغط للتفاصيل.",
   "notifBookingConfirmedTitle": "تم تأكيد حجزك",
@@ -1293,6 +1322,8 @@
   "accountNotifications": "الإشعارات",
   "accountAppearance": "المظهر",
   "accountLanguage": "اللغة",
+  "accountCrashReports": "إرسال تقارير الأعطال",
+  "accountCrashReportsHint": "بتساعدنا نصلّح المشاكل، وممكن تتربط بحجزك",
   "settingsThemeSystem": "حسب الجهاز",
   "settingsThemeLight": "فاتح",
   "settingsThemeDark": "داكن",
@@ -1323,6 +1354,12 @@
   },
   "accountUnknownDevice": "جهاز",
   "accountEndSession": "خروج",
+  "accountEndSessionOn": "خروج من {device}",
+  "@accountEndSessionOn": {
+    "placeholders": {
+      "device": {"type": "String"}
+    }
+  },
   "accountEndOthers": "تسجيل الخروج من كل الأجهزة التانية",
   "accountEndOthersConfirm": "هتخرج من كل الأجهزة ما عدا الجهاز ده",
   "accountSessionIsCurrent": "ده الجهاز اللي معاك. استخدم «تسجيل الخروج»",
@@ -1330,7 +1367,7 @@
   "prefsOpenSettings": "افتح الإعدادات",
   "prefsPush": "إشعارات الجهاز",
   "prefsEmail": "البريد",
-  "prefsMandatory": "إشعارات ضرورية للحجز والدفع ومش بتتقفل",
+  "prefsMandatory": "إشعارات ضرورية ومش بتتقفل",
   "prefsMandatoryLabel": "إلزامي",
   "prefsSaveFailed": "مقدرناش نحفظ التغيير",
   "prefsUnavailable": "إعدادات الإشعارات مش متاحة دلوقتي. جرّب تاني بعد شوية",
@@ -1376,5 +1413,6 @@
   "deleteConfirm": "تأكيد الحذف",
   "deleteDone": "حسابك اتحذف",
   "accountHasActiveBookings": "مينفعش تحذف الحساب وعندك حجز أو استرداد لسه شغال",
-  "exitConfirmHint": "اضغط مرة أخرى للخروج"
+  "exitConfirmHint": "اضغط مرة أخرى للخروج",
+  "otpFieldLabel": "كود التأكيد، 6 أرقام"
 }

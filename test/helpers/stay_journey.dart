@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/config/mock_backend.dart';
+import 'package:on_air/core/files/private_file_image.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
 import 'package:on_air/core/time/cairo_time.dart';
 import 'package:on_air/design_system/components/on_air_otp_field.dart';
-import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/features/auth/data/mock_auth_repository.dart';
 import 'package:on_air/features/bookings/domain/booking_action.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -422,7 +422,7 @@ Future<void> runCancellationJourney(WidgetTester tester) async {
 
 /// The US5 claim journey (the Independent Test): two claim cards on
 /// booking `…025`, the open claim with its protection notice and evidence
-/// placeholders, a too-short dispute error, a valid dispute with the
+/// photos, a too-short dispute error, a valid dispute with the
 /// support case number, and the resolved claim with no buttons.
 Future<void> runClaimJourney(WidgetTester tester) async {
   const booking25 = 'b0000000-0000-4000-8000-000000000025';
@@ -466,12 +466,8 @@ Future<void> runClaimJourney(WidgetTester tester) async {
   await tapVisible(tester, find.textContaining('500.00'));
   await pumpUntilFound(tester, find.text(l10n.claimProtection));
   expect(find.text(l10n.claimStatusOpen), findsOneWidget);
-  // The mock image URLs always fail, so the placeholders show.
-  await pumpUntilCount(
-    tester,
-    find.byIcon(AppIcons.imageNotSupportedOutlined),
-    2,
-  );
+  // One tile per evidence photo, from the private file store.
+  await pumpUntilCount(tester, find.byType(PrivateFileImage), 2);
   expect(find.byKey(const ValueKey('claim-agree')), findsOneWidget);
 
   // A 5-character dispute shows the length error and sends nothing.

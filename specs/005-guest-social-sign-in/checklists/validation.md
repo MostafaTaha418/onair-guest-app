@@ -1,5 +1,32 @@
 # S005 Validation (T082)
 
+## Device run of 2026-12-01
+
+**Device**: Infinix Note 50s (Android 16), 2026-12-01, `staging` flavor in mock mode, run by Claude
+over USB on the project owner's go-ahead. **Journeys**: the `*_mock_test.dart` device journeys, 33
+tests, all passed (they run in Arabic, with the phone's dark theme). **Screen walk**: a temporary
+test opened 36 screens in six variants (AR light, AR dark, EN light, EN dark at 1.3×, AR light at
+1.3× on 320 dp, AR dark on a tablet size): no layout or framework error; every picture reviewed.
+**Host**: covered only by tests run on the PC.
+
+| Scenario | Result on the device |
+|---|---|
+| Google new user, number, code, complete | Pass (Google journey d) |
+| Wrong code, restart, still phoneless | Pass (Google journey e) |
+| Resend ladder, block, reinstall, new account, attestation | Pass (OTP journeys a to e) |
+| Number not on WhatsApp | Host only |
+| Android shows Google only | Pass (walk, sign-in screen) |
+| Email registration asks for the number only | Pass (email journey a) |
+| Legacy account, no confirm step | Pass (email journey b, Google journey f) |
+| Change number from the account | Pass (email journey c) |
+| Unconfirmed signup taken over by Google | Host only |
+| Double taps | Google button: pass (journey c). Other buttons: Host only |
+| Cancel the Google sheet | Pass (journey b) |
+| New screens at 1.3×, 320 dp, dark, English | Sign-in, registration, recovery, confirm number and change number: pass (walk). The code and blocked steps were seen only in the Arabic journeys |
+
+Open before T082 is done: the WhatsApp notice, the takeover case, the other double taps, and the code
+and blocked steps in the other display variants.
+
 Recorded 2026-11-14, branch `feature/005-guest-social-sign-in` @ the Phase 11 commit.
 Automated gates below ran on the host (Windows); the emulator/simulator walks and the mock
 integration runs are **pending a device run** — they are listed per scenario with the

@@ -7,6 +7,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/config/app_config.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
+import 'package:on_air/core/logging/diagnostic_events.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
 import 'package:on_air/core/time/cairo_time.dart';
 import 'package:on_air/core/time/stay_range.dart';
@@ -22,6 +24,7 @@ import '../../../helpers/fake_booking_backend.dart';
 import '../../../helpers/fake_connectivity.dart';
 import '../../../helpers/fake_in_app_browser.dart';
 import '../../../helpers/pump_app.dart';
+import '../../../helpers/recording_crash_reporter.dart';
 
 void main() {
   const property1f = '00000000-0000-4000-8000-00000000001f';
@@ -94,6 +97,7 @@ void main() {
     double textScaleFactor = 1,
     Locale locale = const Locale('ar'),
     ThemeMode themeMode = ThemeMode.light,
+    CrashReporter? reporter,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -106,12 +110,20 @@ void main() {
         GoRoute(
           path: AppRoutes.paymentReturnPath,
           name: 'payment-return',
-          builder: (_, state) => BlocProvider<PaymentAttemptCubit>.value(
-            value: attemptCubit,
-            child: PaymentReturnScreen(
-              bookingIdFromLink: state.uri.queryParameters['booking'],
-            ),
-          ),
+          builder: (_, state) {
+            final screen = BlocProvider<PaymentAttemptCubit>.value(
+              value: attemptCubit,
+              child: PaymentReturnScreen(
+                bookingIdFromLink: state.uri.queryParameters['booking'],
+              ),
+            );
+            if (reporter == null) return screen;
+            // Registered the way bootstrap registers it.
+            return RepositoryProvider<CrashReporter>.value(
+              value: reporter,
+              child: screen,
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.bookings,
@@ -151,14 +163,24 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('the screen reports through the app crash reporter', (
+    tester,
+  ) async {
+    final reporter = RecordingCrashReporter();
+    final bookingId = await bookingFor(MockPaymentResult.silent);
+    await pumpReturn(tester, bookingId: bookingId, reporter: reporter);
+
+    expect(reporter.events, [DiagnosticEvent.paymentReturnReceived]);
+  });
+
   testWidgets('waiting shows the verifying copy and no retry button', (
     tester,
   ) async {
     final bookingId = await bookingFor(MockPaymentResult.silent);
     await pumpReturn(tester, bookingId: bookingId);
 
-    // The app bar and the body share the title.
-    expect(find.text(l10n.paymentVerifying), findsNWidgets(2));
+    // Once, in the body: an app bar title was cut at large text (A11Y-27).
+    expect(find.text(l10n.paymentVerifying), findsOneWidget);
     expect(find.byKey(const ValueKey('return-try-again')), findsNothing);
     expect(find.byKey(const ValueKey('summary-pay')), findsNothing);
   });
@@ -245,7 +267,8 @@ void main() {
     final handle = tester.ensureSemantics();
     final bookingId = await bookingFor(MockPaymentResult.success);
     final details = await backend.server.getBooking(bookingId);
-    final expected = l10n.bookingMsgAwaitingOwner(
+    // The deadline alone: the result above already says the rest (A11Y-28).
+    final expected = l10n.ownerDeadlineSpoken(
       formatCairoDayMonthTime(details.ownerResponseDeadline!),
     );
     await pumpReturn(tester, bookingId: bookingId);

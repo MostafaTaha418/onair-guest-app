@@ -213,6 +213,7 @@ final class _OfferCardBody extends StatelessWidget {
                     top: Dimens.space8,
                   ),
                   child: Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Text(
                       apiErrorMessage(state.error!, l10n),

@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:on_air/core/errors/error_message.dart';
-import 'package:on_air/core/time/cairo_time.dart';
+import 'package:on_air/core/time/relative_time.dart';
 import 'package:on_air/design_system/components/notice_card.dart';
 import 'package:on_air/design_system/components/skeletons.dart';
 import 'package:on_air/design_system/components/state_views.dart';
@@ -248,29 +247,31 @@ final class _NotificationsScreenState extends State<NotificationsScreen> {
                 final filter = _NotificationFilter.values[index];
                 final selected = filter == _filter;
                 return Center(
-                  child: Semantics(
-                    selected: selected,
-                    child: OutlinedButton(
-                      onPressed: () => setState(() => _filter = filter),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(56, 42),
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: Dimens.space16,
-                        ),
-                        backgroundColor: selected
-                            ? colors.primary
-                            : colors.surface,
-                        foregroundColor: selected
-                            ? colors.onPrimary
-                            : colors.textSecondary,
-                        side: BorderSide(
-                          color: selected
+                  child: MergeSemantics(
+                    child: Semantics(
+                      selected: selected,
+                      child: OutlinedButton(
+                        onPressed: () => setState(() => _filter = filter),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(56, 42),
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: Dimens.space16,
+                          ),
+                          backgroundColor: selected
                               ? colors.primary
-                              : colors['chipBorder'],
+                              : colors.surface,
+                          foregroundColor: selected
+                              ? colors.onPrimary
+                              : colors.textSecondary,
+                          side: BorderSide(
+                            color: selected
+                                ? colors.primary
+                                : colors['chipBorder'],
+                          ),
+                          shape: const StadiumBorder(),
                         ),
-                        shape: const StadiumBorder(),
+                        child: Text(filter.label(l10n)),
                       ),
-                      child: Text(filter.label(l10n)),
                     ),
                   ),
                 );
@@ -349,82 +350,97 @@ final class _NotificationCard extends StatelessWidget {
     final colors = context.colors;
     final text = notificationText(item.typeKey, l10n);
     final (icon, background, foreground) = _appearance(context, item.typeKey);
-    return Material(
-      key: ValueKey('notification-${item.id}'),
-      color: colors.surface,
-      borderRadius: BorderRadius.circular(Dimens.radiusCard),
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        key: ValueKey('notification-${item.id}'),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(Dimens.radiusCard),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(Dimens.space16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: background,
-                    child: Icon(icon, color: foreground, size: 25),
-                  ),
-                  if (item.isUnread)
-                    PositionedDirectional(
-                      top: -1,
-                      end: -2,
-                      child: Container(
-                        key: ValueKey('unread-${item.id}'),
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: colors['favorite'],
-                          shape: BoxShape.circle,
-                          border: Border.all(color: colors.surface, width: 1.5),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(width: Dimens.space16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Dimens.radiusCard),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(Dimens.space16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            text.title,
-                            style: context.textStyles.notificationItemTitle
-                                .copyWith(
-                                  color: colors.textPrimary,
-                                ),
+                    CircleAvatar(
+                      radius: 25,
+                      backgroundColor: background,
+                      child: Icon(icon, color: foreground, size: 25),
+                    ),
+                    if (item.isUnread)
+                      PositionedDirectional(
+                        top: -1,
+                        end: -2,
+                        child: Semantics(
+                          label: l10n.notificationUnread,
+                          child: Container(
+                            key: ValueKey('unread-${item.id}'),
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: colors['favorite'],
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colors.surface,
+                                width: 1.5,
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: Dimens.space8),
-                        Text(
-                          _relativeTime(item.createdAt, now, l10n),
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Dimens.space4),
-                    Text(
-                      text.body,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.textSecondary,
-                        height: 1.45,
                       ),
-                    ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(width: Dimens.space16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              text.title,
+                              style: context.textStyles.notificationItemTitle
+                                  .copyWith(
+                                    color: colors.textPrimary,
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(width: Dimens.space8),
+                          Text(
+                            relativeTimeLabel(item.createdAt, now, l10n),
+                            semanticsLabel: relativeTimeSpoken(
+                              item.createdAt,
+                              now,
+                              l10n,
+                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: Dimens.space4),
+                      Text(
+                        text.body,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -469,27 +485,6 @@ final class _NotificationCard extends StatelessWidget {
     colors['settingsBlueBg'],
     colors['settingsBlueIcon'],
   );
-}
-
-String _relativeTime(DateTime date, DateTime now, AppLocalizations l10n) {
-  final elapsed = now.difference(date);
-  if (elapsed.isNegative || elapsed.inMinutes < 1) {
-    return l10n.notificationsJustNow;
-  }
-  if (elapsed.inHours < 1) {
-    return l10n.notificationsMinutesAgo(elapsed.inMinutes);
-  }
-  if (elapsed.inDays < 1) {
-    return l10n.notificationsHoursAgo(elapsed.inHours);
-  }
-  if (elapsed.inDays < 7) return l10n.notificationsDaysAgo(elapsed.inDays);
-  if (elapsed.inDays < 28) {
-    return l10n.notificationsWeeksAgo(elapsed.inDays ~/ 7);
-  }
-  return DateFormat(
-    'd MMM – HH:mm',
-    l10n.localeName,
-  ).format(CairoTime.inCairo(date));
 }
 
 final class _NotificationsSkeleton extends StatelessWidget {

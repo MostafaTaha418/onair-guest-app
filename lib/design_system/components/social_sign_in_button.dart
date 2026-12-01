@@ -36,6 +36,8 @@ final class SocialSignInButton extends StatelessWidget {
       SocialProvider.apple => l10n.authContinueWithApple,
     };
     return Semantics(
+      // Its own node: the «or» divider above is not part of its name.
+      container: true,
       button: true,
       label: label,
       child: SizedBox(

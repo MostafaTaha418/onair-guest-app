@@ -72,10 +72,13 @@ final class SupabaseNotificationSignalSource
   @override
   Stream<NotificationSignal> get signals => _controller.stream;
 
+  // Both methods settle the fields before their first await, so overlapping
+  // calls can neither open a second channel nor drop the newer one.
+
   @override
   Future<void> start(String userId) async {
-    if (_userId == userId && _channel != null) return;
-    await stop();
+    if (_userId == userId) return;
+    final previous = _detach();
     _userId = userId;
     _channel =
         _client
@@ -95,16 +98,21 @@ final class SupabaseNotificationSignalSource
               },
             )
           ..subscribe();
+    await _remove(previous);
   }
 
   @override
-  Future<void> stop() async {
+  Future<void> stop() => _remove(_detach());
+
+  RealtimeChannel? _detach() {
     final channel = _channel;
-    if (channel != null) {
-      await _client.removeChannel(channel);
-      _channel = null;
-    }
+    _channel = null;
     _userId = null;
+    return channel;
+  }
+
+  Future<void> _remove(RealtimeChannel? channel) async {
+    if (channel != null) await _client.removeChannel(channel);
   }
 }
 

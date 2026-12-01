@@ -101,6 +101,12 @@ void main() {
     );
     final l10n = lookupAppLocalizations(const Locale('ar'));
     expect(find.text(l10n.prefsMandatory), findsOneWidget);
+    // The same note stands under account security, so it names no topic.
+    expect(l10n.prefsMandatory, 'إشعارات ضرورية ومش بتتقفل');
+    expect(
+      lookupAppLocalizations(const Locale('en')).prefsMandatory,
+      "Essential notifications can't be turned off",
+    );
     expect(find.bySemanticsLabel(l10n.prefsMandatoryLabel), findsWidgets);
   });
 

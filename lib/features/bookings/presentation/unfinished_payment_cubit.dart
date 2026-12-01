@@ -34,14 +34,23 @@ final class UnfinishedPaymentCubit extends Cubit<UnfinishedPaymentState> {
   final BookingsRepository _bookings;
   final PaymentAttemptStore _attempts;
 
+  /// Bumped by [reset]: an answer asked for before it belongs to a session
+  /// that has ended, so it neither shows nor touches the stored attempt
+  /// (Constitution III).
+  int _session = 0;
+
+  bool _ended(int session) => isClosed || session != _session;
+
   /// Errors keep the previous state: the banner is a hint, not a fact the
   /// screen depends on. The next refresh retries.
   Future<void> refresh() async {
+    final session = _session;
     try {
       final page = await _bookings.listBookings(BookingTab.pending);
+      if (_ended(session)) return;
       final newest = page.items.isEmpty ? null : page.items.first;
-      await _reconcileAttempt(page);
-      if (isClosed) return;
+      await _reconcileAttempt(page, session);
+      if (_ended(session)) return;
       emit(newest == null ? const UnfinishedNone() : UnfinishedSome(newest));
     } on AppFailure {
       // Keep the previous state.
@@ -50,13 +59,14 @@ final class UnfinishedPaymentCubit extends Cubit<UnfinishedPaymentState> {
 
   /// A stored attempt whose booking left the pending tab is stale: when the
   /// server is no longer verifying it either, the record goes.
-  Future<void> _reconcileAttempt(BookingsPage pendingPage) async {
+  Future<void> _reconcileAttempt(BookingsPage pendingPage, int session) async {
     final attempt = await _attempts.read();
     final bookingId = attempt?.bookingId;
     if (bookingId == null) return;
     if (pendingPage.items.any((booking) => booking.id == bookingId)) return;
     try {
       final details = await _bookings.getBooking(bookingId);
+      if (_ended(session)) return;
       if (attempt!.kind == PaymentKind.remaining) {
         final outcome = remainingOutcomeFor(attempt.paymentId ?? '')(details);
         if (outcome != VerificationOutcome.waiting) {
@@ -66,7 +76,7 @@ final class UnfinishedPaymentCubit extends Cubit<UnfinishedPaymentState> {
         await _attempts.clear();
       }
     } on AppFailure catch (failure) {
-      if (failure.error.code == ErrorCode.notFound) {
+      if (failure.error.code == ErrorCode.notFound && !_ended(session)) {
         await _attempts.clear();
       }
       // Other errors: the record stays for the next refresh.
@@ -84,5 +94,8 @@ final class UnfinishedPaymentCubit extends Cubit<UnfinishedPaymentState> {
   }
 
   /// Sign-out (and other full resets): nothing is unfinished any more.
-  void reset() => emit(const UnfinishedNone());
+  void reset() {
+    _session++;
+    emit(const UnfinishedNone());
+  }
 }

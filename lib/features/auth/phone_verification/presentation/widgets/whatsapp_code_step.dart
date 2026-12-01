@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/network/otp_echo_debug.dart';
+import 'package:on_air/design_system/components/countdown_text.dart';
 import 'package:on_air/design_system/components/notice_card.dart';
 import 'package:on_air/design_system/components/on_air_otp_field.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
@@ -180,6 +181,7 @@ class _WhatsAppCodeStepState extends State<WhatsAppCodeStep> {
             if (error != null) ...[
               const SizedBox(height: Dimens.space8),
               Semantics(
+                container: true,
                 liveRegion: true,
                 child: Text(
                   error,
@@ -251,20 +253,23 @@ class _WhatsAppCodeStepState extends State<WhatsAppCodeStep> {
                   style: TextButton.styleFrom(
                     foregroundColor: colors['textAccent'],
                   ),
-                  child: counting
-                      ? Semantics(
-                          // The ticking time is screen-reader noise: the
-                          // button keeps one static label while it waits
-                          // (T079).
-                          label: l10n.whatsappResend,
-                          excludeSemantics: true,
-                          child: Text(
-                            l10n.whatsappResendIn(
-                              formatSendWait(remaining, l10n),
+                  child: AnnounceWhenReady(
+                    ready: !counting,
+                    child: counting
+                        ? Semantics(
+                            // The ticking time is screen-reader noise: the
+                            // button keeps one static label while it waits
+                            // (T079).
+                            label: l10n.whatsappResend,
+                            excludeSemantics: true,
+                            child: Text(
+                              l10n.whatsappResendIn(
+                                formatSendWait(remaining, l10n),
+                              ),
                             ),
-                          ),
-                        )
-                      : Text(l10n.whatsappResend),
+                          )
+                        : Text(l10n.whatsappResend),
+                  ),
                 );
               },
             ),

@@ -5,14 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_air/app/router/routes.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:on_air/core/money/money.dart';
 import 'package:on_air/core/time/cairo_date_time_formatter.dart';
 import 'package:on_air/core/time/countdown.dart';
 import 'package:on_air/design_system/components/countdown_text.dart';
 import 'package:on_air/design_system/components/on_air_primary_button.dart';
+import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
-import 'package:on_air/features/app_update/presentation/not_available_screen.dart';
 import 'package:on_air/features/booking/domain/payment_attempt.dart';
 import 'package:on_air/features/booking/domain/verification_outcome.dart';
 import 'package:on_air/features/booking/presentation/payment_attempt_cubit.dart';
@@ -59,6 +60,8 @@ final class PaymentReturnScreen extends StatelessWidget {
           signals: context.read(),
           bookingId: bookingId,
           logger: context.read<AppLogger>(),
+          crashReporter:
+              context.read<CrashReporter?>() ?? const NoopCrashReporter(),
           outcomeFor: isRemaining
               ? remainingOutcomeFor(attempt!.paymentId!)
               : null,
@@ -98,7 +101,8 @@ final class _ReturnBodyState extends State<_ReturnBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.paymentVerifying)),
+      // No title: the body says what is happening, in full at every text size.
+      appBar: AppBar(),
       body: BlocConsumer<PaymentVerificationCubit, VerifyState>(
         listener: (context, state) {
           if (state is VerifyResolved &&
@@ -156,7 +160,11 @@ final class _ReturnBodyState extends State<_ReturnBody> {
             VerificationOutcome.waiting => _Waiting(l10n: l10n),
           },
           VerifyTimeout() => _Timeout(l10n: l10n),
-          VerifyNotAvailable() => const NotAvailableScreen(),
+          // The content only: a second scaffold would add a second app bar.
+          VerifyNotAvailable() => EmptyView(
+            icon: AppIcons.infoOutline,
+            message: l10n.notAvailable,
+          ),
         },
       ),
     );
@@ -201,6 +209,30 @@ final class _Waiting extends StatelessWidget {
   }
 }
 
+/// A result that replaces the wait: announced when it appears, without the
+/// guest moving to it (specs/008 FR-020).
+final class _Outcome extends StatelessWidget {
+  const _Outcome({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      liveRegion: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title, textAlign: TextAlign.center),
+          const SizedBox(height: Dimens.space8),
+          Text(body, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
+}
+
 final class _Success extends StatelessWidget {
   const _Success({
     required this.l10n,
@@ -224,9 +256,10 @@ final class _Success extends StatelessWidget {
           children: [
             const Icon(AppIcons.checkCircleOutline, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentSuccessTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(l10n.paymentSuccessBody, textAlign: TextAlign.center),
+            _Outcome(
+              title: l10n.paymentSuccessTitle,
+              body: l10n.paymentSuccessBody,
+            ),
             if (deadline != null) ...[
               const SizedBox(height: Dimens.space12),
               _DeadlineCountdown(
@@ -267,9 +300,10 @@ final class _RemainingSuccess extends StatelessWidget {
         children: [
           const Icon(AppIcons.checkCircleOutline, size: 64),
           const SizedBox(height: Dimens.space16),
-          Text(l10n.remainingPaidTitle, textAlign: TextAlign.center),
-          const SizedBox(height: Dimens.space8),
-          Text(l10n.remainingPaidBody, textAlign: TextAlign.center),
+          _Outcome(
+            title: l10n.remainingPaidTitle,
+            body: l10n.remainingPaidBody,
+          ),
           const SizedBox(height: Dimens.space24),
           OnAirPrimaryButton(
             key: const ValueKey('return-view-booking'),
@@ -302,9 +336,10 @@ final class _RemainingFailed extends StatelessWidget {
         children: [
           const Icon(AppIcons.errorOutline, size: 64),
           const SizedBox(height: Dimens.space16),
-          Text(l10n.paymentFailedTitle, textAlign: TextAlign.center),
-          const SizedBox(height: Dimens.space8),
-          Text(l10n.remainingFailedBody, textAlign: TextAlign.center),
+          _Outcome(
+            title: l10n.paymentFailedTitle,
+            body: l10n.remainingFailedBody,
+          ),
           const SizedBox(height: Dimens.space24),
           OnAirPrimaryButton(
             key: const ValueKey('return-try-again'),
@@ -356,7 +391,7 @@ final class _DeadlineCountdownState extends State<_DeadlineCountdown> {
     super.didChangeDependencies();
     // One static announcement with the absolute Cairo deadline (FR-038):
     // the ticking text itself is excluded below.
-    _deadlineLabel ??= AppLocalizations.of(context).bookingMsgAwaitingOwner(
+    _deadlineLabel ??= AppLocalizations.of(context).ownerDeadlineSpoken(
       formatCairoDayMonthTime(
         widget.deadlineUtc,
         locale: AppLocalizations.of(context).localeName,
@@ -404,9 +439,10 @@ final class _Failed extends StatelessWidget {
           children: [
             const Icon(AppIcons.errorOutline, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentFailedTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(l10n.paymentFailedBody, textAlign: TextAlign.center),
+            _Outcome(
+              title: l10n.paymentFailedTitle,
+              body: l10n.paymentFailedBody,
+            ),
             const SizedBox(height: Dimens.space24),
             OnAirPrimaryButton(
               key: const ValueKey('return-try-again'),
@@ -453,11 +489,11 @@ final class _Conflict extends StatelessWidget {
           children: [
             const Icon(AppIcons.eventBusy, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentConflictTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(
-              l10n.paymentConflictBody(MoneyFormatter().format(details.paid)),
-              textAlign: TextAlign.center,
+            _Outcome(
+              title: l10n.paymentConflictTitle,
+              body: l10n.paymentConflictBody(
+                MoneyFormatter().format(details.paid),
+              ),
             ),
             const SizedBox(height: Dimens.space24),
             OnAirPrimaryButton(
@@ -529,9 +565,10 @@ final class _Timeout extends StatelessWidget {
           children: [
             const Icon(AppIcons.schedule, size: 64),
             const SizedBox(height: Dimens.space16),
-            Text(l10n.paymentTimeoutTitle, textAlign: TextAlign.center),
-            const SizedBox(height: Dimens.space8),
-            Text(l10n.paymentTimeoutBody, textAlign: TextAlign.center),
+            _Outcome(
+              title: l10n.paymentTimeoutTitle,
+              body: l10n.paymentTimeoutBody,
+            ),
             const SizedBox(height: Dimens.space24),
             if (canReopen) ...[
               _ReopenCheckoutButton(l10n: l10n),

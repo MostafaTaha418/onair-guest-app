@@ -17,6 +17,8 @@ final class HomeSearchBox extends StatelessWidget {
     return Semantics(
       label: l10n.homeSearchHint,
       button: true,
+      excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         key: const ValueKey('home-search-box'),
         onTap: onTap,
@@ -38,7 +40,7 @@ final class HomeSearchBox extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.homeSearchHint,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.textStyles.homeSearch.copyWith(
                     color: colors.textSecondary,

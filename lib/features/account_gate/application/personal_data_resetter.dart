@@ -14,10 +14,18 @@ final class CompositePersonalDataResetter implements PersonalDataResetter {
 
   final List<Future<void> Function()> _resetters;
 
+  /// Runs every resetter even when one fails, so a single broken store never
+  /// leaves the others behind. The first failure is thrown afterwards.
   @override
   Future<void> resetPersonalData() async {
+    (Object, StackTrace)? failure;
     for (final reset in _resetters) {
-      await reset();
+      try {
+        await reset();
+      } on Object catch (error, stackTrace) {
+        failure ??= (error, stackTrace);
+      }
     }
+    if (failure != null) Error.throwWithStackTrace(failure.$1, failure.$2);
   }
 }

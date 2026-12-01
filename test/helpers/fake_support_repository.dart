@@ -26,7 +26,7 @@ final class FakeSupportRepository implements SupportRepository {
   List<Map<String, dynamic>> faqRows = [];
   Exception? nextFaqError;
   int getCalls = 0;
-  int closeLiveCalls = 0;
+  final List<String> closedCaseIds = [];
   String? liveCaseId;
 
   // Per-call gates: a non-null completer holds the matching call in
@@ -90,9 +90,9 @@ final class FakeSupportRepository implements SupportRepository {
   Stream<bool> get liveConnected => connected.stream;
 
   @override
-  Future<void> closeCaseChanges() async {
-    closeLiveCalls++;
-    liveCaseId = null;
+  Future<void> closeCaseChanges(String caseId) async {
+    closedCaseIds.add(caseId);
+    if (liveCaseId == caseId) liveCaseId = null;
   }
 
   @override

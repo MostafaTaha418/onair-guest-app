@@ -66,11 +66,16 @@ elif [[ -f integration_test/device_suite_test.dart ]]; then
     # Flutter test application instead of rebuilding it for every Dart file.
     # shellcheck disable=SC2086
     flutter test integration_test/device_suite_test.dart $test_args
-    # shellcheck disable=SC2086
-    flutter drive --no-dds \
-      --driver=test_driver/perf_driver.dart \
-      --target=integration_test/results_scroll_perf_test.dart $test_args
   else
     echo "::warning::Integration tests skipped: STAGING_ENV_JSON secret is not set."
   fi
+
+  # Results-scroll frame timings for the trend artifact (FR-026). No threshold:
+  # emulator numbers only compare one run with the next. It measures mock data,
+  # so it takes the public example values and needs no secret.
+  flutter drive --profile --no-dds --flavor staging \
+    --driver=test_driver/perf_driver.dart \
+    --target=integration_test/results_scroll_perf_test.dart \
+    --dart-define-from-file=env/example.json
+  test -f build/perf/results_scroll_timeline_summary.json
 fi

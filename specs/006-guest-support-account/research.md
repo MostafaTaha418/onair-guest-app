@@ -84,6 +84,12 @@ proved the pattern for damage evidence.
 - Downloading PDFs to show them in-app: writes a private file to disk.
 - Long-lived URLs: they would leak if shared.
 
+**Amended 2026-11-29 (constitution 2.2.0)**: photos are now kept in app-private storage by
+`PrivateFileStore` (`lib/core/files/`), keyed by attachment id, and fetched from the server only
+when no longer on the device. An uploaded photo is kept from the local copy, so its sender never
+downloads it. Signed URLs stay in memory. Sign-out deletes the folder. PDFs are listed but not yet
+opened in the app.
+
 ## R5 — Live case updates
 
 **Decision**:

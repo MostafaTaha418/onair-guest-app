@@ -16,6 +16,7 @@ import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/design_system/typography/on_air_text_styles.dart';
 import 'package:on_air/features/account/presentation/edit_name_sheet.dart';
 import 'package:on_air/features/account/presentation/settings_sheets.dart';
+import 'package:on_air/features/account/presentation/widgets/crash_reports_row.dart';
 import 'package:on_air/features/auth/domain/account_enums.dart';
 import 'package:on_air/features/auth/domain/auth_state.dart';
 import 'package:on_air/features/auth/domain/egypt_phone.dart';
@@ -111,6 +112,7 @@ final class _SignedInAccount extends StatelessWidget {
               showChevron: true,
               onTap: () => showLanguageSheet(context),
             ),
+            const CrashReportsRow(),
           ],
         ),
         const SizedBox(height: Dimens.space16),
@@ -301,12 +303,15 @@ final class _AccountHeader extends StatelessWidget {
             color: colors.surface,
             border: Border.all(color: colors.primary, width: 2),
           ),
-          child: Text(
-            account.initials,
-            style: Theme.of(context).textTheme.titleLarge?.onAirExtraBold
-                .copyWith(
-                  color: colors.primary,
-                ),
+          // The name follows: the initials add nothing when read.
+          child: ExcludeSemantics(
+            child: Text(
+              account.initials,
+              style: Theme.of(context).textTheme.titleLarge?.onAirExtraBold
+                  .copyWith(
+                    color: colors.primary,
+                  ),
+            ),
           ),
         ),
         const SizedBox(height: Dimens.space12),
@@ -325,42 +330,46 @@ final class _AccountHeader extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: Dimens.space8),
-        // Sign-in method as a small, low-emphasis pill: a guest who cares can
-        // read it, but it no longer takes a whole card.
-        Semantics(
-          label: '${l10n.accountSignInMethod}: $methodValue',
-          child: Container(
-            key: const ValueKey('account-method-row'),
-            padding: const EdgeInsetsDirectional.fromSTEB(10, 5, 12, 5),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  AppIcons.keyOutline,
-                  size: 14,
-                  color: colors['textMuted'],
-                ),
-                const SizedBox(width: Dimens.space4),
-                Flexible(
-                  child: Text(
-                    methodValue,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textStyles.placeholder.copyWith(
-                      color: colors['textMuted'],
+        // Without a known method the pill would be a key and nothing else.
+        if (providers.isNotEmpty) ...[
+          const SizedBox(height: Dimens.space8),
+          // Sign-in method as a small, low-emphasis pill: a guest who cares can
+          // read it, but it no longer takes a whole card.
+          Semantics(
+            label: '${l10n.accountSignInMethod}: $methodValue',
+            excludeSemantics: true,
+            child: Container(
+              key: const ValueKey('account-method-row'),
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 5, 12, 5),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: colors.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    AppIcons.keyOutline,
+                    size: 14,
+                    color: colors['textMuted'],
+                  ),
+                  const SizedBox(width: Dimens.space4),
+                  Flexible(
+                    child: Text(
+                      methodValue,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.placeholder.copyWith(
+                        color: colors['textMuted'],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
+        ],
         const SizedBox(height: Dimens.space12),
         TextButton.icon(
           key: const ValueKey('account-edit-name'),
@@ -570,6 +579,7 @@ final class _VisitorAccount extends StatelessWidget {
               showChevron: true,
               onTap: () => showLanguageSheet(context),
             ),
+            const CrashReportsRow(),
           ],
         ),
         const SizedBox(height: Dimens.space16),

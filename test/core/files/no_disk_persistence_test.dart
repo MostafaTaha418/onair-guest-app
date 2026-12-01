@@ -63,10 +63,11 @@ final class _FakePut implements RawPutClient {
   }
 }
 
-/// T099: sanitized files and signed URLs never touch disk or outlive the
-/// upload. Success, cancel and an abandoned failure leave the temp dir
-/// empty; `FileUrlCache` is memory-only; and sign-out drops the cached
-/// URLs through the `PersonalDataResetter` wiring in `bootstrap.dart`.
+/// T099: sanitized temp files never outlive the upload and signed URLs never
+/// touch disk. Success, cancel and an abandoned failure leave the temp dir
+/// empty; `FileUrlCache` is memory-only; and sign-out drops the cached URLs
+/// and the stored private files through the `PersonalDataResetter` wiring in
+/// `bootstrap.dart`.
 void main() {
   late Directory temp;
   late PrivateFileUploader uploader;
@@ -179,6 +180,7 @@ void main() {
           'SignOutService must drop cached private URLs through the '
           'PersonalDataResetter (T099)',
     );
+    expect(bootstrap.contains('privateFiles.clear'), isTrue);
   });
 }
 

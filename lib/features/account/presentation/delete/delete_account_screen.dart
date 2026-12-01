@@ -154,9 +154,7 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               _bullet(context, l10n.deleteWhatStays),
               _bullet(context, l10n.deleteFinal),
               const SizedBox(height: Dimens.space16),
-              Semantics(
-                checked: state.understood,
-                label: l10n.deleteUnderstand,
+              MergeSemantics(
                 child: InkWell(
                   key: const ValueKey('delete-understand'),
                   borderRadius: BorderRadius.circular(Dimens.radiusCard),
@@ -184,9 +182,13 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               ),
               if (state.error != null) ...[
                 const SizedBox(height: Dimens.space8),
-                Text(
-                  apiErrorMessage(state.error!, l10n),
-                  style: TextStyle(color: colors.errorText),
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Text(
+                    apiErrorMessage(state.error!, l10n),
+                    style: TextStyle(color: colors.errorText),
+                  ),
                 ),
               ],
             ],
@@ -281,6 +283,7 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         if (state.error != null) ...[
           const SizedBox(height: Dimens.space8),
           Semantics(
+            container: true,
             liveRegion: true,
             child: Text(
               apiErrorMessage(state.error!, l10n),
@@ -307,14 +310,17 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       : () => unawaited(
                           context.read<DeleteAccountCubit>().resend(),
                         ),
-                  child: counting
-                      ? CountdownText(
-                          remaining: countdown.stream,
-                          format: (remaining) => l10n.whatsappResendIn(
-                            formatSendWait(remaining, l10n),
-                          ),
-                        )
-                      : Text(l10n.whatsappResend),
+                  child: AnnounceWhenReady(
+                    ready: !counting,
+                    child: counting
+                        ? CountdownText(
+                            remaining: countdown.stream,
+                            format: (remaining) => l10n.whatsappResendIn(
+                              formatSendWait(remaining, l10n),
+                            ),
+                          )
+                        : Text(l10n.whatsappResend),
+                  ),
                 ),
               );
             },

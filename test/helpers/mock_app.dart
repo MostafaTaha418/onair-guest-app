@@ -24,6 +24,8 @@ import 'package:on_air/features/auth/data/mock_auth_repository.dart';
 import 'package:on_air/features/auth/domain/auth_repository.dart';
 import 'package:on_air/features/auth/phone_verification/data/mock_phone_verification_repository.dart';
 import 'package:on_air/features/auth/phone_verification/domain/phone_verification_repository.dart';
+import 'package:on_air/features/bookings/domain/booking_action.dart';
+import 'package:on_air/features/favorites/domain/favorites_repository.dart';
 import 'package:on_air/features/home/data/home_feed_cache.dart';
 import 'package:on_air/features/listings/data/mock_listings_repository.dart';
 import 'package:on_air/features/listings/data/reference_data_cache.dart';
@@ -57,6 +59,10 @@ Future<MockAuthRepository> bootMockApp(
   MockPhoneVerificationRepository? phoneVerification,
   MockSupportServer? support,
   AttachmentPicker? attachmentPicker,
+  BookingActionRegistry? actionRegistry,
+  ListingsRepository? listings,
+  FavoritesRepository? favorites,
+  bool includeG3Fixtures = false,
   bool resetPreferences = true,
 }) async {
   CairoTime.initialize();
@@ -75,7 +81,7 @@ Future<MockAuthRepository> bootMockApp(
     fileName: 'discovery_cache.json',
     schema: 1,
   );
-  final listings =
+  listings ??=
       TestWidgetsFlutterBinding.instance is AutomatedTestWidgetsFlutterBinding
       ? MockListingsRepository(
           loader: (path) async => File(path).readAsStringSync(),
@@ -90,7 +96,10 @@ Future<MockAuthRepository> bootMockApp(
         auth: auth,
         deviceIdentity: const MemoryDeviceIdentity(),
       );
-  final bookingBackend = FakeBookingBackend();
+  final bookingBackend = FakeBookingBackend(
+    actionRegistry: actionRegistry,
+    includeG3Fixtures: includeG3Fixtures,
+  );
   addTearDown(bookingBackend.dispose);
   final supportPicker = attachmentPicker ?? const EmptyAttachmentPicker();
   final accountServer = MockAccountServer(auth: auth);
@@ -196,6 +205,7 @@ Future<MockAuthRepository> bootMockApp(
       child: OnAirApp(
         connectivityCubit: connectivityCubit,
         pushMessages: pushes,
+        favoritesRepository: favorites,
       ),
     ),
   );

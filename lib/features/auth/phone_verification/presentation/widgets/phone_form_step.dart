@@ -74,32 +74,39 @@ class _PhoneFormStepState extends State<PhoneFormStep> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.needsName) ...[
-              OnAirTextField(
-                key: const ValueKey('confirm-phone-name-field'),
-                controller: _nameController,
-                label: l10n.fullName,
-                prefixIcon: AppIcons.personOutlineRounded,
-                pill: true,
-                enabled: !form.submitting,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.name],
-                errorText: _errorText(form.nameErrorKey, l10n),
-                onChanged: cubit.onNameChanged,
+              Semantics(
+                container: true,
+                child: OnAirTextField(
+                  key: const ValueKey('confirm-phone-name-field'),
+                  controller: _nameController,
+                  label: l10n.fullName,
+                  prefixIcon: AppIcons.personOutlineRounded,
+                  pill: true,
+                  enabled: !form.submitting,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.name],
+                  errorText: _errorText(form.nameErrorKey, l10n),
+                  onChanged: cubit.onNameChanged,
+                ),
               ),
               const SizedBox(height: Dimens.space20),
             ],
-            OnAirTextField(
-              key: const ValueKey('confirm-phone-field'),
-              controller: _phoneController,
-              label: l10n.phoneNumber,
-              prefixIcon: AppIcons.phoneOutlined,
-              pill: true,
-              keyboardType: TextInputType.phone,
-              enabled: !form.submitting,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.telephoneNumber],
-              errorText: _errorText(form.phoneErrorKey, l10n),
-              onChanged: cubit.onPhoneChanged,
+            // Its own node: the texts above are not the field's name.
+            Semantics(
+              container: true,
+              child: OnAirTextField(
+                key: const ValueKey('confirm-phone-field'),
+                controller: _phoneController,
+                label: l10n.phoneNumber,
+                prefixIcon: AppIcons.phoneOutlined,
+                pill: true,
+                keyboardType: TextInputType.phone,
+                enabled: !form.submitting,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.telephoneNumber],
+                errorText: _errorText(form.phoneErrorKey, l10n),
+                onChanged: cubit.onPhoneChanged,
+              ),
             ),
             if (widget.needsTerms) ...[
               CheckboxListTile(
@@ -122,6 +129,7 @@ class _PhoneFormStepState extends State<PhoneFormStep> {
             if (form.generalError case final error?) ...[
               const SizedBox(height: Dimens.space12),
               Semantics(
+                container: true,
                 liveRegion: true,
                 child: Text(
                   phoneVerificationErrorText(error, l10n),

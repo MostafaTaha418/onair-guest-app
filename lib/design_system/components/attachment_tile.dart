@@ -37,9 +37,14 @@ final class AttachmentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = AppLocalizations.of(context);
+    // A shown photo speaks for itself; the caption would cover it.
+    final showsPhoto =
+        kind == AttachmentTileKind.image &&
+        imageBuilder != null &&
+        state == AttachmentTileState.ready;
     return Semantics(
       container: true,
-      label: '$name، $sizeLabel',
+      label: '$name${l10n.listSeparator}$sizeLabel',
       child: SizedBox(
         width: size,
         height: size,
@@ -70,46 +75,47 @@ final class AttachmentTile extends StatelessWidget {
                       size: 30,
                     ),
                   ),
-                PositionedDirectional(
-                  start: Dimens.space4,
-                  end: Dimens.space4,
-                  bottom: Dimens.space4,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surface.withValues(alpha: .9),
-                      borderRadius: BorderRadius.circular(Dimens.radiusChip),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: Dimens.space4,
+                if (!showsPhoto)
+                  PositionedDirectional(
+                    start: Dimens.space4,
+                    end: Dimens.space4,
+                    bottom: Dimens.space4,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.surface.withValues(alpha: .9),
+                        borderRadius: BorderRadius.circular(Dimens.radiusChip),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: colors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                          Text(
-                            sizeLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: colors.textSecondary),
-                          ),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: Dimens.space4,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: colors.textPrimary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                            Text(
+                              sizeLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: colors.textSecondary),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
                 if (state == AttachmentTileState.preparing ||
                     state == AttachmentTileState.uploading)
                   ColoredBox(

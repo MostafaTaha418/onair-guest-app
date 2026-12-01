@@ -294,6 +294,8 @@ final class NewCaseCubit extends Cubit<NewCaseState> {
 
   @override
   Future<void> close() async {
+    final current = state;
+    if (current is NewCaseReady) cancelPendingUploads(current.attachments);
     await _connectivitySubscription?.cancel();
     await super.close();
   }

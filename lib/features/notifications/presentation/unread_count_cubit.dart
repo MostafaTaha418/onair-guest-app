@@ -22,11 +22,16 @@ final class UnreadCountCubit extends Cubit<int> {
   final NotificationsRepository _notifications;
   StreamSubscription<NotificationSignal>? _subscription;
 
+  /// Bumped by [reset]: an answer asked for before it belongs to a session
+  /// that has ended (Constitution III).
+  int _session = 0;
+
   /// Reads the server count; errors keep the current value.
   Future<void> refresh() async {
+    final session = _session;
     try {
       final count = await _notifications.unreadCount();
-      if (isClosed) return;
+      if (isClosed || session != _session) return;
       emit(count);
     } on AppFailure {
       // The optimistic or last known count stays.
@@ -42,6 +47,7 @@ final class UnreadCountCubit extends Cubit<int> {
   /// Signed out: nothing is unread.
   void reset() {
     if (isClosed) return;
+    _session++;
     emit(0);
   }
 

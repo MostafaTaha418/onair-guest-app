@@ -8,6 +8,7 @@ import 'package:on_air/design_system/components/info_banner.dart';
 import 'package:on_air/design_system/components/settings_row.dart';
 import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/components/status_chip.dart';
+import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/account/domain/notification_preference.dart';
 import 'package:on_air/features/account/presentation/notifications/preferences_cubit.dart';
@@ -160,6 +161,14 @@ final class _PreferenceGroup extends StatelessWidget {
           'preference-switch-${preference.key}-${channel.name}',
         ),
         value: preference.enabled(channel),
+        // A locked switch stays readable as «on»: the stock disabled colors
+        // vanish into the dark theme's cards.
+        thumbColor: preference.isMandatory
+            ? WidgetStatePropertyAll(context.colors.onPrimary)
+            : null,
+        trackColor: preference.isMandatory
+            ? WidgetStatePropertyAll(context.colors.primary)
+            : null,
         onChanged: enabled
             ? (value) => unawaited(
                 context.read<PreferencesCubit>().toggle(

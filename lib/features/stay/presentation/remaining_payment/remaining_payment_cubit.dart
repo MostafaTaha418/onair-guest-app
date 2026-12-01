@@ -77,6 +77,7 @@ final class RemainingPaymentCubit extends Cubit<RemainingPaymentState> {
     }
     try {
       final details = await _bookings.getBooking(_bookingId);
+      if (isClosed) return;
       if (details.pendingRemainingPaymentId != null) {
         emit(RemainingGoVerify(_bookingId));
         return;
@@ -95,6 +96,7 @@ final class RemainingPaymentCubit extends Cubit<RemainingPaymentState> {
         ),
       );
     } on AppFailure catch (failure) {
+      if (isClosed) return;
       if (failure.error.code == ErrorCode.notFound) {
         emit(const RemainingNotAvailable());
       } else {

@@ -16,6 +16,7 @@ import 'package:on_air/core/config/app_config_repository.dart';
 import 'package:on_air/core/config/version_gate.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/logging/crash_reporter.dart';
 import 'package:on_air/core/payments/in_app_browser.dart';
 import 'package:on_air/core/push/push_messages.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
@@ -143,6 +144,8 @@ final class _OnAirAppState extends State<OnAirApp> {
       store: context.read<PaymentAttemptStore>(),
       browser: () => _browser,
       logger: _logger,
+      crashReporter:
+          context.read<CrashReporter?>() ?? const NoopCrashReporter(),
     );
     _unreadCountCubit = UnreadCountCubit(
       notifications: context.read<NotificationsRepository>(),
@@ -155,7 +158,8 @@ final class _OnAirAppState extends State<OnAirApp> {
     // A finished attempt (success, conflict, «Try again») means the banner's
     // reason is gone — the pending tab may have changed with it.
     _paymentAttemptSubscription = _paymentAttemptCubit.stream.listen((state) {
-      if (state is AttemptIdle) {
+      // Sign-out drops the attempt too, with nothing left to ask for.
+      if (state is AttemptIdle && _signedIn) {
         unawaited(_unfinishedPaymentCubit.refresh());
       }
     });
@@ -234,6 +238,10 @@ final class _OnAirAppState extends State<OnAirApp> {
     );
   }
 
+  /// The unread count and the unfinished payment belong to a signed-in guest:
+  /// the server refuses them without a session.
+  bool get _signedIn => _authCubit.state is SignedIn;
+
   void _onAuthStateChanged(AuthState state) => switch (state) {
     SignedIn(:final account) => () {
       unawaited(_signals.start(account.id));
@@ -307,8 +315,10 @@ final class _OnAirAppState extends State<OnAirApp> {
   }
 
   void _onResume() {
-    unawaited(_unreadCountCubit.refresh());
-    unawaited(_refreshUnfinished());
+    if (_signedIn) {
+      unawaited(_unreadCountCubit.refresh());
+      unawaited(_refreshUnfinished());
+    }
     // Only an attempt the guest has not seen the verification screen for
     // still pulls them back (US6).
     final state = _paymentAttemptCubit.state;
@@ -465,17 +475,14 @@ final class _OnAirAppState extends State<OnAirApp> {
                   children: [
                     // App-wide bottom SafeArea: every screen's content starts
                     // above the system 3-button / gesture navigation bar.
-                    if (child != null) SafeArea(top: false, child: child),
-                    BlocBuilder<ConnectivityCubit, ConnectivityState>(
-                      builder: (context, state) => state.isOnline
-                          ? const SizedBox.shrink()
-                          : const Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: OfflineBanner(),
-                            ),
-                    ),
+                    if (child != null)
+                      BlocSelector<ConnectivityCubit, ConnectivityState, bool>(
+                        selector: (state) => !state.isOnline,
+                        builder: (context, offline) => OfflineBannerFrame(
+                          offline: offline,
+                          child: SafeArea(top: false, child: child),
+                        ),
+                      ),
                     ValueListenableBuilder<PushMessage?>(
                       valueListenable: _banner,
                       builder: (context, message, _) => message == null

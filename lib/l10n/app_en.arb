@@ -69,13 +69,15 @@
     }
   },
   "notifications": "Notifications",
-  "notAvailable": "Not available yet",
+  "notAvailable": "Not available",
   "searchEmpty": "Start looking for your next stay.",
   "bookingsEmpty": "Your bookings will appear here.",
   "favoritesEmpty": "Your saved places will appear here.",
   "favoriteAdd": "Add to favorites",
   "favoriteRemove": "Remove from favorites",
   "favoriteSaveFailed": "Couldn't update favorites. Try again.",
+  "favoriteAddedAnnouncement": "Added to favorites",
+  "favoriteRemovedAnnouncement": "Removed from favorites",
   "favoritesLoadFailed": "Couldn't load favorites. Try again.",
   "favoritesUnavailable": "Currently unavailable",
   "actionRateStay": "Rate your stay",
@@ -412,7 +414,7 @@
   },
   "reviewsNone": "No reviews yet.",
   "reviewsSeeAll": "See all reviews",
-  "ratingSemantics": "Rated {rating} out of 5, {count} reviews",
+  "ratingSemantics": "Rated {rating} out of 5, {count, plural, =1{1 review} other{{count} reviews}}",
   "@ratingSemantics": {
     "placeholders": {
       "rating": {
@@ -479,6 +481,7 @@
   "paymentSuccessTitle": "Payment received and your request was sent to the owner",
   "paymentSuccessBody": "The dates are held for you until the owner replies.",
   "ownerDeadlineCountdown": "The owner has {time} to reply",
+  "ownerDeadlineSpoken": "The owner has until {deadline} to reply.",
   "paymentViewBooking": "View booking",
   "paymentFailedTitle": "The payment was not completed",
   "paymentFailedBody": "Nothing was charged.",
@@ -532,6 +535,7 @@
   "bookingMsgConfirmedWithRemaining": "Your booking is confirmed! {amount} must be paid before check-in.",
   "bookingMsgCheckedIn": "Enjoy your stay.",
   "bookingMsgCompleted": "Your stay is complete. Tell us how it went!",
+  "bookingMsgCompletedNoReview": "Your stay is complete.",
   "bookingMsgRejected": "The owner declined. You will get a full refund ({amount}). The OnAir team may contact you with an alternative.",
   "bookingMsgExpired": "The owner did not reply within 24 hours. You will get a full refund ({amount}).",
   "bookingMsgCancelled": "The booking was cancelled.",
@@ -602,7 +606,9 @@
       }
     }
   },
-  "notificationsDaysAgo": "{count} days ago",
+  "notificationsMinutesAgoSpoken": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "notificationsHoursAgoSpoken": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "notificationsDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "@notificationsDaysAgo": {
     "placeholders": {
       "count": {
@@ -610,7 +616,7 @@
       }
     }
   },
-  "notificationsWeeksAgo": "{count} weeks ago",
+  "notificationsWeeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
   "@notificationsWeeksAgo": {
     "placeholders": {
       "count": {
@@ -625,7 +631,9 @@
   "pushPermissionBody": "So you know as soon as the owner replies to your request.",
   "pushPermissionEnable": "Turn on",
   "pushPermissionLater": "Not now",
-  "unreadBadge": "{count} unread notifications",
+  "unreadBadge": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "notificationUnread": "Unread",
+  "supportNewReply": "New reply",
   "notifBookingRequestReceivedTitle": "Request sent",
   "notifBookingRequestReceivedBody": "The owner replies within 24 hours. Tap for details.",
   "notifBookingConfirmedTitle": "Booking confirmed",
@@ -1021,6 +1029,8 @@
   "accountNotifications": "Notifications",
   "accountAppearance": "Appearance",
   "accountLanguage": "Language",
+  "accountCrashReports": "Send crash reports",
+  "accountCrashReportsHint": "Helps us fix problems. May be linked to a booking",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
@@ -1051,6 +1061,12 @@
   },
   "accountUnknownDevice": "Device",
   "accountEndSession": "Sign out",
+  "accountEndSessionOn": "Sign out of {device}",
+  "@accountEndSessionOn": {
+    "placeholders": {
+      "device": {"type": "String"}
+    }
+  },
   "accountEndOthers": "Sign out of all other devices",
   "accountEndOthersConfirm": "You'll be signed out everywhere except this device",
   "accountSessionIsCurrent": "This is your current device. Use \"Sign out\"",
@@ -1058,7 +1074,7 @@
   "prefsOpenSettings": "Open settings",
   "prefsPush": "Device notifications",
   "prefsEmail": "Email",
-  "prefsMandatory": "Essential booking and payment notifications can't be turned off",
+  "prefsMandatory": "Essential notifications can't be turned off",
   "prefsMandatoryLabel": "Required",
   "prefsSaveFailed": "Couldn't save the change",
   "prefsUnavailable": "Notification settings aren't available right now. Try again shortly",
@@ -1104,5 +1120,6 @@
   "deleteConfirm": "Confirm deletion",
   "deleteDone": "Your account was deleted",
   "accountHasActiveBookings": "You can't delete your account while a booking or refund is still active",
-  "exitConfirmHint": "Press back again to exit"
+  "exitConfirmHint": "Press back again to exit",
+  "otpFieldLabel": "Confirmation code, 6 digits"
 }

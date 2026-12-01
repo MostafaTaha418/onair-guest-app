@@ -1,3 +1,19 @@
+<!--
+Sync Impact Report (2.2.0 → 2.2.1, 2026-12-01)
+- Changed: Technology Stack. TODO(CRASH_TOOL) and TODO(DEEP_LINK_DOMAIN) replaced by the recorded
+  decisions D-005 and D-006. No principle changed.
+- Approved by: project owner (2026-12-01). Second-developer review: pending.
+- Migration: none; the code already follows both decisions.
+
+Sync Impact Report (2.1.0 → 2.2.0, 2026-11-29)
+- Changed: IV, uploads bullet. Private attachments may now be kept in app-private storage so each
+  file is fetched from the server once. Signed URLs are still never persisted.
+- Reason: project owner's decision, to keep storage requests and their cost to a minimum.
+- Approved by: project owner (2026-11-29). Second-developer review: pending.
+- Migration: support attachments and damage evidence moved to `PrivateFileStore`; notes added to
+  specs/004 and specs/006 research; Guest App Plan §11.6 updated. No other code is affected.
+-->
+
 # OnAir Guest App Constitution
 
 This constitution governs the **OnAir Guest App** (تطبيق المستأجر) — the Flutter mobile app
@@ -118,8 +134,11 @@ can produce.
   stores only as a keyed hash and uses only for abuse prevention. A per-IP limit and a global
   daily cap protect the messaging budget.
 - **Uploads:** client-side type/size checks for UX only. EXIF (including GPS) MUST be stripped
-  before upload. Private attachments use short-lived signed URLs and are never cached
-  persistently.
+  before upload. Private attachments are fetched only through short-lived signed URLs, which MUST
+  NOT be persisted. The files themselves MAY be kept, so each is fetched once, only in app-private
+  storage that never leaves the device (excluded from cloud backup and device transfer), under
+  names that reveal nothing about the URL, and deleted on logout and when the server ends the
+  session. They MUST NOT be written to shared storage or a gallery.
 - **Inputs from links** MUST be format-validated (e.g., UUID) before use.
 - **Build hardening:** Release builds MUST use `--obfuscate --split-debug-info`, R8 enabled,
   `allowBackup` disabled or excluding secure storage, no debug tools or screens.
@@ -274,11 +293,12 @@ criteria are the shared contract with the rest of the team.
   sign-in providers; Firebase App Check for app attestation; Cloudflare for media and WAF.
 - **Environments:** Staging and Production flavors with separate app IDs, Supabase projects,
   API URLs, Firebase projects, and Kashier modes. Config via `--dart-define-from-file`.
-- **Crash monitoring:** exactly one tool for this app, aligned with the team where possible.
-  TODO(CRASH_TOOL): Crashlytics or Sentry, to be decided with the team.
+- **Crash monitoring:** exactly one tool for this app, aligned with the team where possible:
+  Firebase Crashlytics, in each environment's Firebase project (decision D-005).
+- **Deep links:** `on-air.website`, claimed for the app's linkable paths only (decision D-006).
 - **Open decisions that MUST NOT be invented:** backend ownership (TODO(BACKEND_OWNERSHIP)),
-  deep-link domain (TODO(DEEP_LINK_DOMAIN)), numeral style (TODO(DIGITS)), Kashier return-URL
-  format and capabilities, support contact details, and the remaining items in Guest Plan §19.
+  numeral style (TODO(DIGITS)), Kashier return-URL format and capabilities, support contact
+  details, and the remaining items in Guest Plan §19.
   Code MUST keep these configurable or behind a clear placeholder until decided.
 
 ## Development Workflow & Quality Gates
@@ -327,4 +347,4 @@ criteria are the shared contract with the rest of the team.
   and `docs/UI_UX_DESIGN_SYSTEM.md` for visual tokens. Compliance is reviewed at the end of each
   G-phase.
 
-**Version**: 2.1.0 | **Ratified**: 2026-10-26 | **Last Amended**: 2026-11-13
+**Version**: 2.2.1 | **Ratified**: 2026-10-26 | **Last Amended**: 2026-12-01

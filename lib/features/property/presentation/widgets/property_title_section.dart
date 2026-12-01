@@ -89,10 +89,13 @@ final class PropertyTitleSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Dimens.space4),
-              Text(
-                l10n.reviewsCount(details.reviewCount),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.textSecondary,
+              // The rating's label already says the count.
+              ExcludeSemantics(
+                child: Text(
+                  l10n.reviewsCount(details.reviewCount),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ],

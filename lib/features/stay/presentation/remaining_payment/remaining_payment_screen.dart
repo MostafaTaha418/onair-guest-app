@@ -73,7 +73,14 @@ final class _RemainingPaymentScreenState extends State<RemainingPaymentScreen> {
           final ready = state is RemainingReady ? state : null;
           final attemptState = context.watch<PaymentAttemptCubit>().state;
           return Scaffold(
-            appBar: AppBar(title: Text(l10n.remainingTitle)),
+            // «Pay the remaining amount» is wider than the header at large
+            // text: it shrinks instead of being cut.
+            appBar: AppBar(
+              title: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.remainingTitle),
+              ),
+            ),
             bottomNavigationBar: ready == null
                 ? null
                 : BottomActionBar(
@@ -194,10 +201,14 @@ final class _ReadyBody extends StatelessWidget {
                 ),
                 if (cashAllowed) ...[
                   const SizedBox(height: Dimens.space16),
-                  Text(
-                    l10n.remainingChooseMethod,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: context.colors.textPrimary,
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text(
+                      l10n.remainingChooseMethod,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: context.colors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: Dimens.space8),

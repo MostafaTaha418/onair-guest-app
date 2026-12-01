@@ -1,4 +1,23 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- No ad tracking: drop the advertising ID if a library ever merges it
+         in. -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+    <!-- Merged by libraries for features the app does not use
+         (tool/audit_permissions.py): biometric unlock from the sign-in
+         library, and reCAPTCHA from App Check, which uses Play Integrity
+         here. -->
+    <uses-permission
+        android:name="android.permission.USE_BIOMETRIC"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.USE_FINGERPRINT"
+        tools:node="remove" />
+    <uses-permission
+        android:name="com.google.android.providers.gsf.permission.READ_GSERVICES"
+        tools:node="remove" />
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
@@ -6,6 +25,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
         android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:networkSecurityConfig="@xml/network_security_config"
         android:usesCleartextTraffic="false">
         <activity
@@ -29,13 +49,36 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- The app's linkable paths only, never the whole website
+                 (specs/008 contracts/app-links.md). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data
                     android:scheme="https"
-                    android:host="${linkDomain}"/>
+                    android:host="${linkDomain}"
+                    android:pathPrefix="/property/"/>
+                <data
+                    android:scheme="https"
+                    android:host="${linkDomain}"
+                    android:pathPrefix="/bookings/"/>
+                <data
+                    android:scheme="https"
+                    android:host="${linkDomain}"
+                    android:pathPrefix="/damage-claims/"/>
+                <data
+                    android:scheme="https"
+                    android:host="${linkDomain}"
+                    android:pathPrefix="/support/"/>
+                <data
+                    android:scheme="https"
+                    android:host="${linkDomain}"
+                    android:path="/search/results"/>
+                <data
+                    android:scheme="https"
+                    android:host="${linkDomain}"
+                    android:path="/payment/return"/>
             </intent-filter>
         </activity>
         <!-- Push notifications: the white mark in the status bar, tinted
@@ -46,6 +89,11 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/brand_primary" />
+        <!-- Nothing is collected until the app has read the guest's
+             «إرسال تقارير الأعطال» preference. -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -1,9 +1,11 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
@@ -76,6 +78,10 @@ android {
             // Every release artifact (including Staging) uses the stable upload
             // key. Debug variants continue to use Android's separate debug key.
             signingConfig = signingConfigs.getByName("release")
+            // R8 mapping goes to Crashlytics so native frames stay readable.
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = true
+            }
         }
     }
 

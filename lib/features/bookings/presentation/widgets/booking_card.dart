@@ -53,20 +53,25 @@ final class _BookingCardState extends State<BookingCard> {
     super.didUpdateWidget(oldWidget);
     final deadline = widget.booking.ownerResponseDeadline;
     if (deadline != _countdownDeadline) {
-      _countdown?.cancel();
-      _countdown = null;
+      _dropCountdown();
       _countdownDeadline = deadline;
-      unawaited(_deadlineSubscription?.cancel());
-      _deadlineSubscription = null;
       _deadlineNotified = false;
     }
   }
 
   @override
   void dispose() {
-    _countdown?.cancel();
-    unawaited(_deadlineSubscription?.cancel());
+    _dropCountdown();
     super.dispose();
+  }
+
+  /// The subscription goes first: closing a countdown ends its stream, which
+  /// a listener reads as the deadline passing.
+  void _dropCountdown() {
+    unawaited(_deadlineSubscription?.cancel());
+    _deadlineSubscription = null;
+    _countdown?.cancel();
+    _countdown = null;
   }
 
   void _notifyDeadlineReached() {
@@ -148,6 +153,9 @@ final class _BookingCardState extends State<BookingCard> {
       color: colors.textSecondary,
     );
     final overlay = ink.withValues(alpha: dark ? 0.08 : 0.07);
+    final stayDates =
+        '${DateOnlyFormatter.dayMonth(booking.stay.checkIn, locale: locale)}'
+        ' – ${DateOnlyFormatter.dayMonth(booking.stay.checkOut, locale: locale)}';
     return Material(
       color: colors.surface,
       clipBehavior: Clip.antiAlias,
@@ -170,6 +178,7 @@ final class _BookingCardState extends State<BookingCard> {
           excludeSemantics: true,
           label: [
             booking.title,
+            stayDates,
             statusLabel,
             ?refundLabel,
             ?actionLabel,

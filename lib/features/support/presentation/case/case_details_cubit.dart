@@ -382,9 +382,11 @@ final class CaseDetailsCubit extends Cubit<CaseDetailsState> {
   @override
   Future<void> close() async {
     _pollTimer?.cancel();
+    final current = state;
+    if (current is CaseDetailsReady) cancelPendingUploads(current.attachments);
     await _changeSubscription?.cancel();
     await _connectionSubscription?.cancel();
-    await repository.closeCaseChanges();
+    await repository.closeCaseChanges(caseId);
     await super.close();
   }
 }

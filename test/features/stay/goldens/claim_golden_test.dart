@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
+import 'package:on_air/core/files/private_file_store.dart';
 import 'package:on_air/core/logging/app_logger.dart';
 import 'package:on_air/core/time/cairo_time.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
@@ -27,6 +28,7 @@ import 'package:on_air/l10n/generated/app_localizations.dart';
 
 import '../../../helpers/fake_booking_backend.dart';
 import '../../../helpers/fake_connectivity.dart';
+import '../../../helpers/fake_private_files.dart';
 
 const _booking25 = 'b0000000-0000-4000-8000-000000000025';
 const _claim1 = 'e0000000-0000-4000-8000-000000000001';
@@ -90,6 +92,7 @@ Widget _claimChild(
     providers: [
       RepositoryProvider<BookingsRepository>.value(value: backend.server),
       RepositoryProvider<StayRepository>.value(value: backend.stay),
+      RepositoryProvider<PrivateFileStore>.value(value: backend.privateFiles),
       RepositoryProvider<ActionAttemptStore>.value(
         value: backend.actionAttempts,
       ),
@@ -147,6 +150,15 @@ Future<void> _pumpUntilSettled(WidgetTester tester) async {
   }
 }
 
+/// The claim screen also shows evidence photos.
+Future<void> _pumpUntilPhotos(WidgetTester tester) async {
+  await _pumpUntilSettled(tester);
+  await settlePrivateImages(tester);
+}
+
+PumpAction _pumpFor(String scenario) =>
+    scenario.startsWith('damage_claim') ? _pumpUntilPhotos : _pumpUntilSettled;
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('ar');
@@ -199,7 +211,7 @@ void main() {
           'claims ${scenario.key} — $name',
           fileName: '${scenario.key}_$name',
           constraints: BoxConstraints(maxWidth: 420, maxHeight: height + 100),
-          pumpBeforeTest: _pumpUntilSettled,
+          pumpBeforeTest: _pumpFor(scenario.key),
           builder: () => GoldenTestScenario(
             name: name,
             child: _theme(mode, scale, 400, height, child()),
@@ -215,7 +227,7 @@ void main() {
         'claims ${scenario.key} — light_LTR_en',
         fileName: '${scenario.key}_light_LTR_en',
         constraints: BoxConstraints(maxWidth: 420, maxHeight: height + 100),
-        pumpBeforeTest: _pumpUntilSettled,
+        pumpBeforeTest: _pumpFor(scenario.key),
         builder: () => GoldenTestScenario(
           name: 'light_LTR_en',
           child: _theme(

@@ -8,6 +8,7 @@ import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_uploader.dart';
 import 'package:on_air/core/files/upload_limits.dart';
 import 'package:on_air/design_system/components/attachment_tile.dart';
+import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
 import 'package:on_air/features/support/domain/attachment_draft.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -233,6 +234,8 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
   void _remove(String localId) {
     final item = _items.where((value) => value.localId == localId).firstOrNull;
     item?.cancelToken?.cancel();
+    final uploaded = item?.state.attachmentId;
+    if (uploaded != null) unawaited(widget.uploader.discard(uploaded));
     _removed.add(localId);
     _items = _items
         .where((value) => value.localId != localId)
@@ -292,27 +295,27 @@ final class _AttachmentStripState extends State<AttachmentStrip> {
             separatorBuilder: (_, _) => const SizedBox(width: Dimens.space8),
             itemBuilder: (context, index) {
               if (index == _items.length) {
-                return Semantics(
-                  button: true,
-                  label: l10n.supportAttach,
-                  child: SizedBox.square(
-                    dimension: 72,
-                    child: OutlinedButton(
-                      onPressed:
-                          widget.enabled &&
-                              _items.length < widget.limits.maxFiles
-                          ? _choose
+                return SizedBox.square(
+                  dimension: 72,
+                  child: OutlinedButton(
+                    onPressed:
+                        widget.enabled && _items.length < widget.limits.maxFiles
+                        ? _choose
+                        : null,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.all(Dimens.space4),
+                      // The stock blue is unreadable on dark surfaces.
+                      foregroundColor:
+                          Theme.of(context).brightness == Brightness.dark
+                          ? context.colors['textAccent']
                           : null,
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.all(Dimens.space4),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add),
-                          Text(l10n.supportAttach),
-                        ],
-                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.add),
+                        Text(l10n.supportAttach),
+                      ],
                     ),
                   ),
                 );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/time/date_only.dart';
@@ -43,11 +45,20 @@ final class ScriptedBookings implements BookingsRepository {
   BookingDetails? bookingDetails;
   bool throwNotFound = false;
 
+  /// Holds the next pending page back, like a slow network.
+  Completer<BookingsPage>? gate;
+
   @override
-  Future<BookingsPage> listBookings(BookingTab tab, {String? cursor}) async =>
-      tab == BookingTab.pending
-      ? pendingPage
-      : _server.listBookings(tab, cursor: cursor);
+  Future<BookingsPage> listBookings(BookingTab tab, {String? cursor}) async {
+    if (tab != BookingTab.pending) {
+      return _server.listBookings(tab, cursor: cursor);
+    }
+    if (gate case final held?) {
+      gate = null;
+      return held.future;
+    }
+    return pendingPage;
+  }
 
   @override
   Future<BookingDetails> getBooking(String bookingId) {
@@ -208,6 +219,40 @@ void main() {
     expect(cubit.state, isA<UnfinishedNone>());
     await cubit.close();
   });
+
+  test(
+    'an answer that lands after sign-out shows nothing and keeps the next '
+    "guest's attempt",
+    () async {
+      await _createPendingBooking(backend);
+      final oldPage = await backend.server.listBookings(BookingTab.pending);
+      expect(oldPage.items, isNotEmpty);
+      final held = Completer<BookingsPage>();
+      // A reconciliation against the old page would find the new booking
+      // missing and clear it.
+      final bookings = ScriptedBookings(backend.server)
+        ..gate = held
+        ..throwNotFound = true;
+      final cubit = UnfinishedPaymentCubit(
+        bookings: bookings,
+        attempts: backend.paymentAttempts,
+      );
+      final late = cubit.refresh();
+
+      cubit.reset();
+      const nextBooking = 'b0000000-0000-4000-8000-0000000000ff';
+      await backend.paymentAttempts.save(_attempt(nextBooking));
+      held.complete(oldPage);
+      await late;
+
+      expect(cubit.state, isA<UnfinishedNone>());
+      expect(
+        (await backend.paymentAttempts.read())?.bookingId,
+        nextBooking,
+      );
+      await cubit.close();
+    },
+  );
 
   test('a pending remaining payment attempt is not cleared', () async {
     backend.dispose();

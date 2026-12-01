@@ -182,6 +182,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favoriteSaveFailed => 'تعذّر تحديث المفضلة. جرّب مرة أخرى.';
 
   @override
+  String get favoriteAddedAnnouncement => 'اتضافت للمفضلة';
+
+  @override
+  String get favoriteRemovedAnnouncement => 'اتشالت من المفضلة';
+
+  @override
   String get favoritesLoadFailed => 'تعذّر تحميل المفضلة. جرّب مرة أخرى.';
 
   @override
@@ -768,7 +774,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String ratingSemantics(String rating, int count) {
-    return 'التقييم $rating من 5، $count تقييم';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييم',
+      few: '$count تقييمات',
+      two: 'تقييمين',
+      one: 'تقييم واحد',
+    );
+    return 'التقييم $rating من 5، $_temp0';
   }
 
   @override
@@ -921,6 +935,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String ownerDeadlineCountdown(String time) {
     return 'المالك قدامه $time للرد';
+  }
+
+  @override
+  String ownerDeadlineSpoken(String deadline) {
+    return 'المالك لديه حتى $deadline للرد.';
   }
 
   @override
@@ -1106,6 +1125,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingMsgCompleted => 'اكتملت إقامتك. شاركنا رأيك!';
 
   @override
+  String get bookingMsgCompletedNoReview => 'اكتملت إقامتك.';
+
+  @override
   String bookingMsgRejected(String amount) {
     return 'اعتذر المالك عن قبول الطلب. سيتم رد كامل المبلغ ($amount). سيتواصل معك فريق OnAir وقد يقترح بديلًا إن رغبت.';
   }
@@ -1289,13 +1311,55 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String notificationsMinutesAgoSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count دقيقة',
+      few: 'من $count دقايق',
+      two: 'من دقيقتين',
+      one: 'من دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsHoursAgoSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count ساعة',
+      few: 'من $count ساعات',
+      two: 'من ساعتين',
+      one: 'من ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationsDaysAgo(int count) {
-    return 'من $count أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count يوم',
+      few: 'من $count أيام',
+      two: 'من يومين',
+      one: 'من يوم',
+    );
+    return '$_temp0';
   }
 
   @override
   String notificationsWeeksAgo(int count) {
-    return 'من $count أسابيع';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count أسبوع',
+      few: 'من $count أسابيع',
+      two: 'من أسبوعين',
+      one: 'من أسبوع',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1321,9 +1385,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pushPermissionLater => 'مش دلوقتي';
 
   @override
-  String unreadBadge(String count) {
-    return '$count إشعار غير مقروء';
+  String unreadBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إشعار غير مقروء',
+      many: '$count إشعارًا غير مقروء',
+      few: '$count إشعارات غير مقروءة',
+      two: 'إشعاران غير مقروءين',
+      one: 'إشعار واحد غير مقروء',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get notificationUnread => 'غير مقروء';
+
+  @override
+  String get supportNewReply => 'رد جديد';
 
   @override
   String get notifBookingRequestReceivedTitle => 'تم الدفع وأُرسل طلبك';
@@ -2366,6 +2445,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountLanguage => 'اللغة';
 
   @override
+  String get accountCrashReports => 'إرسال تقارير الأعطال';
+
+  @override
+  String get accountCrashReportsHint =>
+      'بتساعدنا نصلّح المشاكل، وممكن تتربط بحجزك';
+
+  @override
   String get settingsThemeSystem => 'حسب الجهاز';
 
   @override
@@ -2444,6 +2530,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountEndSession => 'خروج';
 
   @override
+  String accountEndSessionOn(String device) {
+    return 'خروج من $device';
+  }
+
+  @override
   String get accountEndOthers => 'تسجيل الخروج من كل الأجهزة التانية';
 
   @override
@@ -2466,7 +2557,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prefsEmail => 'البريد';
 
   @override
-  String get prefsMandatory => 'إشعارات ضرورية للحجز والدفع ومش بتتقفل';
+  String get prefsMandatory => 'إشعارات ضرورية ومش بتتقفل';
 
   @override
   String get prefsMandatoryLabel => 'إلزامي';
@@ -2557,4 +2648,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exitConfirmHint => 'اضغط مرة أخرى للخروج';
+
+  @override
+  String get otpFieldLabel => 'كود التأكيد، 6 أرقام';
 }

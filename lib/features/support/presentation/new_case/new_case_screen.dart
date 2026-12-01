@@ -129,7 +129,7 @@ final class _NewCaseScreenState extends State<NewCaseScreen> {
             if (state is! NewCaseReady) return const SizedBox.shrink();
             return Column(
               children: [
-                if (!state.online) const OfflineBanner(),
+                if (!state.online) const ScreenOfflineBanner(),
                 Expanded(child: _form(context, state)),
               ],
             );

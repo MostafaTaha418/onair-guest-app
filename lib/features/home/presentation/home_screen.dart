@@ -76,66 +76,87 @@ final class HomeScreen extends StatelessWidget {
     return [
       // The offline banner itself is global (app.dart); the state flag only
       // drives behaviour, not a second banner.
-      BlocBuilder<AuthCubit, AuthState>(
-        builder: (context, authState) => authState is SignedIn
-            ? const SliverToBoxAdapter(child: UnfinishedPaymentBanner())
-            : const SliverToBoxAdapter(child: SizedBox.shrink()),
-      ),
-      SliverToBoxAdapter(
-        child: Column(
-          children: [
-            const HomeHeader(),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                Dimens.screenSide,
-                Dimens.space16,
-                Dimens.screenSide,
-                0,
-              ),
-              child: Row(
+      // One safe area for both: the banner, when there is one, sits under the
+      // status bar and the header follows it without a second gap.
+      SliverSafeArea(
+        bottom: false,
+        sliver: SliverMainAxisGroup(
+          slivers: [
+            BlocBuilder<AuthCubit, AuthState>(
+              builder: (context, authState) => authState is SignedIn
+                  ? const SliverToBoxAdapter(child: UnfinishedPaymentBanner())
+                  : const SliverToBoxAdapter(child: SizedBox.shrink()),
+            ),
+            SliverToBoxAdapter(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: HomeSearchBox(
-                      onTap: () => context.go(AppRoutes.search),
+                  const HomeHeader(),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      Dimens.screenSide,
+                      Dimens.space16,
+                      Dimens.screenSide,
+                      0,
                     ),
-                  ),
-                  const SizedBox(width: Dimens.space12),
-                  Material(
-                    color: context.colors.surface,
-                    borderRadius: BorderRadius.circular(Dimens.radiusCard),
-                    child: InkWell(
-                      key: const ValueKey('home-filter-button'),
-                      borderRadius: BorderRadius.circular(Dimens.radiusCard),
-                      onTap: () async {
-                        final criteria = await showFiltersSheet(
-                          context,
-                          initial: SearchCriteria.empty,
-                        );
-                        if (criteria == null || !context.mounted) return;
-                        unawaited(
-                          context.push(
-                            Uri(
-                              path: AppRoutes.filterResults,
-                              queryParameters: criteria.toQuery().isEmpty
-                                  ? null
-                                  : criteria.toQuery(),
-                            ).toString(),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: HomeSearchBox(
+                            onTap: () => context.go(AppRoutes.search),
                           ),
-                        );
-                      },
-                      child: SizedBox.square(
-                        dimension: 50,
-                        child: Icon(
-                          AppIcons.tuneOutlined,
-                          color: context.colors.primary,
                         ),
-                      ),
+                        const SizedBox(width: Dimens.space12),
+                        Material(
+                          color: context.colors.surface,
+                          borderRadius: BorderRadius.circular(
+                            Dimens.radiusCard,
+                          ),
+                          child: InkWell(
+                            key: const ValueKey('home-filter-button'),
+                            borderRadius: BorderRadius.circular(
+                              Dimens.radiusCard,
+                            ),
+                            onTap: () async {
+                              final criteria = await showFiltersSheet(
+                                context,
+                                initial: SearchCriteria.empty,
+                              );
+                              if (criteria == null || !context.mounted) return;
+                              unawaited(
+                                context.push(
+                                  Uri(
+                                    path: AppRoutes.filterResults,
+                                    queryParameters: criteria.toQuery().isEmpty
+                                        ? null
+                                        : criteria.toQuery(),
+                                  ).toString(),
+                                ),
+                              );
+                            },
+                            child: Semantics(
+                              button: true,
+                              child: SizedBox.square(
+                                dimension: 50,
+                                child: Icon(
+                                  AppIcons.tuneOutlined,
+                                  color:
+                                      Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? context.colors['textAccent']
+                                      : context.colors.primary,
+                                  semanticLabel: l10n.searchFilters,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: Dimens.space40),
                 ],
               ),
             ),
-            const SizedBox(height: Dimens.space40),
           ],
         ),
       ),

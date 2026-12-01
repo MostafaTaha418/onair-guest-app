@@ -53,30 +53,34 @@ final class InfoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final (background, foreground) = _pair(colors);
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(Dimens.radiusCard),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(Dimens.space12),
-        child: Row(
-          children: [
-            Icon(icon, color: foreground),
-            const SizedBox(width: Dimens.space8),
-            Expanded(
-              child: Text(
-                message,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: foreground,
+    // Its own node, read where it stands on the page.
+    return Semantics(
+      container: true,
+      child: Material(
+        color: background,
+        borderRadius: BorderRadius.circular(Dimens.radiusCard),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(Dimens.space12),
+          child: Row(
+            children: [
+              Icon(icon, color: foreground),
+              const SizedBox(width: Dimens.space8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: foreground,
+                  ),
                 ),
               ),
-            ),
-            if (actionLabel != null)
-              TextButton(
-                onPressed: onAction,
-                style: TextButton.styleFrom(foregroundColor: foreground),
-                child: Text(actionLabel!),
-              ),
-          ],
+              if (actionLabel != null)
+                TextButton(
+                  onPressed: onAction,
+                  style: TextButton.styleFrom(foregroundColor: foreground),
+                  child: Text(actionLabel!),
+                ),
+            ],
+          ),
         ),
       ),
     );

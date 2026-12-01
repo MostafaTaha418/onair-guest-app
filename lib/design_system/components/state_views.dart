@@ -97,6 +97,60 @@ final class ErrorView extends StatelessWidget {
   }
 }
 
+/// Keeps [OfflineBanner] above the app rather than over it, so a screen's
+/// title and back button stay reachable offline. The tree keeps its shape
+/// either way: the screens under it are never rebuilt from scratch.
+final class OfflineBannerFrame extends StatelessWidget {
+  const OfflineBannerFrame({
+    required this.offline,
+    required this.child,
+    super.key,
+  });
+
+  final bool offline;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (offline) const OfflineBanner() else const SizedBox.shrink(),
+      Expanded(
+        // The banner holds the status bar inset while it shows.
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: offline,
+          child: _AppStrip(shown: offline, child: child),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Tells the screens below whether [OfflineBannerFrame] shows its strip.
+final class _AppStrip extends InheritedWidget {
+  const _AppStrip({required this.shown, required super.child});
+
+  final bool shown;
+
+  @override
+  bool updateShouldNotify(_AppStrip oldWidget) => shown != oldWidget.shown;
+}
+
+/// A screen's own offline strip, for what only the screen knows (a request
+/// that failed while the device reports a connection). It stays out of the
+/// way while the app-wide strip already says it.
+final class ScreenOfflineBanner extends StatelessWidget {
+  const ScreenOfflineBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final shown =
+        context.dependOnInheritedWidgetOfExactType<_AppStrip>()?.shown ?? false;
+    return shown ? const SizedBox.shrink() : const OfflineBanner();
+  }
+}
+
 final class OfflineBanner extends StatelessWidget {
   const OfflineBanner({super.key});
   @override

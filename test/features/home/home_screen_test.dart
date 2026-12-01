@@ -20,11 +20,14 @@ import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/features/auth/domain/account_enums.dart';
 import 'package:on_air/features/auth/domain/guest_account.dart';
 import 'package:on_air/features/auth/presentation/auth_cubit.dart';
+import 'package:on_air/features/bookings/presentation/unfinished_payment_cubit.dart';
+import 'package:on_air/features/bookings/presentation/widgets/unfinished_payment_banner.dart';
 import 'package:on_air/features/favorites/data/memory_favorites_repository.dart';
 import 'package:on_air/features/favorites/presentation/favorites_cubit.dart';
 import 'package:on_air/features/home/data/home_feed_cache.dart';
 import 'package:on_air/features/home/presentation/home_cubit.dart';
 import 'package:on_air/features/home/presentation/home_screen.dart';
+import 'package:on_air/features/home/presentation/widgets/home_header.dart';
 import 'package:on_air/features/listings/data/reference_data_cache.dart';
 import 'package:on_air/features/listings/domain/home_feed.dart';
 import 'package:on_air/features/listings/domain/listing_card.dart';
@@ -33,6 +36,7 @@ import 'package:on_air/features/listings/domain/results_page.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
 
 import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_booking_backend.dart';
 import '../../helpers/fake_connectivity.dart';
 import '../../helpers/fake_listings_repository.dart';
 
@@ -114,6 +118,7 @@ void main() {
     required bool signedIn,
     HomeFeed? cachedFeed,
     bool offline = false,
+    UnfinishedPaymentCubit? unfinished,
   }) async {
     if (listings.searchResponses.isEmpty) {
       listings.searchResponses.add(
@@ -209,6 +214,8 @@ void main() {
             BlocProvider<AuthCubit>.value(value: authCubit),
             BlocProvider<FavoritesCubit>.value(value: favoritesCubit),
             BlocProvider<ConnectivityCubit>.value(value: connectivityCubit),
+            if (unfinished != null)
+              BlocProvider<UnfinishedPaymentCubit>.value(value: unfinished),
           ],
           // The global offline banner, exactly as app.dart renders it.
           child: BlocBuilder<ConnectivityCubit, ConnectivityState>(
@@ -237,6 +244,42 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('the banner and header stay below the status bar', (
+    tester,
+  ) async {
+    final backend = FakeBookingBackend();
+    addTearDown(backend.dispose);
+    final unfinished = UnfinishedPaymentCubit(
+      bookings: backend.server,
+      attempts: backend.paymentAttempts,
+    );
+    addTearDown(unfinished.close);
+    await unfinished.refresh();
+    tester.view.padding = const FakeViewPadding(top: 48);
+    listings.homeFeedResponses.add(feed());
+
+    await pumpHome(tester, signedIn: true, unfinished: unfinished);
+    await tester.pump();
+
+    final banner = tester.getRect(find.byType(UnfinishedPaymentBanner));
+    expect(banner.top, 48);
+    expect(banner.height, greaterThan(0));
+    // The header follows the banner without a second status bar gap.
+    expect(tester.getRect(find.byType(HomeHeader)).top, banner.bottom);
+  });
+
+  testWidgets('without a banner the header starts under the status bar', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 48);
+    listings.homeFeedResponses.add(feed());
+
+    await pumpHome(tester, signedIn: false);
+    await tester.pump();
+
+    expect(tester.getRect(find.byType(HomeHeader)).top, 48);
+  });
 
   testWidgets('every section shows a skeleton while loading', (tester) async {
     final pending = Completer<HomeFeed>();

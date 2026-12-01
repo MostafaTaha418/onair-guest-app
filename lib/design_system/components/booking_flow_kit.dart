@@ -341,7 +341,8 @@ final class FlowDataRow extends StatelessWidget {
       excludeSemantics: true,
       label: shownPrevious == null
           ? '$label: $value'
-          : '$label: $value، ${l10n.amountWas(shownPrevious)}',
+          : '$label: $value${l10n.listSeparator}'
+                '${l10n.amountWas(shownPrevious)}',
       child: AnimatedContainer(
         duration: flowDuration(context, 500),
         curve: flowEmphasized,

@@ -63,7 +63,7 @@ final class _ReviewsViewState extends State<_ReviewsView> {
       body: BlocBuilder<ConnectivityCubit, ConnectivityState>(
         builder: (context, connectivity) => Column(
           children: [
-            if (!connectivity.isOnline) const OfflineBanner(),
+            if (!connectivity.isOnline) const ScreenOfflineBanner(),
             Expanded(
               child: BlocBuilder<ReviewsCubit, ReviewsState>(
                 builder: (context, state) =>

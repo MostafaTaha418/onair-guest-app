@@ -6,7 +6,10 @@ abstract interface class CaseLiveSource {
   Stream<void> get changes;
   Stream<bool> get connected;
   Future<void> open(String caseId);
-  Future<void> close();
+
+  /// Closes the channel only while it is still [caseId]'s: a screen that is
+  /// left never closes the channel another case has opened since.
+  Future<void> close(String caseId);
 }
 
 final class SupabaseCaseLiveChannel implements CaseLiveSource {
@@ -26,8 +29,10 @@ final class SupabaseCaseLiveChannel implements CaseLiveSource {
 
   @override
   Future<void> open(String caseId) async {
-    if (_caseId == caseId && _channel != null) return;
-    await close();
+    if (_caseId == caseId) return;
+    // The fields settle before the first await, so overlapping calls can
+    // neither open a second channel nor drop the newer one.
+    final previous = _detach();
     _caseId = caseId;
     _channel = _client
         .channel('support-case-$caseId')
@@ -54,19 +59,28 @@ final class SupabaseCaseLiveChannel implements CaseLiveSource {
           callback: (_) => _changes.add(null),
         )
         .subscribe((status, _) {
+          // A channel being removed still reports; only the current one counts.
+          if (_caseId != caseId) return;
           _connected.add(status == RealtimeSubscribeStatus.subscribed);
         });
+    await _remove(previous);
   }
 
   @override
-  Future<void> close() async {
+  Future<void> close(String caseId) async {
+    if (_caseId == caseId) await _remove(_detach());
+  }
+
+  RealtimeChannel? _detach() {
     final channel = _channel;
-    if (channel != null) {
-      await _client.removeChannel(channel);
-      _channel = null;
-    }
+    _channel = null;
     _caseId = null;
-    _connected.add(false);
+    if (channel != null) _connected.add(false);
+    return channel;
+  }
+
+  Future<void> _remove(RealtimeChannel? channel) async {
+    if (channel != null) await _client.removeChannel(channel);
   }
 }
 
@@ -99,7 +113,8 @@ final class ControllableCaseLiveSource implements CaseLiveSource {
   }
 
   @override
-  Future<void> close() async {
+  Future<void> close(String caseId) async {
+    if (openedCaseId != caseId) return;
     openedCaseId = null;
     closes++;
     _connected.add(false);

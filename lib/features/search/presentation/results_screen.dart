@@ -386,22 +386,18 @@ final class _ShareSearchAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<SearchCubit, SearchState>(
-      builder: (context, state) => Semantics(
-        label: l10n.searchShare,
-        button: true,
-        child: IconButton(
-          tooltip: l10n.searchShare,
-          onPressed: () {
-            final shareLinks = context.read<ShareLinks>();
-            unawaited(
-              context.read<ShareService>().share(
-                '${l10n.shareSearchText}\n'
-                '${shareLinks.search(state.criteria.toQuery())}',
-              ),
-            );
-          },
-          icon: const Icon(AppIcons.shareOutlined),
-        ),
+      builder: (context, state) => IconButton(
+        tooltip: l10n.searchShare,
+        onPressed: () {
+          final shareLinks = context.read<ShareLinks>();
+          unawaited(
+            context.read<ShareService>().share(
+              '${l10n.shareSearchText}\n'
+              '${shareLinks.search(state.criteria.toQuery())}',
+            ),
+          );
+        },
+        icon: const Icon(AppIcons.shareOutlined),
       ),
     );
   }
@@ -417,7 +413,7 @@ final class OfflineBannerVisibility extends StatelessWidget {
       BlocBuilder<ConnectivityCubit, ConnectivityState>(
         builder: (context, connectivity) => connectivity.isOnline
             ? const SizedBox.shrink()
-            : const OfflineBanner(),
+            : const ScreenOfflineBanner(),
       );
 }
 
@@ -444,34 +440,37 @@ final class _SummaryBar extends StatelessWidget {
     final guests = state.criteria.guests == null
         ? l10n.searchGuestsAny
         : '${state.criteria.guests}';
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        color: colors.surface,
-        padding: const EdgeInsetsDirectional.all(Dimens.space12),
-        child: Row(
-          children: [
-            Icon(
-              filterMode ? AppIcons.tuneOutlined : AppIcons.search,
-              size: 18,
-              color: colors.textSecondary,
-            ),
-            const SizedBox(width: Dimens.space8),
-            Expanded(
-              child: Text(
-                [
-                  state.locationLabel ?? l10n.searchAnyLocation,
-                  dates,
-                  '${l10n.searchGuestsLabel}: $guests',
-                ].join(' · '),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.textPrimary,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          color: colors.surface,
+          padding: const EdgeInsetsDirectional.all(Dimens.space12),
+          child: Row(
+            children: [
+              Icon(
+                filterMode ? AppIcons.tuneOutlined : AppIcons.search,
+                size: 18,
+                color: colors.textSecondary,
               ),
-            ),
-          ],
+              const SizedBox(width: Dimens.space8),
+              Expanded(
+                child: Text(
+                  [
+                    state.locationLabel ?? l10n.searchAnyLocation,
+                    dates,
+                    '${l10n.searchGuestsLabel}: $guests',
+                  ].join(' · '),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

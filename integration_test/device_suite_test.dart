@@ -12,8 +12,12 @@ import 'discovery_rules_test.dart' as discovery_rules;
 import 'email_register_phone_mock_test.dart' as email_register_phone;
 import 'favorites_unavailable_mock_test.dart' as favorites_unavailable;
 import 'g5_quickstart_mock_test.dart' as g5_quickstart;
+import 'incomplete_account_staging_test.dart' as incomplete_account;
 import 'isolation_test.dart' as profile_isolation;
+import 'payment_isolation_staging_test.dart' as payment_isolation;
 import 'phone_otp_limits_mock_test.dart' as phone_otp_limits;
+import 'review_favorite_notification_isolation_staging_test.dart'
+    as review_favorite_notification_isolation;
 import 'review_mock_test.dart' as review;
 import 'reviews_visitor_mock_test.dart' as reviews_visitor;
 import 'sign_out_test.dart' as sign_out;
@@ -35,8 +39,11 @@ void main() {
   email_register_phone.main();
   favorites_unavailable.main();
   g5_quickstart.main();
+  incomplete_account.main();
   profile_isolation.main();
+  payment_isolation.main();
   phone_otp_limits.main();
+  review_favorite_notification_isolation.main();
   review.main();
   reviews_visitor.main();
   sign_out.main();

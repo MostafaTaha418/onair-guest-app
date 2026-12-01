@@ -37,11 +37,3 @@ SupportCaseStatus supportStatus(CaseStatus status) => switch (status) {
   CaseStatus.closed => SupportCaseStatus.closed,
   _ => SupportCaseStatus.unknown,
 };
-
-String supportRelativeTime(DateTime value, DateTime now) {
-  final difference = now.toUtc().difference(value.toUtc());
-  if (difference.inMinutes < 1) return 'الآن';
-  if (difference.inHours < 1) return '${difference.inMinutes}m';
-  if (difference.inDays < 1) return '${difference.inHours}h';
-  return '${difference.inDays}d';
-}

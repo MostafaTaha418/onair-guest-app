@@ -235,6 +235,33 @@ abstract final class AppRoutes {
       Uri(path: areaResults, queryParameters: {'loc': locationId}).toString();
   static String supportCase(String id) => '/support/$id';
 
+  /// Where back leads from a screen that was opened with nothing under it (a
+  /// deep link, a notification or `go`). Null for the tabs, for sign-in (its
+  /// destination depends on where the guest came from) and for the screens
+  /// that must not be backed out of.
+  static String? parentOf(String path) =>
+      switch (path.split('/').skip(1).toList()) {
+        ['property', _] => home,
+        ['book', final propertyId, _] => property(propertyId),
+        ['bookings', _] || ['damage-claims', _] => bookings,
+        ['bookings', final id, ...] => bookingDetails(id),
+        ['payment', 'return'] => bookings,
+        ['support'] => account,
+        // A visitor reads the FAQ too, and support itself needs an account.
+        ['support', 'faq'] => home,
+        ['support', _] => support,
+        ['account', 'security', 'password'] => accountSecurity,
+        ['account', _] => account,
+        ['favorites'] ||
+        ['filter-results'] ||
+        ['area-results'] ||
+        ['home', _] ||
+        ['not-available'] => home,
+        ['auth', 'register'] || ['auth', 'forgot-password'] => login,
+        ['auth', 'new-password'] => forgotPassword,
+        _ => null,
+      };
+
   static bool _validMatch(RegExp pattern, String path, {int idCount = 1}) {
     final match = pattern.firstMatch(path);
     if (match == null) return false;

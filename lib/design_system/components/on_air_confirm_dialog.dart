@@ -40,6 +40,7 @@ final class OnAirConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    semanticLabel: '$title\n$body',
     backgroundColor: context.colors.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Dimens.radiusCard),

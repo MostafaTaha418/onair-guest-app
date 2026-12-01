@@ -93,7 +93,10 @@ void main() {
     expect(refundStageTone(RefundStage.unknown), StatusTone.rejected);
   });
 
-  BookingDetails detailsWith(String status) => BookingDetails.fromJson({
+  BookingDetails detailsWith(
+    String status, {
+    List<String> actions = const ['contact_support'],
+  }) => BookingDetails.fromJson({
     'id': 'b0000000-0000-4000-8000-000000000001',
     'code': 'OA-MOCK001',
     'status': status,
@@ -122,9 +125,19 @@ void main() {
     'payments': const <Object>[],
     'refund': null,
     'terms_snapshot': null,
-    'available_actions': const <String>['contact_support'],
+    'available_actions': actions,
     'events': const <Object>[],
     'created_at': '2026-10-28T08:55:00Z',
+  });
+
+  test('a completed stay asks for a review while one can be sent', () {
+    expect(
+      bookingStatusMessage(
+        detailsWith('completed', actions: const ['write_review']),
+        l10n,
+      ),
+      l10n.bookingMsgCompleted,
+    );
   });
 
   test('every booking status has its own message (Guest Plan §7.2)', () {
@@ -139,7 +152,7 @@ void main() {
       'awaiting_owner': l10n.bookingMsgAwaitingOwner(deadline),
       'confirmed': l10n.bookingMsgConfirmedWithRemaining(remaining),
       'checked_in': l10n.bookingMsgCheckedIn,
-      'completed': l10n.bookingMsgCompleted,
+      'completed': l10n.bookingMsgCompletedNoReview,
       'rejected': l10n.bookingMsgRejected(paid),
       'expired': l10n.bookingMsgExpired(paid),
       'cancelled': l10n.bookingMsgCancelled,

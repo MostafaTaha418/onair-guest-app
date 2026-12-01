@@ -3,6 +3,7 @@ import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/motion/app_motion.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
+import 'package:on_air/l10n/generated/app_localizations.dart';
 
 final class OnAirBottomNav extends StatelessWidget {
   const OnAirBottomNav({
@@ -41,6 +42,10 @@ final class OnAirBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(labels.length == _names.length, 'Exactly four labels required');
     final colors = context.colors;
+    // The brand blue is unreadable on the dark pill behind the selected tab.
+    final selectedInk = Theme.of(context).brightness == Brightness.dark
+        ? colors['textAccent']
+        : colors.primary;
     return SafeArea(
       top: false,
       child: Padding(
@@ -79,14 +84,21 @@ final class OnAirBottomNav extends StatelessWidget {
                     children: List.generate(_names.length, (index) {
                       final selected = currentIndex == index;
                       final foreground = selected
-                          ? colors.primary
+                          ? selectedInk
                           : colors.textSecondary;
                       return Expanded(
                         child: Semantics(
                           key: ValueKey('nav-${_names[index]}'),
-                          label: labels[index],
+                          // The badge is only a number on screen.
+                          label: index == 2 && unreadCount > 0
+                              ? '${labels[index]}'
+                                    '${AppLocalizations.of(context).listSeparator}'
+                                    '${AppLocalizations.of(context).unreadBadge(unreadCount)}'
+                              : labels[index],
                           button: true,
                           selected: selected,
+                          excludeSemantics: true,
+                          onTap: () => onTap(index),
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => onTap(index),

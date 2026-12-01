@@ -44,6 +44,20 @@ abstract final class OnAirTheme {
         scrolledUnderElevation: 0,
       ),
       textTheme: onAirTextTheme(colors.textPrimary),
+      // The primary color is 2.4:1 on dark surfaces: unfilled buttons use the
+      // accent there (specs/008 A11Y-08).
+      textButtonTheme: brightness == Brightness.dark
+          ? TextButtonThemeData(
+              style: TextButton.styleFrom(foregroundColor: scheme.secondary),
+            )
+          : null,
+      outlinedButtonTheme: brightness == Brightness.dark
+          ? OutlinedButtonThemeData(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: scheme.secondary,
+              ),
+            )
+          : null,
       actionIconTheme: ActionIconThemeData(
         backButtonIconBuilder: (context) => Icon(
           Directionality.of(context) == TextDirection.rtl

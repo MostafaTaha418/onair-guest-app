@@ -145,8 +145,10 @@ final class _DatesRow extends StatelessWidget {
               child: Text(
                 text,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  // The hint names the field, so it needs readable contrast
+                  // (specs/008 FR-020): the placeholder color is too faint.
                   color: stay == null
-                      ? colors['placeholder']
+                      ? colors.textSecondary
                       : colors.textPrimary,
                 ),
               ),
@@ -173,16 +175,21 @@ final class _GuestsRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.searchGuestsLabel,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: colors.textPrimary,
+              // The stepper beside it already says the label.
+              ExcludeSemantics(
+                child: Text(
+                  l10n.searchGuestsLabel,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
-              Text(
-                guests == null ? l10n.searchGuestsAny : '$guests',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.textSecondary,
+              ExcludeSemantics(
+                child: Text(
+                  guests == null ? l10n.searchGuestsAny : '$guests',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -190,6 +197,7 @@ final class _GuestsRow extends StatelessWidget {
         ),
         CounterStepper(
           value: guests ?? 1,
+          spokenValue: guests == null ? l10n.searchGuestsAny : null,
           min: 1,
           max: 50,
           onChanged: (value) {

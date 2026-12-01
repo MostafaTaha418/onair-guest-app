@@ -8,6 +8,7 @@ import 'package:on_air/core/api/generated/models/mime_type.dart';
 import 'package:on_air/core/api/generated/models/v1_uploads_sign_request_body.dart';
 import 'package:on_air/core/errors/api_error.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
+import 'package:on_air/core/files/private_file_store.dart';
 import 'package:uuid/uuid.dart';
 
 final class UploadSignRequest {
@@ -130,10 +131,22 @@ final class PrivateFileUploader {
   const PrivateFileUploader({
     required this.signer,
     required this.putClient,
+    this.copies,
   });
 
   final UploadSigner signer;
   final RawPutClient putClient;
+
+  /// Where an uploaded photo stays on the device, so showing it later costs no
+  /// download.
+  final PrivateFileStore? copies;
+
+  PrivateFileUploader keepingCopiesIn(PrivateFileStore store) =>
+      PrivateFileUploader(signer: signer, putClient: putClient, copies: store);
+
+  /// Drops the copy of an uploaded file the guest removed before sending.
+  Future<void> discard(String attachmentId) async =>
+      copies?.remove(attachmentId);
 
   Stream<UploadProgress> upload(
     PreparedFile file, {
@@ -188,6 +201,7 @@ final class PrivateFileUploader {
           }
         },
       );
+      await _keepCopy(signed.attachmentId, file);
       await _delete(file.tempPath);
       controller.add(UploadProgress.uploaded(signed.attachmentId));
     } on Object catch (error) {
@@ -199,6 +213,16 @@ final class PrivateFileUploader {
       }
     } finally {
       await controller.close();
+    }
+  }
+
+  /// Photos only: the app shows no other private file yet.
+  Future<void> _keepCopy(String attachmentId, PreparedFile file) async {
+    if (!file.mime.startsWith('image/')) return;
+    try {
+      await copies?.keep(attachmentId, file.tempPath);
+    } on FileSystemException {
+      // The upload stands; the photo is downloaded when it is first shown.
     }
   }
 

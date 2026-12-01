@@ -29,9 +29,10 @@ Notes:
 - For a detailed size breakdown per ABI, run the same command with `--analyze-size
   --target-platform android-arm64` (analyze-size requires a single target architecture).
 
-## Cold start to Home skeleton (pending device run)
+## Cold start to Home skeleton
 
-Needs a mid-range Android physical device; not measured yet. Procedure to record here:
+Measured for G6 on 2026-12-01 on the Infinix Note 50s; the runs, the method and its limits are in
+[g6-results.md](g6-results.md#cold-start). The original procedure was:
 
 1. Build and install the Staging flavor in Profile mode:
    `flutter run --flavor staging -t lib/main_staging.dart --profile --dart-define-from-file=env/staging.json`
@@ -43,5 +44,5 @@ Needs a mid-range Android physical device; not measured yet. Procedure to record
 
 | Metric | Target | Measured | Date |
 |---|---|---|---|
-| Cold start to Home skeleton (Profile, mid-range Android) | < 2.5 s | Pending device | — |
-| 60 fps scrolling | no noticeable jank | Pending device (placeholder screens are trivial in G0) | — |
+| Cold start to Home skeleton (Profile, mid-range Android) | < 2.5 s | 1.10 s (median of 5, real backend) | 2026-12-01 |
+| 60 fps scrolling | no noticeable jank | Average frame build 1.4–2.4 ms, p99 under 9.5 ms on five lists (G6 build, [g6-results.md](g6-results.md#list-scrolling)) | 2026-12-01 |
