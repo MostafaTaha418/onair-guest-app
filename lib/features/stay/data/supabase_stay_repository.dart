@@ -117,6 +117,13 @@ final class SupabaseStayRepository implements StayRepository {
       'p_code': code,
     });
     final json = Map<String, dynamic>.from(response! as Map);
+    // A wrong code is an answer, not an exception, so the server keeps its
+    // attempt count: {confirmed: false, error: 'OTP_INVALID'}.
+    if (json['receipt'] == null) {
+      throw AppFailure(
+        ErrorMapper.fromCode((json['error'] as String?) ?? 'OTP_INVALID'),
+      );
+    }
     return CashReceipt.fromJson(
       Map<String, dynamic>.from(json['receipt'] as Map),
     );
