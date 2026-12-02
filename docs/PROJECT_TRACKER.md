@@ -232,12 +232,16 @@
   - هنستخدمه في: بيانات الاتصال في Play Console وApp Store Connect (مطلوبة للنشر)، وصفحتي الخصوصية والشروط، وشاشة الدعم في التطبيق، وحقل `reply-to` في إيميلات Resend (PAY-03)، وحسابات Apple Developer وMeta وKashier.
   - ملحوظة: القرار في طريقة التنفيذ (استضافة بريد فعلية أو توجيه لإيميل موجود) عليك. مرتبط بتوثيق الدومين في PAY-03.
 - [ ] **WEB-02 — صفحة سياسة الخصوصية على الويب** `[إنت + أنا]` 🟡
+  - الحالة: الصفحة اتبنت ونزلت (`/privacy/` و`/en/privacy/`) من `data-inventory.md`، وعليها شريط «قيد المراجعة» و`noindex`. الباقي: اعتماد النص (خانة مدة الاحتفاظ فاضية)، وبعدها `legalApproved: true` في `site.config.json`، وتحديث `app_config` بالرابطين.
   - ناتج عن: PROD-09 (المحتوى القانوني). هنا الصفحة نفسها على الدومين (عربي + إنجليزي).
   - هنستخدمها في: `app_config` (`privacy_url_ar` و`privacy_url_en`)، وسياسة الخصوصية في Play Console وApp Store Connect، وإعدادات تطبيق Meta وGoogle OAuth.
 - [ ] **WEB-03 — صفحة الشروط والأحكام على الويب** `[إنت + أنا]` 🟡
+  - الحالة: الصفحة اتبنت ونزلت (`/terms/` و`/en/terms/`) كمسودة بنفس الشريط. الباقي: اعتماد النص، وتحديث `app_config` برابط الشروط.
   - هنستخدمها في: `app_config` (`guest_terms_url_ar` و`guest_terms_url_en`) اللي بتتعرض عند التسجيل، وفي بيانات المتاجر.
   - ملحوظة: نص الشروط المعتمد لازم يطابق `accepted_terms_version` المسجّل في الباك اند.
 - [ ] **WEB-04 — موقع تعريفي (landing page) على `on-air.website`** `[إنت + أنا]` 🟡
+  - الباقي: روابط المتجرين وواتساب والبريد والسوشيال في `site.config.json` (فاضية حاليًا)، ونشر تلقائي من GitHub (النشر دلوقتي بـ `wrangler deploy`)، وتحويل `www` للدومين الرئيسي، وتسجيل الدومين في Google Search Console (سجل TXT) ورفع `sitemap.xml`، وملفات `.well-known` (PROD-07) في `static/.well-known/`.
+  - الحالة: **اتنفذ.** `https://on-air.website` و`www` بيفتحوا الموقع الجديد (ريبو `MostafaTaha418/onair-website`، خاص، Worker بـ static assets على حساب `onair3team`). اتمسح سجل Hostinger (`A 2.57.91.91`) وسجل `www` القديم. `api.` وسجلات Resend ما اتلمسوش.
   - الوضع الحالي: الدومين بيفتح صفحة Hostinger الافتراضية. المطلوب صفحة خاصة بنا.
   - هنستخدمه في: الرابط التسويقي في المتاجر، والصفحة اللي بتفتح لو الرابط اتفتح من غير التطبيق، واستضافة صفحتي WEB-02 وWEB-03، وملفات `.well-known` (PROD-07)، وصفحة `payment/return` (PAY-02).
   - قبل التنفيذ: نحدد مكان الاستضافة (Hostinger أم Cloudflare) والـ DNS، عشان `api.on-air.website` على الـ Worker ما يتأثرش.
