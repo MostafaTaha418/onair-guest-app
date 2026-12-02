@@ -71,6 +71,8 @@
   - الاحتمالات الباقية: عدم التوثيق (WA-04)، أو حساب جديد جدًا فبيتفعّل لاحقًا، أو قيد من Meta على الحساب. مش مؤكد أيهم.
   - الخطوة الجاية: Contact support من WhatsApp Manager (Overview → Resources) بنص الخطأ والـ ID `1894019278702202` (وPhone Number ID `1528570003665233`)، وبعد ساعات نعيد المحاولة.
   - ملحوظة: Business Settings بتبيّن Account status = Approved وPhone = Connected ومن غير أي قيود ظاهرة.
+  - اتفحص واتستبعد (2026-12-02): الرقم اتضاف من WhatsApp Manager على الموقع بكود SMS، يعني على منصة WhatsApp Business Platform، مش حساب تطبيق بس. مساعد Meta الآلي رد بخطوات عامة من غير ما يفسّر الخطأ (مش شايف حالة الحساب).
+  - المطلوب: طلب دعم **بشري** من Business Support Home، بنص الخطأ والـ IDs، مع السؤال: هل توثيق الـ Business شرط لإنشاء templates؟
   - المواصفات المطلوبة: الاسم `otp_verification`، لغتين **Arabic** و**English** بنفس الاسم، Category Authentication، Code delivery **Copy code**، Validity 10 دقايق. الـ Worker بيبعت `ar` أو `en` حسب لغة المستخدم، وبيبعت الكود في الجسم وفي زر `url`.
   - مشتق منه: WA-06، WA-12.
 - [ ] **WA-06 — تحديث إعدادات الـ Worker بالقيم الجديدة** `[أنا]` 🟡 (بعد WA-05)
