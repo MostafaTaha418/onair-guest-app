@@ -61,15 +61,16 @@
 - [ ] **WA-01 — تأكيد حساب المطوّر عند Meta** `[إنت]` ✅ اتعمل (النهارده). يفضل هنا للتذكير: **متفتحش Meta من المتصفح الآلي تاني.** فتح `developers.facebook.com` منه فعّل رسالة "unusual activity" وحاجز تحقق هوية.
 - [ ] **WA-02 — Business info كاملة** `[إنت]`
   - اتملت النهارده (الاسم القانوني والعنوان والهاتف والموقع). تأكد إنها صح، لأن Meta ممكن تقارنها بمستندات التوثيق.
-- [ ] **WA-03 — Payment method على حساب OnAir** `[إنت]` 🔴
-  - المكان: Business Settings → Messaging accounts → OnAir (`1894019278702202`) → Payment Settings. بيانات الكارت أنت اللي بتدخلها.
-  - ملحوظة: حالته دلوقتي "No payment method found".
-- [ ] **WA-04 — توثيق الـ Business (Business verification)** `[إنت]` 🟡
-  - المكان: Business Settings → Security Center / Start verification. محتاج مستندات النشاط، وبياخد أيام. مطلوب كمان لاعتماد اسم العرض ورفع حدود الإرسال.
+- [ ] **WA-04 — توثيق الـ Business (Business verification)** `[إنت]` ⚪ (**معطّل حاليًا**)
+  - الحالة: مش ممكن دلوقتي، لأن مفيش سجل تجاري. المطلوب عادةً مستندات النشاط (سجل تجاري/بطاقة ضريبية).
+  - ملحوظة: غير مؤكد إن التوثيق هو سبب WA-05. لو دعم Meta قال إنه شرط، نحتاج قرار: نستخرج سجل تجاري، أو نمشي على بديل (WA-13). Meta في بعض الدول بتقبل مستندات بديلة، لكن ده مش متأكد منه لمصر.
+  - مرتبط بـ: PROD-08، PROD-09.
 - [ ] **WA-05 — إنشاء Authentication template `otp_verification`** `[إنت]` 🔴
   - الحالة: حاولنا ننشئه (Copy code، English، 10 دقايق، مع توصية الأمان) فرجّع Meta: **"This WhatsApp business account does not have permission to create message template"**. نفس الخطأ ظهر عندك، فمش من جلسة الأتمتة.
-  - الاحتمالات: غياب payment method (WA-03)، أو عدم التوثيق (WA-04)، أو حساب جديد جدًا. مش مؤكد أيهم.
-  - لو الخطأ فضل بعد WA-03: Contact support من WhatsApp Manager (Overview → Resources) بنص الخطأ والـ ID `1894019278702202`.
+  - الحالة (2026-12-02): **اتجرّب مرتين، والثانية بعد ما اتضاف payment method** (WA-03 اتعمل وتشال). نفس الخطأ.
+  - الاحتمالات الباقية: عدم التوثيق (WA-04)، أو حساب جديد جدًا فبيتفعّل لاحقًا، أو قيد من Meta على الحساب. مش مؤكد أيهم.
+  - الخطوة الجاية: Contact support من WhatsApp Manager (Overview → Resources) بنص الخطأ والـ ID `1894019278702202` (وPhone Number ID `1528570003665233`)، وبعد ساعات نعيد المحاولة.
+  - ملحوظة: Business Settings بتبيّن Account status = Approved وPhone = Connected ومن غير أي قيود ظاهرة.
   - المواصفات المطلوبة: الاسم `otp_verification`، لغتين **Arabic** و**English** بنفس الاسم، Category Authentication، Code delivery **Copy code**، Validity 10 دقايق. الـ Worker بيبعت `ar` أو `en` حسب لغة المستخدم، وبيبعت الكود في الجسم وفي زر `url`.
   - مشتق منه: WA-06، WA-12.
 - [ ] **WA-06 — تحديث إعدادات الـ Worker بالقيم الجديدة** `[أنا]` 🟡 (بعد WA-05)
@@ -93,7 +94,8 @@
   - الوضع: حقل الكود فيه `AutofillHints.oneTimeCode` (بيشتغل مع SMS بس). الـ template بزر Copy code، فالمستخدم بينسخ الكود بإيده.
   - المطلوب لو عايزينه: template بـ One-tap/Zero-tap autofill (package name + signature hash للتطبيق) + كود في التطبيق يستقبل الـ broadcast من واتساب.
   - ناتج عن: WA-05. قرار منتج: نعمله ولا لأ.
-- [ ] **WA-13 — بديل لو Meta اتأخّرت** `[إنت]` ⚪ (قرار)
+- [ ] **WA-13 — بديل لو Meta اتأخّرت** `[إنت]` 🟡 (قرار)
+  - بقى أقرب، لأن التوثيق مش ممكن حاليًا (WA-04) والـ template متعطّل (WA-05).
   - لو الموافقة أو التوثيق طوّلوا: إرسال الكود بقناة تانية (SMS أو إيميل) بدل واتساب. تغيير أكبر ومش هيتبدأ من غير قرارك.
 
 ---
