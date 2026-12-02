@@ -1,0 +1,236 @@
+# OnAir — سجل المتابعة الرئيسي (Master Tracker)
+
+> **ده المرجع الدايم للشغل.** أي حاجة لسه ناقصة أو معلّقة أو اتعملت نصها بتتسجّل هنا. لو خلصت خالص بتتمسح (التاريخ بيفضل في Git).
+> آخر تحديث: **2026-12-02**
+
+## قواعد الاستخدام (الزم تتبّع دي)
+
+1. **كل بند له رقم ثابت** (مثل `NOW-03`، `WA-02`) عشان نشير له من غير ما نعيد الشرح. الرقم ما بيتعدّلش ولا بيتعاد استخدامه بعد المسح.
+2. **بند خلص بالكامل → يتمسح من الملف** في نفس الـ commit اللي خلّصه. مفيش قسم "المنجز" هنا، لأن `git log` هو السجل.
+3. **بند اتعمل نصه → يفضل مكانه** وأكتب تحته سطر `الحالة:` يشرح اللي اتعمل واللي فاضل بالظبط.
+4. **بند ظهر منه بند جديد (مشتق)** → أضيف الجديد برقم جديد، وأكتب في القديم `مشتق منه: XX-NN`، وأكتب في الجديد `ناتج عن: YY-NN`. لما القديم يخلص يتمسح والجديد يفضل.
+5. **ملحوظة مهمة** (سبب، فخ، قرار) تتكتب تحت البند بسطر `ملحوظة:` مع الشرح، مش في الدردشة بس.
+6. **المسؤول:** `[أنا]` = Claude ينفّذ، `[إنت]` = مصطفى (حساب أو قرار أو دفع أو كود تحقق)، `[طارق]` = فريق الشركاء، `[خارجي]` = جهة تالتة (Meta، Google، Kashier، المتاجر…).
+7. **الأولوية:** 🔴 دلوقتي · 🟡 قريب (قبل الإطلاق التجريبي) · ⚪ بعدين.
+8. **ممنوع تسجيل أسرار هنا** (كلمات سر، tokens، client secrets، debug tokens). نكتب فين مكانها بس.
+9. أي جلسة شغل جديدة تبدأ بقراءة الملف ده، وتنتهي بتحديثه.
+
+---
+
+## 1) 🔴 دلوقتي — تنظيف وإقفال تجارب 2026-12-02
+
+- [ ] **NOW-01 — مسح debug token من Firebase** `[إنت]` 🔴
+  - المكان: Firebase Console (حساب الفريق `onair3team`، تبويب `u/3`) → مشروع `onair-staging-5579e` → App Check → تطبيق `on_air (android)` (`com.onair.guest.staging`) → ⋮ → Manage debug tokens.
+  - المسح: `Infinix X6870 - Google login test 2026-12-02`. وكمان القديم `Mostafa - Infinix X6870` (من 2026-11-24، بقى ملوش لازمة لأن بيانات التطبيق اتمسحت) لو ما بقاش محتاجه.
+  - **متى:** بعد ما تخلّص اختبارات النسخة debug على الموبايل.
+  - ملحوظة: الـ token بيسمح بتخطي App Check على Staging لأي جهاز معاه، فميفضلش مسجّل من غير لزوم.
+
+- [ ] **NOW-02 — رجوع نسخة staging release على الموبايل** `[أنا]` 🔴 (محتاج الموبايل متوصّل)
+  - الموبايل Infinix X6870 عليه دلوقتي نسخة **debug** فيها سطر مؤقت لطلب الـ App Check token (الكود نفسه اتنضّف).
+  - الأمر: `adb install -r build/app/outputs/flutter-apk/app-staging-release.apk` (نفس مفتاح التوقيع، فبيانات التطبيق بتفضل).
+  - ملحوظة: النسخة release بتستخدم Play Integrity، فإرسال كود تأكيد رقم جديد منها على Staging هيرجع "مش قادرين نتأكد إن التطبيق أصلي". ده متوقع، وحلّه الـ debug token (NOW-01 بيشيله).
+  - ملحوظة فنية: قبل أي بناء release محلي امسح `merged_jni_libs` و`merged_native_libs` و`stripped_native_libs` من `build/app/intermediates` وتأكد إن `libapp.so` جديد (فيه مشكلة معروفة بتغلّف نسخة قديمة).
+
+- [ ] **NOW-03 — رقم حساب الأدمن على Staging** `[أنا + إنت]` 🔴
+  - الوضع: حساب الأدمن (`mostafatahadawod@gmail.com`، platform staff، principal لـ OnAir) رقمه دلوقتي **`+201000009999`** (مؤقت). الرقم الأصلي `+201014867684` بقى على حساب جوجل التجريبي `elhawysasa697@gmail.com` (متفعّل).
+  - القرار: يا إما نسيبه كده لحد ما نخلّص الاختبارات، يا إما نمسح الحساب التجريبي (NOW-04) ونرجّع الرقم للأدمن. `profiles.phone_e164` عليه unique index، فالرقم لازم يكون على حساب واحد.
+  - ملحوظة: حد غيّر الرقم يدويًا من لوحة Supabase أكتر من مرة أثناء التجربة. لو غيّرته بإيدك، قولي.
+
+- [ ] **NOW-04 — مسح حساب جوجل التجريبي** `[أنا]` 🔴 (بعد ما تخلّص)
+  - الحساب: `elhawysasa697@gmail.com` على Staging (اتعمل 2026-12-02، حالته active، 0 حجوزات).
+  - المسح بيحتاج: حذف `private.otp_challenges` الخاصة بيه، ثم `public.profiles`، ثم `auth.users` عبر Auth admin API (الـ FK على `profiles.id` من نوع restrict).
+  - مشتق منه: NOW-03 (رجوع الرقم)، NOW-05.
+
+- [ ] **NOW-05 — إيميل `elhawysasa697@gmail.com` كـ test user في شاشة موافقة جوجل** `[إنت/أنا]` 🔴
+  - المكان: Google Cloud (مشروع `onair-staging-5579e`) → Google Auth Platform → Audience → Test users.
+  - يتمسح لما نخلّص الاختبارات، أو يتغيّر لما ننشر الشاشة (PROD-05).
+
+- [ ] **NOW-06 — Google OAuth client secret ظهر في سجل الجلسة** `[إنت]` 🟡
+  - الـ secret بتاع الـ Web client (`OnAir Staging Web (Supabase)`) ظهر في نتيجة أداة المتصفح وقت إنشاءه. لو بتعتبر سجل الجلسة مش خاص، اعمل secret جديد من Google Cloud → Clients → الـ client → Add secret، وحطّه في Supabase، وامسح القديم.
+  - ملحوظة: مش بيأثر على الـ Client ID العام.
+
+- [ ] **NOW-07 — ملف حسابات الاختبار على جهازك** `[إنت]` ⚪
+  - `env/staging-test-accounts.json` (git-ignored) فيه إيميلات وكلمة سر حسابات A/B/C. متتحطش في Git ولا تتبعت. لو الجهاز اتغيّر، بيتعمل تاني.
+
+---
+
+## 2) 🔴 واتساب (Meta) — إرسال كود التأكيد الحقيقي
+
+**الوضع:** Staging شغّال بـ `OTP_ECHO=1`. الكود بيرجع للتطبيق ويظهر على الشاشة ومفيش رسالة واتساب بتتبعت. تفعيل الإرسال الفعلي محتاج الخطوات دي بالترتيب.
+
+- [ ] **WA-01 — تأكيد حساب المطوّر عند Meta** `[إنت]` ✅ اتعمل (النهارده). يفضل هنا للتذكير: **متفتحش Meta من المتصفح الآلي تاني.** فتح `developers.facebook.com` منه فعّل رسالة "unusual activity" وحاجز تحقق هوية.
+- [ ] **WA-02 — Business info كاملة** `[إنت]`
+  - اتملت النهارده (الاسم القانوني والعنوان والهاتف والموقع). تأكد إنها صح، لأن Meta ممكن تقارنها بمستندات التوثيق.
+- [ ] **WA-03 — Payment method على حساب OnAir** `[إنت]` 🔴
+  - المكان: Business Settings → Messaging accounts → OnAir (`1894019278702202`) → Payment Settings. بيانات الكارت أنت اللي بتدخلها.
+  - ملحوظة: حالته دلوقتي "No payment method found".
+- [ ] **WA-04 — توثيق الـ Business (Business verification)** `[إنت]` 🟡
+  - المكان: Business Settings → Security Center / Start verification. محتاج مستندات النشاط، وبياخد أيام. مطلوب كمان لاعتماد اسم العرض ورفع حدود الإرسال.
+- [ ] **WA-05 — إنشاء Authentication template `otp_verification`** `[إنت]` 🔴
+  - الحالة: حاولنا ننشئه (Copy code، English، 10 دقايق، مع توصية الأمان) فرجّع Meta: **"This WhatsApp business account does not have permission to create message template"**. نفس الخطأ ظهر عندك، فمش من جلسة الأتمتة.
+  - الاحتمالات: غياب payment method (WA-03)، أو عدم التوثيق (WA-04)، أو حساب جديد جدًا. مش مؤكد أيهم.
+  - لو الخطأ فضل بعد WA-03: Contact support من WhatsApp Manager (Overview → Resources) بنص الخطأ والـ ID `1894019278702202`.
+  - المواصفات المطلوبة: الاسم `otp_verification`، لغتين **Arabic** و**English** بنفس الاسم، Category Authentication، Code delivery **Copy code**، Validity 10 دقايق. الـ Worker بيبعت `ar` أو `en` حسب لغة المستخدم، وبيبعت الكود في الجسم وفي زر `url`.
+  - مشتق منه: WA-06، WA-12.
+- [ ] **WA-06 — تحديث إعدادات الـ Worker بالقيم الجديدة** `[أنا]` 🟡 (بعد WA-05)
+  - القيم: `WHATSAPP_PHONE_NUMBER_ID=1528570003665233`، `WHATSAPP_WABA_ID=1894019278702202` في `wrangler.onair-api.jsonc` (PR على الباك اند)، و`WHATSAPP_OTP_TEMPLATE=otp_verification`.
+  - الرقم المتّصل: `+20 11 09201789` (اسم العرض OnAir). اتأكد إنه **Connected** على OnAir.
+  - ناتج عن: WA-05. مشتق منه: WA-07.
+- [ ] **WA-07 — Access token دائم + secrets الـ Worker** `[إنت]` 🟡
+  - System User من Business Settings → System users → Generate token (صلاحيات `whatsapp_business_messaging` و`whatsapp_business_management`).
+  - الأوامر (من `services/integrations`، التوكن تدخله إنت): `npx wrangler secret put WHATSAPP_ACCESS_TOKEN` و`WHATSAPP_APP_SECRET` و`WHATSAPP_WEBHOOK_VERIFY_TOKEN`. `OTP_HASH_KEY` موجود أصلًا.
+  - ملحوظة: التوكن المؤقت (24 ساعة) للتجربة بس.
+- [ ] **WA-08 — Webhook** `[إنت + أنا]` 🟡
+  - Callback `https://api.on-air.website/v1/webhooks/whatsapp`، verify token، اشتراك في `messages`. الكود موجود في `whatsapp-otp.mjs`.
+  - ملحوظة: غير مؤكد إن في Meta developer app مربوط بالـ WABA الجديد أصلًا. محتاج نتأكد، لأن الـ webhook والـ app secret بيتبعوا تطبيق Meta.
+- [ ] **WA-09 — إيقاف `OTP_ECHO` على Staging** `[أنا + طارق]` 🟡 (بعد WA-06 و WA-07)
+  - ملحوظة: `OTP_ECHO` secret على الـ Worker **المشترك**، وطارق بيعتمد على `echo_code` في اختبار T112 لتطبيق الشركاء. إيقافه بيوقف اختباراتهم. ننسّق وقت قصير، نجرّب، ونرجّعه لو فشل.
+- [ ] **WA-10 — اختبار الإرسال الحقيقي** `[أنا + إنت]` 🟡
+  - نبعت كود لـ `01014867684` من نسخة debug (App Check)، ونتأكد من وصول الرسالة بالعربي والإنجليزي، والـ webhook بيحدّث `delivery_status`.
+- [ ] **WA-11 — Cloudflare WAF rate-limit على `/v1/otp/send`** `[إنت]` 🟡
+  - 20 طلب / 10 دقايق لكل IP ← block 10 دقايق (M9 في spec 005).
+- [ ] **WA-12 — Autofill لكود واتساب في التطبيق** `[أنا]` ⚪ (ميزة اختيارية)
+  - الوضع: حقل الكود فيه `AutofillHints.oneTimeCode` (بيشتغل مع SMS بس). الـ template بزر Copy code، فالمستخدم بينسخ الكود بإيده.
+  - المطلوب لو عايزينه: template بـ One-tap/Zero-tap autofill (package name + signature hash للتطبيق) + كود في التطبيق يستقبل الـ broadcast من واتساب.
+  - ناتج عن: WA-05. قرار منتج: نعمله ولا لأ.
+- [ ] **WA-13 — بديل لو Meta اتأخّرت** `[إنت]` ⚪ (قرار)
+  - لو الموافقة أو التوثيق طوّلوا: إرسال الكود بقناة تانية (SMS أو إيميل) بدل واتساب. تغيير أكبر ومش هيتبدأ من غير قرارك.
+
+---
+
+## 3) تطبيق المستأجر (Guest App) — `D:\flutter\on_air`
+
+### اختبارات تسجيل الدخول والحسابات (على الموبايل)
+
+- [ ] **GA-01 — دخول بالبريد وكلمة السر** `[أنا + إنت]` 🔴 · لسه ما اتجرّبش على الجهاز.
+- [ ] **GA-02 — إنشاء حساب جديد بالبريد + تأكيد الرقم (بالـ echo)** `[أنا + إنت]` 🔴
+- [ ] **GA-03 — تغيير كلمة السر** `[أنا + إنت]` 🔴 · الـ Worker اتنشر (`POST /v1/account/password`) وبيرد 401 من غير توكن. ما اتجرّبش بحساب حقيقي.
+- [ ] **GA-04 — حذف الحساب من التطبيق** `[أنا + إنت]` 🔴 · الـ migration نزلت على Staging. ما اتجرّبش على الجهاز.
+- [ ] **GA-05 — حدود إرسال الكود** `[أنا]` 🟡 · الـ ladder (انتظار بين الإرسالات)، كود غلط (`OTP_INVALID`)، وانتهاء الصلاحية.
+- [ ] **GA-06 — دخول جوجل على iOS** `[أنا + إنت]` 🟡 · `GOOGLE_IOS_CLIENT_ID` فاضي. محتاج iOS OAuth client (الـ bundle `com.onair.guest.staging`).
+  - ملحوظة: دخول جوجل على Android نجح كامل (اختيار الحساب → Supabase أنشأ المستخدم).
+- [ ] **GA-07 — Sign in with Apple** `[إنت]` 🟡 · محتاج M12 (Services ID و.p8 وتفعيل الـ capability).
+
+### اختبارات العزل والأمان (Spec 008 / US1)
+
+- [ ] **GA-08 — تشغيل اختبارات العزل على Staging** `[أنا]` 🔴
+  - الاختبارات: `payment_isolation_staging_test`، `review_favorite_notification_isolation_staging_test`، `incomplete_account_staging_test`، `booking_isolation_test`، `isolation_test`، `support_isolation_staging_test` (T011–T013، T026).
+  - الجاهز: حسابات A/B/C، و`env/staging-test-accounts.json` فيه `SEED_PROPERTY_DEPOSIT_ID`.
+  - العقبة: `flutter test` على الموبايل بيمسح التطبيق (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`)، وWindows مفيهوش Visual Studio 2019. الحل: `flutter drive` بنسخة مبنية ومعاد توقيعها مع نسخة احتياطية لبيانات التطبيق واسترجاعها.
+  - ناتج عن: NOW-02.
+- [ ] **GA-09 — تصليح أمر الـ quickstart** `[أنا]` ⚪ · `specs/008-guest-pilot-readiness/quickstart.md` §1 فيه `-t lib/main_staging.dart` مع `flutter test`، وده خيار غلط (معناه tags). يتشال.
+
+### بنود الـ specs المتبقية (تحتاج جهاز أو إيميوليتر)
+
+- [ ] **GA-10 — T095** (spec 004) · مشوار الإقامة على الإيميوليتر.
+- [ ] **GA-11 — T082 و T084** (spec 005) · دخول جوجل/أبل الاجتماعي.
+- [ ] **GA-12 — T101 و T106** (spec 006) · الدعم والحساب.
+- [ ] **GA-13 — T118** (spec 001).
+- [ ] **GA-14 — بنود spec 008:** T038 · T039 · T044 · T047 · T060 · T061 · T064 · T066 · T072.
+- [ ] **GA-15 — تحديث `tasks.md` لكل spec و`docs/security/g6-review.md`** `[أنا]` 🟡 · بنتايج التشغيل والتاريخ (الصفوف تفضل `blocked` لحد ما تنجح على Staging).
+- [ ] **GA-16 — مراجعة شكل الـ responses للدوال الجديدة** `[أنا]` 🟡 · تأكدنا من أسماء الدوال والـ parameters (كلها مطابقة)، لكن شكل الـ JSON الراجع (preview الإلغاء، التلف، العرض البديل، `pending_cash`) ما اتراجعش على Staging.
+  - يتعمل بعد GA-08 بحسابات A/B.
+
+---
+
+## 4) الباك اند — `D:\flutter\onair-backend`
+
+- [ ] **BE-01 — #69: `PROFILE_INCOMPLETE` في دوال `partner_*` (18 دالة)** `[طارق ← أنا]` 🟡
+  - الحالة: Issue اتفتح من مصطفى بدل طارق، مستني تأكيد طارق على نقطتين: أي دالة لازم تفضل شغالة للحساب الناقص (غالبًا `partner_create_workspace`)، وترتيب الأخطاء.
+  - بعد التأكيد: migration واحدة + اختبار pgTAP لكل دالة + PR (بنفس طريقة #56).
+- [ ] **BE-02 — #40: أدوار وصلاحيات الموظفين المخصّصة** `[طارق ← إنت]` ⚪ · عليه `needs-approval`، ما اتنفذش، وهو كبير. محتاج قرار: مين يفتح تفاصيل التصميم.
+- [ ] **BE-03 — #39: تسجيل تطبيق الشركاء في Firebase + App Check** `[طارق]` 🟡
+  - طارق هيعمل الـ debug token بنفسه. الـ Issue يفضل مفتوح لحد ما يتفعّل Play Integrity وApp Attest وربط Play Console قبل الإطلاق.
+- [ ] **BE-04 — مسار المحصّل `partner_record_cash_collection`** `[أنا/طارق]` 🟡 · الجزء الناقص من الدفع النقدي (تطبيق الشركاء بيسجّل التحصيل).
+- [ ] **BE-05 — حارس ترتيب الـ migrations في الـ CI** `[أنا]` 🟡
+  - ناتج عن: فشل Deploy staging بعد #54 و#56 (migrations بتاريخ أقدم من آخر واحدة على Staging).
+  - المطلوب: فحص في Backend CI يفشل لو migration جديدة تاريخها أقدم من آخر migration على `develop`/Staging.
+  - ملحوظة: أصلحناها يدويًا بـ PR #67 (إعادة تسمية).
+- [ ] **BE-06 — 3 ثغرات في `npm audit` بمجلد `services/integrations`** `[أنا]` ⚪ · لا تستخدم `npm audit fix --force` (ممكن يكسر الاعتماديات). نحدد اللي ممكن يتحدّث بأمان.
+- [ ] **BE-07 — `REFUNDS_ENABLED=0` على الـ Worker** `[إنت]` ⚪ · تنفيذ الاسترداد مقفول. قرار: متى نفعّله (مرتبط بـ Kashier PAY-02).
+- [ ] **BE-08 — Delivery cron (الإشعارات) مقفول** `[أنا + إنت]` 🟡
+  - مقفول لحد ما `FCM_SERVICE_ACCOUNT_JSON` يتظبط على الـ Worker. بعدها نضيف `"* * * * *"` للـ crons.
+  - مشتق منه: PAY-05.
+- [ ] **BE-09 — قرار العرض البديل (replacement offer)** `[إنت]` 🟡
+  - المنفّذ: قبول العرض بيسجّل موافقة الضيف ويفتح support case للموظفين، من غير حجز جديد ولا حركة فلوس (`new_booking_id` = null). الاستبدال يدويًا.
+  - القرار: نحوّله لاستبدال تلقائي في طلب لاحق؟
+- [ ] **BE-10 — تنظيف فروع الباك اند المحلية المدموجة** `[أنا]` ⚪ · فروع `request/*` المدموجة لسه محلية.
+- [ ] **BE-11 — بيانات الـ seed على Staging** `[أنا]` ⚪ · كل حاجة معلّمة `[TEST]`. لو عايزين نظّف قبل الإنتاج.
+
+---
+
+## 5) الدفع والبريد والإشعارات (خدمات خارجية)
+
+- [ ] **PAY-01 — Kashier: توثيق الحساب والانتقال لـ live** `[إنت + خارجي]` 🟡
+  - الوضع: `KASHIER_ENV=test` وMerchant `MID-49610-348`. محتاج حساب live موثّق، وAPI key وsecret الإنتاج.
+- [ ] **PAY-02 — Kashier: webhook ورابط العودة** `[إنت]` 🟡
+  - الـ webhook: `https://api.on-air.website/v1/webhooks/kashier`. رابط العودة `https://on-air.website/payment/return`. لازم يتسجّلوا في لوحة Kashier **live** (P6).
+  - مشتق منه: PROD-04.
+- [ ] **PAY-03 — Resend: توثيق الدومين `on-air.website`** `[إنت]` 🟡
+  - `RESEND_FROM=no-reply@on-air.website`. غير مؤكد إن الدومين موثّق (SPF/DKIM). لو لأ، الإيميلات ممكن تروح spam أو تتبلوك.
+- [ ] **PAY-04 — مراجعة حدود Resend وكوتا الإيميل** `[إنت]` ⚪
+- [ ] **PAY-05 — FCM (Firebase Cloud Messaging) للإشعارات** `[إنت + أنا]` 🟡
+  - ناتج عن: BE-08. محتاج service account JSON كـ secret على الـ Worker، وإعداد `google-services.json` لكل flavor.
+
+---
+
+## 6) الإنتاج (Production)
+
+- [ ] **PROD-01 — P1: مشروع Supabase للإنتاج بكل الـ migrations** `[إنت + أنا]` 🟡
+  - غير محسوم: اسم/مرجع مشروع Supabase الإنتاج. مشروع Firebase الإنتاج موجود (`onair-production-3team`، رقم `1060101512327`).
+  - الـ deploy الحالي (`deploy-staging.yml`) بيشتغل على Staging بس. محتاج workflow إنتاج بموافقة يدوية.
+- [ ] **PROD-02 — P2: مسارات وأسرار الـ Worker للإنتاج** `[إنت + أنا]` 🟡
+  - **غير محسوم:** فيه Worker واحد (`onair-api`) بقيم Staging (والملف بيقول "ممنوع تعمل worker تاني"). الإنتاج محتاج قرار: نفس الـ Worker بـ environments، ولا Worker تاني؟
+  - قبل أي `npm run deploy:production`: قارن الـ vars بالمنشور (النشر بيستبدل الـ vars من الملف، والـ secrets بتفضل).
+- [ ] **PROD-03 — P3: حساب المراجِع (Store review account)** `[أنا + إنت]` 🟡
+- [ ] **PROD-04 — P6: رابط العودة في Kashier الحقيقي** `[إنت]` 🟡 · (انظر PAY-02).
+- [ ] **PROD-05 — دخول جوجل للإنتاج** `[أنا + إنت]` 🟡
+  - نكرر اللي عملناه على Staging في مشروع `onair-production-3team`: شاشة الموافقة، Web client، Android client (بالـ SHA-1 الخاص بـ **Play app signing**)، iOS client. نحط `GOOGLE_SERVER_CLIENT_ID` و`GOOGLE_IOS_CLIENT_ID` في `PRODUCTION_ENV_JSON` (CI secret).
+  - **ننشر الشاشة من Testing لـ Published** (وإلا بتشتغل لـ 100 test user بس). النشر ممكن يحتاج مراجعة جوجل لو فيه scopes حساسة (بنستخدم الأساسي بس).
+  - ناتج عن: GA-06، GA-07. ومرتبط بـ NOW-05.
+- [ ] **PROD-06 — Firebase للإنتاج: App Check** `[إنت]` 🟡
+  - Play Integrity لـ Android (محتاج ربط Play Console)، وApp Attest لـ iOS. بدونهم إرسال كود التأكيد على الإنتاج هيفشل.
+- [ ] **PROD-07 — P5: ملفي `.well-known` على `on-air.website`** `[خارجي: موقع/Cloudflare]` 🟡
+  - `assetlinks.json` و`apple-app-site-association` (الشكل في `docs/.../app-links.md`).
+  - مرتبط بـ: `ANDROID_CERT_SHA256` (الإنتاج) و`IOS_APPLE_ID` و`IOS_APPLE_ID_STAGING` **فاضيين** حاليًا في إعدادات الـ Worker.
+- [ ] **PROD-08 — P7: حسابات Play وApp Store** `[خارجي: صاحب المتاجر]` 🟡
+  - Play Console: التطبيق `com.onair.guest`، مسار closed testing باسم `pilot`، وservice account. App Store Connect: التطبيق، الشهادة، الـ provisioning profile، مفتاح API، ومجموعة TestFlight الخارجية `pilot`.
+  - Data safety وApp Privacy من `docs/release/`.
+- [ ] **PROD-09 — P8: سياسة الخصوصية (عربي + إنجليزي)** `[خارجي: قانوني]` 🟡
+  - على الروابط `app_config.legal.privacy_url_*`، متطابقة مع `docs/release/data-inventory.md` (واتساب/Meta للرقم، device ID مشفّر، crash data مع opt-out، من غير موقع ولا إعلانات). فاضل بند الاحتفاظ (Guest Plan §19 بند 7).
+- [ ] **PROD-10 — مفاتيح التوقيع (keystore)** `[إنت]` 🔴
+  - الـ upload key الحالي: `C:\Users\GenOo\AppData\Local\OnAir\signing\onair-staging-upload.jks` (اسمه staging). **خذ نسخة احتياطية خارج الجهاز** مع كلمات السر. ضياعه معناه تعطّل التحديثات.
+  - غير محسوم: هل نفس المفتاح للإنتاج ولا مفتاح إنتاج منفصل؟ (Play app signing بيحمي مفتاح التوقيع النهائي).
+- [ ] **PROD-11 — CI secrets للإنتاج** `[إنت]` 🟡 · `PRODUCTION_ENV_JSON` (كل الـ keys العامة، من غير أي مفتاح غير مسموح) و`STAGING_ENV_JSON`.
+- [ ] **PROD-12 — Crashlytics للإنتاج وسياسة opt-out** `[أنا]` ⚪
+
+---
+
+## 7) تطبيق الشركاء والأدمن (مش هنا في الريبو ده)
+
+- [ ] **PT-01 — T112: تأكيد رقم الشريك بواتساب على Staging** `[طارق]` 🟡 · بيعتمد على `echo_code` (فمتوقف على WA-09). محتاج App Check على فرع لوحده لسه ما اتدمجش.
+- [ ] **PT-02 — تطبيق الأدمن** `[إنت + أنا]` ⚪ · دورك دلوقتي هو الموافقة على اللي يخص الأدمن (محمد مشي). نساعد في شغله بعدين. الـ admin web plan في `docs/ADMIN_WEB_PLAN.md`.
+- [ ] **PT-03 — موافقة حلمي على #54/#56** `[إنت]` ⚪ · جت شفهيًا من كلامك مش مكتوبة على الـ Issues (طارق وافق كتابة). لو الريبو يطلبها مكتوبة، اطلبها منه على الـ Issues.
+
+---
+
+## 8) التحقق اليدوي والـ runbooks
+
+- [ ] **VR-01 — التحقق اليدوي A1–A9** `[إنت + أنا]` 🟡 · مواد من spec 005 (أغلبها إعدادات خارج الكود).
+- [ ] **VR-02 — التحقق اليدوي M1–M13** `[إنت]` 🟡 · الإعدادات اليدوية عند Meta وGoogle وApple وSupabase وCloudflare (جدول M في `specs/005-.../quickstart.md`).
+- [ ] **VR-03 — Runbooks: P1 و P2 و P3 و P6** `[أنا]` 🟡 · خطوات تنفيذ ومراجعة لكل بند إنتاج (بتتكتب لما ننفّذ البند فعليًا).
+- [ ] **VR-04 — اختبار الأداء على Infinix Note 50s** `[أنا + إنت]` ⚪ · بنود perf في spec 008، والأرقام في `docs/perf/g6-results.md` (cold start وتمرير القوائم، في Profile mode).
+
+---
+
+## 9) ملاحظات فنية للتذكّر (مش مهام)
+
+- **الـ migrations:** اسم أي migration جديدة لازم تاريخه أحدث من آخر واحدة على Staging، وإلا `supabase db push` يرفض (حصل في #54 و#56).
+- **الاختبارات على الموبايل:** `flutter test` بيمسح التطبيق لو التوقيع مختلف. استخدم `flutter drive` بنسخة موقّعة بمفتاح الرفع مع نسخة احتياطية للبيانات (`run-as … tar`).
+- **App Check على الـ release:** Play Integrity، وبيفشل لأي نسخة مش جاية من Google Play. للاختبار المحلي استخدم نسخة debug + debug token (بيتغيّر لو مسحت بيانات التطبيق).
+- **Meta:** لا تفتح `developers.facebook.com` ولا تعمل شغل حساس على Meta من متصفح آلي. التحقق الأمني بيتفعّل.
+- **الـ Worker:** `npm.cmd` بدل `npm` على PowerShell (سياسة التنفيذ). `npm run deploy:production` بيستبدل الـ vars بالملف.
+- **القاعدة:** مفيش أي migration أو SQL أو خدمة سيرفر في ريبو التطبيق، كله في `onair-backend`.
+- **الدمج:** PR → الـ action كامل أخضر → ندمج على `develop`. مفيش دمج مباشر. التعديلات المشتركة في `common_*` بتحتاج موافقة (`needs-approval`).
+- **حسابات الاختبار (P4):** A=`test-guest-whatsapp`، B=`test-guest-alternate`، C=`test-guest-incomplete` (كلهم `@seed.onair.test`). كلمة السر في `.env` بتاع الباك اند و`env/staging-test-accounts.json` بس.
+- **أرقام مرجعية (مش أسرار):** Supabase Staging `popadthwlumlkizmauak` · Firebase Staging `onair-staging-5579e` (رقم `33057694373`) · Firebase Production `onair-production-3team` · Meta Business `1120393297547563` · Messaging account OnAir `1894019278702202` · Phone Number ID `1528570003665233` · Test Messaging Account القديم `1500161248643618`.
