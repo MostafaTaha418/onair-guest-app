@@ -240,7 +240,7 @@
   - هنستخدمها في: `app_config` (`guest_terms_url_ar` و`guest_terms_url_en`) اللي بتتعرض عند التسجيل، وفي بيانات المتاجر.
   - ملحوظة: نص الشروط المعتمد لازم يطابق `accepted_terms_version` المسجّل في الباك اند.
 - [ ] **WEB-04 — موقع تعريفي (landing page) على `on-air.website`** `[إنت + أنا]` 🟡
-  - الباقي: روابط المتجرين وواتساب والبريد والسوشيال في `site.config.json` (فاضية حاليًا)، ونشر تلقائي من GitHub (النشر دلوقتي بـ `wrangler deploy`)، وتحويل `www` للدومين الرئيسي، وتسجيل الدومين في Google Search Console (سجل TXT) ورفع `sitemap.xml`، وملفات `.well-known` (PROD-07) في `static/.well-known/`.
+  - النشر التلقائي اتفعّل (أي push على `main` في `onair-website` بيبني وينشر). الباقي: روابط المتجرين وواتساب والبريد والسوشيال في `site.config.json` (فاضية حاليًا)، وتحويل `www` للدومين الرئيسي، وتسجيل الدومين في Google Search Console (سجل TXT) ورفع `sitemap.xml`، وملفات `.well-known` (PROD-07) في `static/.well-known/`.
   - الحالة: **اتنفذ.** `https://on-air.website` و`www` بيفتحوا الموقع الجديد (ريبو `MostafaTaha418/onair-website`، خاص، Worker بـ static assets على حساب `onair3team`). اتمسح سجل Hostinger (`A 2.57.91.91`) وسجل `www` القديم. `api.` وسجلات Resend ما اتلمسوش.
   - الوضع الحالي: الدومين بيفتح صفحة Hostinger الافتراضية. المطلوب صفحة خاصة بنا.
   - هنستخدمه في: الرابط التسويقي في المتاجر، والصفحة اللي بتفتح لو الرابط اتفتح من غير التطبيق، واستضافة صفحتي WEB-02 وWEB-03، وملفات `.well-known` (PROD-07)، وصفحة `payment/return` (PAY-02).
