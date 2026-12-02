@@ -61,10 +61,18 @@ final class SupabaseAccountRepository implements AccountRepository {
   @override
   Future<void> confirmDeletion(String challengeId, String code) => _guard(
     () async {
-      await _rpc('common_confirm_account_deletion', {
+      final response = await _rpc('common_confirm_account_deletion', {
         'p_challenge_id': challengeId,
         'p_code': code,
       });
+      // A wrong code is an answer, not an exception, so the server keeps its
+      // attempt count: {deleted: false, error: 'OTP_INVALID'}.
+      if (response is Map &&
+          (response['deleted'] == false || response['error'] != null)) {
+        throw AppFailure(
+          ErrorMapper.fromCode((response['error'] as String?) ?? 'OTP_INVALID'),
+        );
+      }
     },
   );
 

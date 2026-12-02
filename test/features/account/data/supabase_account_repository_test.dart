@@ -57,6 +57,7 @@ class _NodeMock extends Fake implements FallbackClient {
 /// Reference table (`common_update_profile(p_full_name, p_locale)`), a
 /// null parameter being omitted, and errors through `ErrorMapper`.
 void main() {
+  group('deletion answers', deletionAnswerTests);
   late _RpcMock rpc;
   late _NodeMock node;
   late SupabaseAccountRepository repository;
@@ -158,5 +159,37 @@ void main() {
         {'category': 'support', 'channel': 'push', 'enabled': false},
       ],
     });
+  });
+}
+
+// The server answers a wrong deletion code with {deleted: false, error}
+// instead of raising, so its attempt counter survives.
+void deletionAnswerTests() {
+  late _RpcMock rpc;
+  late SupabaseAccountRepository repository;
+
+  setUp(() {
+    rpc = _RpcMock();
+    repository = SupabaseAccountRepository(rpc: rpc.call, node: _NodeMock());
+  });
+
+  test('a wrong deletion code becomes OTP_INVALID', () async {
+    rpc.response = {'deleted': false, 'error': 'OTP_INVALID'};
+    await expectLater(
+      repository.confirmDeletion('challenge', '000000'),
+      throwsA(
+        isA<AppFailure>().having(
+          (failure) => failure.error.code,
+          'code',
+          ErrorCode.otpInvalid,
+        ),
+      ),
+    );
+  });
+
+  test('a right deletion code completes', () async {
+    rpc.response = {'deleted': true};
+    await repository.confirmDeletion('challenge', '123456');
+    expect(rpc.calls.single.$1, 'common_confirm_account_deletion');
   });
 }
