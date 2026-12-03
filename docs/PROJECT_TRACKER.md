@@ -20,7 +20,7 @@
 ## 1) 🔴 دلوقتي — تنظيف وإقفال تجارب 2026-12-02
 
 - [ ] **NOW-01 — مسح debug token من Firebase** `[إنت]` 🔴
-  - المكان: Firebase Console (حساب الفريق `onair3team`، تبويب `u/3`) → مشروع `onair-staging-5579e` → App Check → تطبيق `on_air (android)` (`com.onair.guest.staging`) → ⋮ → Manage debug tokens.
+  - المكان: Firebase Console (حساب الفريق `support.orderly@gmail.com`، تبويب `u/5` ويتغيّر حسب ترتيب الحسابات في المتصفح) → مشروع `onair-staging-5579e` → App Check → تطبيق `on_air (android)` (`com.onair.guest.staging`) → ⋮ → Manage debug tokens.
   - المسح: `Infinix X6870 - Google login test 2026-12-02`. وكمان القديم `Mostafa - Infinix X6870` (من 2026-11-24، بقى ملوش لازمة لأن بيانات التطبيق اتمسحت) لو ما بقاش محتاجه.
   - **متى:** بعد ما تخلّص اختبارات النسخة debug على الموبايل.
   - ملحوظة: الـ token بيسمح بتخطي App Check على Staging لأي جهاز معاه، فميفضلش مسجّل من غير لزوم.
@@ -182,6 +182,16 @@
 - [ ] **PAY-05 — FCM (Firebase Cloud Messaging) للإشعارات** `[إنت + أنا]` 🟡
   - مشتق منه: IOS-05 (إشعارات iOS)، وPUSH-01 (اختبار وإرسال إشعارات لأجهزة محددة).
   - ناتج عن: BE-08. محتاج service account JSON كـ secret على الـ Worker، وإعداد `google-services.json` لكل flavor.
+- [ ] **ACC-01 — تجديد توكن Supabase بتاع الـ CI (`onair-backend-ci`)** `[إنت]` 🟡 · **قبل 2027-03-03**
+  - الوضع: التوكن اتعمل 2026-12-03 من حساب `support.orderly@gmail.com` (Legacy، صلاحية 90 يوم)، وهو محفوظ في سر `SUPABASE_ACCESS_TOKEN` داخل الـ environment `staging` في ريبو `onair-backend`.
+  - لو انتهى: `deploy-staging.yml` و`activate-staging-notifications.yml` هيفشلوا في خطوة `Link staging project`، ونشر الـ migrations على Staging هيقف.
+  - التجديد: Supabase → Account → Access Tokens → توكن جديد، ثم تحديث السر في GitHub → Settings → Environments → staging. وبعدها شغّل `deploy-staging.yml` يدويًا للتأكد.
+  - ملحوظة: مفيش تنبيه تلقائي قبل الانتهاء، فحط تذكير في تقويمك.
+- [ ] **ACC-02 — تجديد R2 على Cloudflare يوم 2026-12-27** `[إنت]` 🟡
+  - الوضع: اشتراك **R2 Paid** بيتجدد 2026-12-27 من البطاقة الأساسية المحفوظة في Cloudflare Billing (آخر أرقام `9962`). باقي الاشتراكات مجانية.
+  - **متمسحش البطاقة من Cloudflare ولا تخلّيها تنتهي قبل التجديد**، وإلا تخزين الصور والعقود (buckets `onair-avatars` و`onair-contracts-private` و`onair-images` و`onair-verification-private`) هيتأثر.
+  - بريد فواتير Cloudflare بقى `support.orderly@gmail.com` (اتغيّر 2026-12-03).
+  - ملحوظة: بطاقة Google Payments اتمسحت من الحساب القديم، وهتتضاف للحساب الجديد لما Google Cloud أو Firebase (ترقية Blaze) يطلبها.
 
 ---
 
