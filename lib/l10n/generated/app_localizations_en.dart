@@ -323,6 +323,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authTermsRequired => 'Accept the terms to continue.';
 
   @override
+  String authLegalConsent(String terms, String privacy) {
+    return 'By signing up, you agree to the $terms and the $privacy';
+  }
+
+  @override
+  String get authLegalTerms => 'Terms and Conditions';
+
+  @override
+  String get authLegalPrivacy => 'Privacy Policy';
+
+  @override
+  String get authLegalOpenFailed => 'We couldn\'t open the page. Try again.';
+
+  @override
   String authWaitSeconds(int seconds) {
     return '$seconds seconds';
   }

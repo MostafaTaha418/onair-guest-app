@@ -22,6 +22,8 @@ import 'package:on_air/features/auth/presentation/auth_cubit.dart';
 import 'package:on_air/features/auth/presentation/auth_error_message.dart';
 import 'package:on_air/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:on_air/features/auth/presentation/widgets/auth_flow_scaffold.dart';
+import 'package:on_air/features/auth/presentation/widgets/auth_legal_footer.dart';
+import 'package:on_air/features/auth/presentation/widgets/auth_scroll_body.dart';
 import 'package:on_air/features/auth/presentation/widgets/password_strength_hint.dart';
 import 'package:on_air/features/auth/presentation/widgets/rapid_submit_guard.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -389,6 +391,7 @@ final class _LoginScreenState extends State<LoginScreen> {
       minTopSpace: compact ? 24 : 40,
       maxTopSpace: 56,
       onBack: () => context.go(AppRoutes.login),
+      footer: const AuthLegalFooter(),
       children: [
         const AuthBrandHeader(),
         SizedBox(height: compact ? Dimens.space24 : Dimens.space32),
@@ -434,32 +437,21 @@ final class _LoginScreenState extends State<LoginScreen> {
                     24.0,
                     64.0,
                   );
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: ListView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      28,
-                      topSpace,
-                      28,
-                      Dimens.space32,
-                    ),
-                    children: [
-                      const AuthBrandHeader(),
-                      const SizedBox(height: Dimens.space32),
-                      Text(l10n.signIn, style: context.textStyles.authTitle),
-                      const SizedBox(height: Dimens.space4),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: _accountSwitch(l10n),
-                      ),
-                      const SizedBox(height: Dimens.space40),
-                      ..._signInEmailFields(l10n, invalidCredentials),
-                    ],
+              return AuthScrollBody(
+                topSpace: topSpace,
+                footer: const AuthLegalFooter(),
+                children: [
+                  const AuthBrandHeader(),
+                  const SizedBox(height: Dimens.space32),
+                  Text(l10n.signIn, style: context.textStyles.authTitle),
+                  const SizedBox(height: Dimens.space4),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _accountSwitch(l10n),
                   ),
-                ),
+                  const SizedBox(height: Dimens.space40),
+                  ..._signInEmailFields(l10n, invalidCredentials),
+                ],
               );
             },
           ),

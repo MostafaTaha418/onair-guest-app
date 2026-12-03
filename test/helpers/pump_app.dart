@@ -8,6 +8,7 @@ import 'package:on_air/core/config/app_config_repository.dart';
 import 'package:on_air/core/connectivity/connectivity_cubit.dart';
 import 'package:on_air/core/files/private_file_store.dart';
 import 'package:on_air/core/logging/app_logger.dart';
+import 'package:on_air/core/payments/in_app_browser.dart';
 import 'package:on_air/core/push/notification_permission.dart';
 import 'package:on_air/core/push/push_messages.dart';
 import 'package:on_air/core/realtime/notification_signal.dart';
@@ -37,6 +38,7 @@ import 'package:on_air/l10n/generated/app_localizations.dart';
 
 import 'controllable_push_message_source.dart';
 import 'fake_booking_backend.dart';
+import 'fake_in_app_browser.dart';
 import 'fake_listings_repository.dart';
 import 'fake_share_service.dart';
 
@@ -53,6 +55,7 @@ extension PumpOnAirApp on WidgetTester {
     FakeBookingBackend? bookingBackend,
     ConnectivityCubit? connectivityCubit,
     RouterConfig<Object>? routerConfig,
+    InAppBrowser? inAppBrowser,
   }) async {
     final listings = listingsRepository ?? FakeListingsRepository();
     final cache = _tempCache();
@@ -84,6 +87,9 @@ extension PumpOnAirApp on WidgetTester {
             value: appConfigRepository,
           ),
           RepositoryProvider<AppLogger>.value(value: AppLogger(sink: (_) {})),
+          RepositoryProvider<InAppBrowser>.value(
+            value: inAppBrowser ?? FakeInAppBrowser(),
+          ),
           RepositoryProvider<ListingsRepository>.value(value: listings),
           RepositoryProvider<JsonFileCache>.value(value: cache),
           RepositoryProvider<ReferenceDataCache>.value(

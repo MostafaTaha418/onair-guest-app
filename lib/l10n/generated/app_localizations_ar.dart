@@ -315,6 +315,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authTermsRequired => 'لازم توافق على الشروط للمتابعة.';
 
   @override
+  String authLegalConsent(String terms, String privacy) {
+    return 'بتسجيلك في التطبيق أنت توافق على $terms و$privacy';
+  }
+
+  @override
+  String get authLegalTerms => 'الشروط والأحكام';
+
+  @override
+  String get authLegalPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get authLegalOpenFailed => 'مقدرناش نفتح الصفحة. جرّب تاني.';
+
+  @override
   String authWaitSeconds(int seconds) {
     return '$seconds ثانية';
   }

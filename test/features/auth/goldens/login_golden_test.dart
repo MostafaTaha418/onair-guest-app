@@ -40,34 +40,42 @@ class _PlatformScopeState extends State<_PlatformScope> {
   Widget build(BuildContext context) => widget.child;
 }
 
-Widget _login(ThemeMode mode, double scale, TargetPlatform platform) =>
-    _PlatformScope(
-      platform: platform,
-      child: SizedBox(
-        width: 360,
-        height: 800,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          theme: OnAirTheme.light,
-          darkTheme: OnAirTheme.dark,
-          themeMode: mode,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scale),
-              disableAnimations: true,
-            ),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: child!,
-            ),
-          ),
-          home: const LoginScreen(),
+Widget _login(
+  ThemeMode mode,
+  double scale,
+  TargetPlatform platform, {
+  Locale locale = const Locale('ar'),
+  double width = 360,
+  double height = 800,
+}) => _PlatformScope(
+  platform: platform,
+  child: SizedBox(
+    width: width,
+    height: height,
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: locale,
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      theme: OnAirTheme.light,
+      darkTheme: OnAirTheme.dark,
+      themeMode: mode,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(scale),
+          disableAnimations: true,
+        ),
+        child: Directionality(
+          textDirection: locale.languageCode == 'ar'
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: child!,
         ),
       ),
-    );
+      home: const LoginScreen(),
+    ),
+  ),
+);
 
 /// Asset images decode on the real event loop: step outside the fake async
 /// zone briefly, then pump again so the logos are painted in the golden.
@@ -84,20 +92,55 @@ void main() {
     (TargetPlatform.iOS, 'ios'),
     (TargetPlatform.android, 'android'),
   ]) {
-    for (final (name, mode, scale) in [
-      ('light_RTL', ThemeMode.light, 1.0),
-      ('dark_RTL', ThemeMode.dark, 1.0),
-      ('light_RTL_1_3x', ThemeMode.light, 1.3),
+    for (final (name, mode, scale, locale, width, height) in [
+      ('light_RTL', ThemeMode.light, 1.0, const Locale('ar'), 360.0, 800.0),
+      ('dark_RTL', ThemeMode.dark, 1.0, const Locale('ar'), 360.0, 800.0),
+      (
+        'light_RTL_1_3x',
+        ThemeMode.light,
+        1.3,
+        const Locale('ar'),
+        360.0,
+        800.0,
+      ),
+      ('light_LTR', ThemeMode.light, 1.0, const Locale('en'), 360.0, 800.0),
+      ('dark_LTR', ThemeMode.dark, 1.0, const Locale('en'), 360.0, 800.0),
+      (
+        'small_RTL_2_0x',
+        ThemeMode.light,
+        2.0,
+        const Locale('ar'),
+        320.0,
+        640.0,
+      ),
+      (
+        'small_LTR_1_3x',
+        ThemeMode.light,
+        1.3,
+        const Locale('en'),
+        320.0,
+        640.0,
+      ),
     ]) {
       unawaited(
         goldenTest(
           'login — ${platformName}_$name',
           fileName: 'login_${platformName}_$name',
-          constraints: const BoxConstraints(maxWidth: 380, maxHeight: 850),
+          constraints: BoxConstraints(
+            maxWidth: width + 20,
+            maxHeight: height + 50,
+          ),
           pumpBeforeTest: _pump,
           builder: () => GoldenTestScenario(
             name: name,
-            child: _login(mode, scale, platform),
+            child: _login(
+              mode,
+              scale,
+              platform,
+              locale: locale,
+              width: width,
+              height: height,
+            ),
           ),
         ),
       );

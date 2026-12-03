@@ -148,6 +148,17 @@
   "authNameInvalid": "الاسم لازم يكون من حرفين إلى 80 حرف.",
   "authAcceptTerms": "أوافق على الشروط والأحكام وسياسة الخصوصية",
   "authTermsRequired": "لازم توافق على الشروط للمتابعة.",
+  "authLegalConsent": "بتسجيلك في التطبيق أنت توافق على {terms} و{privacy}",
+  "@authLegalConsent": {
+    "description": "Small line at the bottom of sign-in and sign-up; the two placeholders are the link labels.",
+    "placeholders": {
+      "terms": {"type": "String"},
+      "privacy": {"type": "String"}
+    }
+  },
+  "authLegalTerms": "الشروط والأحكام",
+  "authLegalPrivacy": "سياسة الخصوصية",
+  "authLegalOpenFailed": "مقدرناش نفتح الصفحة. جرّب تاني.",
   "authWaitSeconds": "{seconds} ثانية",
   "@authWaitSeconds": {
     "placeholders": {

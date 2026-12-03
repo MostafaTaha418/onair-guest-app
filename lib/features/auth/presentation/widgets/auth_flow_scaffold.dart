@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
-import 'package:on_air/design_system/tokens/dimens.dart';
+import 'package:on_air/features/auth/presentation/widgets/auth_scroll_body.dart';
 
 /// Shared visual frame for the account entry and recovery screens.
 final class AuthFlowScaffold extends StatelessWidget {
@@ -11,6 +11,7 @@ final class AuthFlowScaffold extends StatelessWidget {
     this.minTopSpace = 40,
     this.maxTopSpace = 160,
     this.onBack,
+    this.footer,
     super.key,
   });
 
@@ -19,6 +20,7 @@ final class AuthFlowScaffold extends StatelessWidget {
   final double minTopSpace;
   final double maxTopSpace;
   final VoidCallback? onBack;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -52,21 +54,10 @@ final class AuthFlowScaffold extends StatelessWidget {
                     minTopSpace,
                     maxTopSpace,
                   );
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: ListView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      28,
-                      topSpace,
-                      28,
-                      Dimens.space32,
-                    ),
-                    children: children,
-                  ),
-                ),
+              return AuthScrollBody(
+                topSpace: topSpace,
+                footer: footer,
+                children: children,
               );
             },
           ),

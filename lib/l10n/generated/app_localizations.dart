@@ -674,6 +674,30 @@ abstract class AppLocalizations {
   /// **'لازم توافق على الشروط للمتابعة.'**
   String get authTermsRequired;
 
+  /// Small line at the bottom of sign-in and sign-up; the two placeholders are the link labels.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتسجيلك في التطبيق أنت توافق على {terms} و{privacy}'**
+  String authLegalConsent(String terms, String privacy);
+
+  /// No description provided for @authLegalTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get authLegalTerms;
+
+  /// No description provided for @authLegalPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get authLegalPrivacy;
+
+  /// No description provided for @authLegalOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نفتح الصفحة. جرّب تاني.'**
+  String get authLegalOpenFailed;
+
   /// No description provided for @authWaitSeconds.
   ///
   /// In ar, this message translates to:

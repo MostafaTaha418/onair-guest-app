@@ -100,6 +100,26 @@ void main() {
       ('dark_en', ThemeMode.dark, const Locale('en'), 1.0, 360.0, 800.0),
       ('small_ar_1_3x', ThemeMode.light, const Locale('ar'), 1.3, 320.0, 640.0),
       ('wide_en', ThemeMode.light, const Locale('en'), 1.0, 600.0, 900.0),
+      if (screen == 'register')
+        (
+          'small_ar_2_0x',
+          ThemeMode.light,
+          const Locale('ar'),
+          2.0,
+          320.0,
+          640.0,
+        ),
+      if (screen == 'register')
+        ('tall_ar', ThemeMode.light, const Locale('ar'), 1.0, 360.0, 1100.0),
+      if (screen == 'register')
+        (
+          'tall_en_dark',
+          ThemeMode.dark,
+          const Locale('en'),
+          1.0,
+          360.0,
+          1100.0,
+        ),
     ]) {
       unawaited(
         goldenTest(

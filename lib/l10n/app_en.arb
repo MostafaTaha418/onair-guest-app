@@ -131,6 +131,10 @@
   "authNameInvalid": "Name must be between 2 and 80 characters.",
   "authAcceptTerms": "I agree to the terms and privacy policy",
   "authTermsRequired": "Accept the terms to continue.",
+  "authLegalConsent": "By signing up, you agree to the {terms} and the {privacy}",
+  "authLegalTerms": "Terms and Conditions",
+  "authLegalPrivacy": "Privacy Policy",
+  "authLegalOpenFailed": "We couldn't open the page. Try again.",
   "authWaitSeconds": "{seconds} seconds",
   "@authWaitSeconds": {
     "placeholders": {
