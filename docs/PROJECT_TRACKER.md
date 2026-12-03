@@ -145,11 +145,12 @@
   - طارق هيعمل الـ debug token بنفسه. الـ Issue يفضل مفتوح لحد ما يتفعّل Play Integrity وApp Attest وربط Play Console قبل الإطلاق.
 - [ ] **BE-04 — مسار المحصّل `partner_record_cash_collection`** `[أنا/طارق]` 🟡 · الجزء الناقص من الدفع النقدي (تطبيق الشركاء بيسجّل التحصيل).
 - [ ] **BE-05 — حارس ترتيب الـ migrations في الـ CI** `[أنا]` 🟡
+  - الحالة: PR [#90](https://github.com/MostafaTaha418/onair-backend/pull/90) فيه `check-migration-order.mjs` كأول خطوة في Backend CI على الـ PRs (بيقارن بـ `origin/develop`). الـ CI أخضر وجُرّب محليًا بحالة قديمة (بيفشل) وحديثة (بينجح). فاضل الدمج بأمرك.
   - ناتج عن: فشل Deploy staging بعد #54 و#56 (migrations بتاريخ أقدم من آخر واحدة على Staging).
   - المطلوب: فحص في Backend CI يفشل لو migration جديدة تاريخها أقدم من آخر migration على `develop`/Staging.
   - ملحوظة: أصلحناها يدويًا بـ PR #67 (إعادة تسمية).
 - [ ] **BE-06 — 3 ثغرات في `npm audit` بمجلد `services/integrations`** `[أنا]` ⚪ · لا تستخدم `npm audit fix --force` (ممكن يكسر الاعتماديات). نحدد اللي ممكن يتحدّث بأمان.
-  - الحالة: PR [#89](https://github.com/MostafaTaha418/onair-backend/pull/89) فيه `overrides.ws=8.23.1` (`npm audit` = 0، الاختبارات و`deploy:dry` تمام). فاضل CI أخضر والدمج. السبب: `ws` ثابت في miniflare، وآخر wrangler لسه بيثبّته.
+  - الحالة: PR [#89](https://github.com/MostafaTaha418/onair-backend/pull/89) فيه `overrides.ws=8.23.1` (`npm audit` = 0، الاختبارات و`deploy:dry` تمام). الـ CI أخضر، فاضل الدمج بأمرك. السبب: `ws` ثابت في miniflare، وآخر wrangler لسه بيثبّته.
 - [ ] **BE-07 — `REFUNDS_ENABLED=0` على الـ Worker** `[إنت]` ⚪ · تنفيذ الاسترداد مقفول. قرار: متى نفعّله (مرتبط بـ Kashier PAY-02).
   - مشتق منه: PAY-06 (تجهيز الاسترداد من Kashier كامل على Staging).
 - [ ] **BE-08 — Delivery cron (الإشعارات) مقفول** `[أنا + إنت]` 🟡
