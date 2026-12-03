@@ -139,14 +139,9 @@
 ## 4) الباك اند — `D:\flutter\onair-backend`
 
 - [ ] **BE-12 — باقي #27 (`PHONE_NOT_VERIFIED` وغيره في دوال `common_*`)** `[طارق ← أنا]` 🟡 · طارق هيفتحه كطلب منفصل لأنه بيمس دوال مشتركة (محتاج موافقة).
-- [ ] **BE-14 — إرسال الكود بين 30 و60 ثانية بيرجع `RATE_LIMITED` من غير `details`** `[أنا ← طارق]` 🟡
-  - ناتج عن: GA-05 (اتجرّب على Staging 2026-12-03). الـ ladder بيقول الانتظار بعد أول إرسال 30 ثانية، لكن `private.set_otp_code` بيفرض حد أدنى 60 ثانية (`otp_resend_seconds`) على نفس الـ challenge، وبيرفع `RATE_LIMITED` عادي من غير `next_send_at`.
-  - الأثر: التطبيق بيفتح زر إعادة الإرسال بعد 30 ثانية، والضغط بين الثانية 30 و60 بيفشل برسالة عامة من غير عدّاد.
-  - الحالة: اتفتح طلب [onair-backend#91](https://github.com/MostafaTaha418/onair-backend/issues/91) (`needs-approval`). مستني الموافقة والتنفيذ.
-  - الحل المقترح: توحيد القيمتين (يا إما ladder أول خطوة 60، يا إما إلغاء حد الـ 60 في الدالة)، أو إرجاع `next_send_at` مع الخطأ. تعديل في `onair-backend` (دوال مشتركة، محتاج موافقة).
-- [ ] **BE-15 — `common_get_otp_status` بيرجع `blocked_until: null` أثناء الـ block** `[أنا ← طارق]` ⚪
-  - الحالة: اتفتح طلب [onair-backend#92](https://github.com/MostafaTaha418/onair-backend/issues/92) (`needs-approval`). مستني الموافقة والتنفيذ.
-  - ناتج عن: GA-05. بعد الإرسال الـ11 الـ Worker بيرجع `OTP_SEND_BLOCKED` بالتاريخ الصح، لكن `common_get_otp_status` على نفس الـ challenge بيرجع `blocked_until` و`next_send_at` بـ `null` (لأن الإرسال المرفوض ما سجّلش `limit_keys` على الـ challenge). لو التطبيق اتفتح تاني وسأل عن الحالة هيفتكر إن الإرسال متاح.
+- [ ] **BE-15 — #92: نشر الـ Worker بتعديل `common_get_otp_status`** `[إنت]` 🟡
+  - الحالة: الـ migration اتدمجت ونزلت Staging (onair-backend PR #94). تعديل `whatsapp-otp.mjs` (تسجيل مفاتيح الرقم والجهاز حتى لما الإرسال يترفض) محتاج نشر يدوي: `npm run deploy:production` من `services/integrations` بعد مقارنة vars المنشورة. الـ issue يفضل مفتوح لحد النشر.
+  - ناتج عن: GA-05.
 - [ ] **BE-02 — #40: أدوار وصلاحيات الموظفين المخصّصة** `[طارق ← إنت]` ⚪ · عليه `needs-approval`، ما اتنفذش، وهو كبير. محتاج قرار: مين يفتح تفاصيل التصميم.
 - [ ] **BE-03 — #39: تسجيل تطبيق الشركاء في Firebase + App Check** `[طارق]` 🟡
   - طارق هيعمل الـ debug token بنفسه. الـ Issue يفضل مفتوح لحد ما يتفعّل Play Integrity وApp Attest وربط Play Console قبل الإطلاق.
@@ -160,19 +155,17 @@
   - المنفّذ: قبول العرض بيسجّل موافقة الضيف ويفتح support case للموظفين، من غير حجز جديد ولا حركة فلوس (`new_booking_id` = null). الاستبدال يدويًا.
   - القرار: نحوّله لاستبدال تلقائي في طلب لاحق؟
 - [ ] **BE-11 — بيانات الـ seed على Staging** `[أنا]` ⚪ · كل حاجة معلّمة `[TEST]`. لو عايزين نظّف قبل الإنتاج.
-- [ ] **BE-12 — #92: نشر الـ Worker بتعديل `common_get_otp_status`** `[إنت]` 🟡
-  - الحالة: الـ migration اتدمجت ونزلت Staging (PR #94). تعديل `whatsapp-otp.mjs` (تسجيل مفاتيح الرقم والجهاز حتى لما الإرسال يترفض) محتاج نشر يدوي: `npm run deploy:production` من `services/integrations` بعد مقارنة vars المنشورة. الـ issue يفضل مفتوح لحد النشر.
-- [ ] **BE-13 — #79: ورق ملكية الشقة وانتهاؤه (PR #95)** `[طارق]` 🟡
+- [ ] **BE-16 — #79: ورق ملكية الشقة وانتهاؤه (PR #95)** `[طارق]` 🟡
   - الحالة: منفّذ والـ CI أخضر، مستني رد طارق. مفيش دمج قبل رده.
   - ملحوظة: `admin_review_document` بياخد `p_expires_at` إجباري لموافقة ورقة الشقة (يلمس لوحة الأدمن). إشعارات `property_document.expiring_30d/7d` و`property.documents_expired` نصها محتاج موافقتك.
-- [ ] **BE-14 — #81: تغيير وحذف ورق التحقق (PR #96)** `[طارق]` 🟡
+- [ ] **BE-17 — #81: تغيير وحذف ورق التحقق (PR #96)** `[طارق]` 🟡
   - الحالة: منفّذ ومبني فوق PR #95 (الـ base فرع #79). مستني رد طارق؛ بعد دمج #95 يتحوّل الـ base لـ `develop`.
-- [ ] **BE-15 — #75: رفع صور الشقة وتوليد المقاسات (PR #97)** `[طارق + إنت]` 🟡
+- [ ] **BE-18 — #75: رفع صور الشقة وتوليد المقاسات (PR #97)** `[طارق + إنت]` 🟡
   - الحالة: منفّذ بـ Cloudflare Images (قرارك)، و`app_config.upload_limits` مصدر وحيد. مستني رد طارق.
   - قبل النشر `[إنت]`: تفعيل Cloudflare Images على `onair3team`، وإنشاء bucket `onair-media-public` وربطه بدومين عام، وضبط `MEDIA_PUBLIC_BASE_URL` (القيمة الحالية `https://media.on-air.website` افتراض).
   - ملحوظة: `blurhash` بيرجع `null`؛ المقاسات العامة بتتنشر وقت الرفع مش بعد الموافقة على النسخة.
   - الـ PRs الثلاثة بيلمسوا `contracts/rpc.md` والـ Master Plan §19، فهيطلع conflict بسيط بعد أول دمج.
-- [ ] **BE-16 — نص إشعارات #80 محتاج موافقتك** `[إنت]` ⚪ · `property.revision_approved` فيه `params.paused` (الموافقة على تعديل لشقة موقوفة بتفضلها موقوفة).
+- [ ] **BE-19 — نص إشعارات #80 محتاج موافقتك** `[إنت]` ⚪ · `property.revision_approved` فيه `params.paused` (الموافقة على تعديل لشقة موقوفة بتفضلها موقوفة).
 
 ---
 
