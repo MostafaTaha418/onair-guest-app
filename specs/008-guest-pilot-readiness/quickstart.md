@@ -19,7 +19,7 @@ flutter test
 ```
 
 ```powershell
-flutter test integration_test/payment_isolation_staging_test.dart --flavor staging -t lib/main_staging.dart --dart-define-from-file=env/staging.json --dart-define-from-file=env/staging-test-accounts.json
+flutter test integration_test/payment_isolation_staging_test.dart --flavor staging --dart-define-from-file=env/staging.json --dart-define-from-file=env/staging-test-accounts.json
 ```
 
 Run the same command for `review_favorite_notification_isolation_staging_test.dart`,
