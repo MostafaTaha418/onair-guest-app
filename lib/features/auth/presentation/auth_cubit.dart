@@ -295,7 +295,13 @@ final class AuthCubit extends Cubit<AuthState> {
     if (state is CodeSent || state is RateLimited) emit(const SignedOut());
   }
 
+  /// While the guest deletes their own account the server ends the session
+  /// on purpose: that is not an expired session, so no «انتهت الجلسة» (the
+  /// deletion flow signs out and shows its own notice).
+  bool expectingSessionEnd = false;
+
   void sessionEnded(String? returnTo) {
+    if (expectingSessionEnd) return;
     if (!isClosed) emit(SessionEnded(returnTo));
   }
 
@@ -311,13 +317,25 @@ final class AuthCubit extends Cubit<AuthState> {
       await _signOutCoordinator.signOut();
     } finally {
       _providerFullName = null;
+      expectingSessionEnd = false;
       if (!isClosed) emit(const SignedOut());
     }
   }
 
   void _onExternalAccount(GuestAccount? account) {
     if (isClosed || state is AuthUnknown) return;
+    // Verifying the recovery code signs the user in, so Supabase emits a
+    // session event that lands after (or just before) `RecoveryVerified`.
+    // Letting it through would skip the new-password screen: hold the
+    // recovery flow until the password is set or the flow is left.
+    final current = state;
+    if (current is RecoveryVerified ||
+        (current is CodeSent &&
+            current.challenge.channel == VerificationChannel.emailRecovery)) {
+      return;
+    }
     if (account == null && state is SignedIn) {
+      if (expectingSessionEnd) return;
       emit(const SessionEnded(null));
     } else if (account != null) {
       _emitAccount(account);

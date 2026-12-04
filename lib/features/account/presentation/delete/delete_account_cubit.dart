@@ -182,6 +182,7 @@ final class DeleteAccountCubit extends Cubit<DeletionState> {
     final current = state;
     if (current is! DeletionCodeStep || !current.canConfirm) return;
     emit(current.copyWith(verifying: true, clearError: true));
+    auth.expectingSessionEnd = true;
     try {
       await repository.confirmDeletion(current.challengeId, current.code);
       // The account is gone server-side; the app-side session must go even
@@ -194,6 +195,7 @@ final class DeleteAccountCubit extends Cubit<DeletionState> {
       }
       if (!isClosed) emit(const DeletionDeleted());
     } on AppFailure catch (failure) {
+      auth.expectingSessionEnd = false;
       if (!isClosed) {
         emit(
           current.copyWith(verifying: false, error: failure.error, code: ''),

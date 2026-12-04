@@ -22,9 +22,15 @@ final class SupabaseAccountRepository implements AccountRepository {
     required Future<dynamic> Function(String fn, Map<String, dynamic> params)
     rpc,
     required FallbackClient node,
-  }) : this._(rpc, node);
+    Future<void> Function(String password)? signInAgain,
+  }) : this._(rpc, node, signInAgain);
 
-  SupabaseAccountRepository._(this._rpc, this._node);
+  SupabaseAccountRepository._(this._rpc, this._node, this._signInAgain);
+
+  /// The server ends every session of the account when the password changes,
+  /// this device's included. Signing in again with the new password keeps the
+  /// guest signed in here (the other devices stay out).
+  final Future<void> Function(String password)? _signInAgain;
 
   final Future<dynamic> Function(String fn, Map<String, dynamic> params) _rpc;
 
@@ -49,6 +55,11 @@ final class SupabaseAccountRepository implements AccountRepository {
     } on DioException catch (error) {
       final inner = error.error;
       throw AppFailure(inner is ApiError ? inner : ErrorMapper.noResponse());
+      // ignore: avoid_catching_errors, a malformed body surfaces as a TypeError.
+    } on TypeError {
+      // The server answered but the body is not the OtpSent shape: surface an
+      // error instead of leaving the deletion screen loading forever.
+      throw AppFailure(ErrorMapper.fromCode('INTERNAL'));
     }
     return SendWindow(
       serverTime: sent.serverTime,
@@ -111,15 +122,24 @@ final class SupabaseAccountRepository implements AccountRepository {
   Future<void> changePassword({
     required String current,
     required String next,
-  }) => _guardNode(
-    () => _node.changePassword(
-      xRequestId: const Uuid().v4(),
-      body: V1AccountPasswordRequestBody(
-        currentPassword: current,
-        newPassword: next,
+  }) async {
+    await _guardNode(
+      () => _node.changePassword(
+        xRequestId: const Uuid().v4(),
+        body: V1AccountPasswordRequestBody(
+          currentPassword: current,
+          newPassword: next,
+        ),
       ),
-    ),
-  );
+    );
+    // The password is already changed: a failed silent sign-in must not turn
+    // the success into an error (the guest simply signs in again).
+    try {
+      await _signInAgain?.call(next);
+    } on Object {
+      // Ignored on purpose.
+    }
+  }
 
   @override
   Future<void> heartbeat() => _guard(

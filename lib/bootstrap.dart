@@ -460,7 +460,15 @@ Future<_Backend> _remoteBackend(EnvConfig environment) async {
       live: SupabaseCaseLiveChannel(client),
     ),
     mockSupport: null,
-    account: SupabaseAccountRepository(rpc: rpc, node: FallbackClient(dio)),
+    account: SupabaseAccountRepository(
+      rpc: rpc,
+      node: FallbackClient(dio),
+      signInAgain: (password) async {
+        final email = client.auth.currentUser?.email;
+        if (email == null) return;
+        await client.auth.signInWithPassword(email: email, password: password);
+      },
+    ),
     mockAccount: null,
     uploader: PrivateFileUploader(
       signer: GeneratedUploadSigner(FallbackClient(dio)),

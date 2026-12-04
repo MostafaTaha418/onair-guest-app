@@ -25,6 +25,7 @@ class _RpcMock {
 
 class _NodeMock extends Fake implements FallbackClient {
   final otpCalls = <String>[];
+  bool badOtpBody = false;
   V1AccountPasswordRequestBody? passwordBody;
 
   @override
@@ -35,6 +36,7 @@ class _NodeMock extends Fake implements FallbackClient {
     String? xFirebaseAppCheck,
   }) async {
     otpCalls.add(body.challengeId);
+    if (badOtpBody) throw TypeError();
     return OtpSent(
       channel: OtpSentChannel.email,
       maskedTarget: 'g***@e***.com',
@@ -70,6 +72,23 @@ void main() {
       node: node,
     );
   });
+
+  test(
+    'a send answer the client cannot read is an error, not a hang',
+    () async {
+      node.badOtpBody = true;
+      await expectLater(
+        repository.sendDeletionCode('challenge-1'),
+        throwsA(
+          isA<AppFailure>().having(
+            (failure) => failure.error.code,
+            'code',
+            ErrorCode.internal,
+          ),
+        ),
+      );
+    },
+  );
 
   test('updateProfile sends both RPC parameters when supplied', () async {
     await repository.updateProfile(fullName: 'زائر', locale: 'en');
@@ -130,6 +149,30 @@ void main() {
   test('changePassword calls the generated Node operation', () async {
     await repository.changePassword(current: 'Passw0rd!', next: 'Nextpass1');
     expect(node.passwordBody?.currentPassword, 'Passw0rd!');
+    expect(node.passwordBody?.newPassword, 'Nextpass1');
+  });
+
+  test(
+    'changePassword signs in again so this device stays signed in',
+    () async {
+      final signedInWith = <String>[];
+      final again = SupabaseAccountRepository(
+        rpc: rpc.call,
+        node: node,
+        signInAgain: (password) async => signedInWith.add(password),
+      );
+      await again.changePassword(current: 'Passw0rd!', next: 'Nextpass1');
+      expect(signedInWith, ['Nextpass1']);
+    },
+  );
+
+  test('a failed silent sign-in does not fail the password change', () async {
+    final again = SupabaseAccountRepository(
+      rpc: rpc.call,
+      node: node,
+      signInAgain: (_) async => throw StateError('offline'),
+    );
+    await again.changePassword(current: 'Passw0rd!', next: 'Nextpass1');
     expect(node.passwordBody?.newPassword, 'Nextpass1');
   });
 

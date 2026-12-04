@@ -213,6 +213,64 @@ void main() {
     ],
   );
 
+  blocTest<AuthCubit, AuthState>(
+    'a session event from the recovery code does not skip the new password',
+    build: () {
+      final sessions = StreamController<GuestAccount?>();
+      addTearDown(sessions.close);
+      when(
+        () => repository.authStateChanges,
+      ).thenAnswer((_) => sessions.stream);
+      when(() => repository.restoreSession()).thenAnswer((_) async => null);
+      when(() => repository.requestRecovery(any())).thenAnswer(
+        (_) async => CodeChallenge(
+          channel: VerificationChannel.emailRecovery,
+          target: 'guest@example.com',
+          resendAt: DateTime.utc(2026),
+        ),
+      );
+      when(() => repository.verifyRecovery(any(), any())).thenAnswer((_) async {
+        sessions.add(complete);
+      });
+      return AuthCubit(repository);
+    },
+    act: (cubit) async {
+      await cubit.restore();
+      await cubit.requestRecovery('guest@example.com');
+      await cubit.verifyRecovery('123456');
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [
+      isA<SignedOut>(),
+      isA<CodeSent>(),
+      isA<RecoveryVerified>(),
+    ],
+  );
+
+  blocTest<AuthCubit, AuthState>(
+    'a session end during account deletion is not «session expired»',
+    build: () {
+      final sessions = StreamController<GuestAccount?>();
+      addTearDown(sessions.close);
+      when(
+        () => repository.authStateChanges,
+      ).thenAnswer((_) => sessions.stream);
+      when(() => repository.restoreSession()).thenAnswer((_) async => complete);
+      final cubit = AuthCubit(repository);
+      Future<void>.delayed(const Duration(milliseconds: 10), () {
+        cubit.expectingSessionEnd = true;
+        sessions.add(null);
+      });
+      return cubit;
+    },
+    act: (cubit) async {
+      await cubit.restore();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      cubit.sessionEnded(null);
+    },
+    expect: () => [isA<SignedIn>()],
+  );
+
   group('S005 social sign-in', () {
     final active = GuestAccount(
       id: 'social-guest',
