@@ -139,8 +139,8 @@
 ## 4) الباك اند — `D:\flutter\onair-backend`
 
 - [ ] **BE-12 — باقي #27 (`PHONE_NOT_VERIFIED` وغيره في دوال `common_*`)** `[طارق ← أنا]` 🟡 · طارق هيفتحه كطلب منفصل لأنه بيمس دوال مشتركة (محتاج موافقة).
-- [ ] **BE-15 — #92: نشر الـ Worker بتعديل `common_get_otp_status`** `[إنت]` 🟡
-  - الحالة: الـ migration اتدمجت ونزلت Staging (onair-backend PR #94). تعديل `whatsapp-otp.mjs` (تسجيل مفاتيح الرقم والجهاز حتى لما الإرسال يترفض) محتاج نشر يدوي: `npm run deploy:production` من `services/integrations` بعد مقارنة vars المنشورة. الـ issue يفضل مفتوح لحد النشر.
+- [x] **BE-15 — #92: نشر الـ Worker بتعديل `common_get_otp_status`** `[إنت]` ✅
+  - اتنفذ 2026-12-04: الـ Worker اتنشر (النسخة `00b1e64d`) واتجرّب على التليفون على Staging: الإرسال الـ 11 رجّع `OTP_SEND_BLOCKED`، و`common_get_otp_status` على challenge ما اتبعتش منه كود رجّع نفس `blocked_until`، والحظر فضل ظاهر بعد الخلفية. الـ issue اتقفل.
   - ناتج عن: GA-05.
 - [ ] **BE-02 — #40: أدوار وصلاحيات الموظفين المخصّصة** `[طارق ← إنت]` ⚪ · عليه `needs-approval`، ما اتنفذش، وهو كبير. محتاج قرار: مين يفتح تفاصيل التصميم.
 - [ ] **BE-03 — #39: تسجيل تطبيق الشركاء في Firebase + App Check** `[طارق]` 🟡
