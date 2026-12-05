@@ -2,10 +2,9 @@
 
 **Sign-off: not signed off** (2026-12-01). It cannot be signed off yet:
 
-- Server finding **S4** is `high` and open: account deletion cannot work, and SC-001 allows no open
-  `high` finding.
-- Six `high` rows are `blocked`: §11.1-10 (P2), §11.2-5 (005 A7, 006 U5, P4), §11.4-2 (P5, P7),
-  §11.5-4 (004 S3, S5–S7), §11.8-4 (P8) and §11.8-5 (P7).
+- Five `high` rows are `blocked`: §11.1-10 (P2), §11.4-2 (P5, P7), §11.5-4 (004 S3, S5–S7),
+  §11.8-4 (P8) and §11.8-5 (P7). Server finding S4 (account deletion) is fixed since 2026-12-04, and
+  §11.2-5 passes since 2026-12-05.
 - The `accepted` rows still need the project owner's confirmation, who also signs off.
 
 Statuses: `passing`, `fixed`, `blocked`, `accepted`. A `blocked` row names what it waits on: a
@@ -37,7 +36,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.2-2 | A hidden button is not security: unlisted actions are refused (AC-007) | passing | Staging 2026-11-29: `payment_isolation_staging_test.dart::an action the server did not list is refused` | | high |
 | §11.2-3 | RLS keeps every guest’s records private | passing | Staging 2026-11-29: the profile, booking, payment, review, favorite, notification and support case reads and writes in the isolation cases below showed and changed nothing of another guest | | high |
 | §11.2-4 | Repeated payment taps open one session (AC-023) | passing | `test/features/booking/presentation/payment_attempt_cubit_test.dart` (double tap). Staging 2026-11-29, after the S6 fix: `payment_isolation_staging_test.dart::five taps with one attempt key open one payment session` | | high |
-| §11.2-5 | An incomplete account is refused every account action (FR-005) | blocked | Staging 2026-11-29, probe in a rolled-back statement: quote, booking, favorite, review, support case and profile update were all refused. The codes are not `PROFILE_INCOMPLETE` (S1) and account deletion cannot be requested (S4). `incomplete_account_staging_test.dart` itself not run: no incomplete account is seeded | 005 A7, 006 U5, P4 | high |
+| §11.2-5 | An incomplete account is refused every account action (FR-005) | passing | Staging 2026-12-05, guest C (`incomplete`, seeded by `onair-backend` `scripts/seed-pilot-isolation.mjs`): `incomplete_account_staging_test.dart` passed 8 of 8: quote, booking, favorite, review, support case and profile update are refused, while account deletion can be requested and sign-out works. The refusal code is still `ACCOUNT_SUSPENDED` on some calls (S1, low) | | high |
 | §11.2-6 | Only the publishable / anon key ships | passing | `test/core/env/env_config_production_guard_test.dart`; `tool/scan_build_for_secrets.py` on the production bundle, manual 2026-11-29 | | high |
 | §11.2-7 | The built app is scanned for forbidden keys | blocked | APK: `staging-build.yml` runs the scan. AAB / IPA support added (`tool/tests/test_scan_store_artifacts.py`). `production-release.yml` scans both before the store upload (gate order pinned by `tool/tests/test_production_release_workflow.py`, 2026-11-30); it has not run yet. Local builds 2026-12-01 (staging release APK, production-flavor AAB with Staging values) pass the scan | T039, P7 | medium |
 
@@ -65,7 +64,7 @@ command run on that date. Accepted rows still need the project owner's confirmat
 | §11.5-1 | `shared_preferences` holds no personal data | passing | Manual 2026-11-29: the app writes only language, theme, last search, the push-asked flag and the crash report switch; `supabase_flutter` keeps its short-lived PKCE verifier there | | medium |
 | §11.5-2 | The bookings cache holds display data only and is deleted on sign-out | passing | `BookingsCache.saveDetails` writes `toCacheJson` (no arrival instructions), manual 2026-11-29; `sign_out_purge_test.dart` | | medium |
 | §11.5-3 | No personal data or token in release logs | fixed (F1) | `test/bootstrap_crash_wiring_test.dart::a release log never carries the raw error message`, `test/core/logging/app_logger_test.dart` | | high |
-| §11.5-4 | A release log capture over the real journeys is clean | blocked | T023, 2026-11-29: staging release builds on the Infinix Note 50s, app-process capture 15:10–18:42 over sign-in, booking, payment, support (image upload and view), account and sign-out (Staging auth log: password grant and logout). The test account email, phone, password and both account names: 0 hits; no other email or Egyptian phone, JWT, token field, file URL, signed query or Flutter error. Stay actions not walked: 7 of their 9 functions are not on Staging (cancellation, cash, damage claim, replacement offer) and check-in/out was not exercised | 004 S3, S5–S7 | high |
+| §11.5-4 | A release log capture over the real journeys is clean | blocked | T023, 2026-11-29: staging release builds on the Infinix Note 50s, app-process capture 15:10–18:42 over sign-in, booking, payment, support (image upload and view), account and sign-out (Staging auth log: password grant and logout). The test account email, phone, password and both account names: 0 hits; no other email or Egyptian phone, JWT, token field, file URL, signed query or Flutter error. Stay actions not walked: the functions reached Staging on 2026-12-02 and their response shapes were checked against the app models on 2026-12-05 (GA-16), but cancellation, cash, damage claim, replacement offer and check-in/out were not driven through the app with the log capture | 004 S3, S5–S7 | high |
 | §11.5-5 | Crash reports carry no personal data | passing | `test/core/logging/crashlytics_crash_reporter_test.dart`; `test/core/errors/error_mapper_reporting_test.dart` (unexpected errors carry a code and a reference only); opt-out: `crash_reports_row_test.dart`, `bootstrap_crash_wiring_test.dart`; device and console run T038 below (redaction and opt-out) | | high |
 | §11.5-6 | Code-entry screens are hidden from recent apps | accepted | Limited to the screens already protected (spec 008 Assumptions). Approver: spec decision, owner confirmation pending | | low |
 | §11.5-7 | No code is copied to the clipboard automatically | passing | Manual 2026-11-29: the clipboard writers are the booking code, receipt number and support phone | | low |
@@ -168,7 +167,7 @@ S5 was fixed afterwards.
 | S1 | low | An incomplete account is refused by `guest_quote_booking`, `guest_start_booking`, `common_create_support_case` and `common_update_profile` with `ACCOUNT_SUSPENDED`, not `PROFILE_INCOMPLETE`. Confirmed on Staging 2026-11-29; `guest_submit_review` answers `PROFILE_INCOMPLETE` since #47 | 005 A7 |
 | S2 | medium | `guest_submit_review` did not check that the profile is active. Fixed in `onair-backend` PR #48 (`4416ee5`), on Staging 2026-11-29 | P1 (Production) |
 | S3 | high | The app’s review call did not match the server (signature, answer, action name, refusal codes), so a guest could not submit a review. Fixed in `onair-backend` PR #48 (`4416ee5`) and app commit `cfa0e4a`; on Staging 2026-11-29 | P1 (Production) |
-| S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29 | 006 U5 |
+| S4 | high | `common_request_account_deletion` and `common_confirm_account_deletion` are not in the migrations, so in-app account deletion (a store requirement) cannot work. Confirmed absent on the Staging database on 2026-11-29. Fixed: migration `20261202190000_account_deletion.sql`; account deletion passed end to end on Staging 2026-12-04 (GA-04, after BE-20 fixed the email code answer) | 006 U5 (done) |
 | S5 | high | Support attachments could not be uploaded or viewed: only verification documents were implemented (found during the T023 device run). Fixed in `onair-backend` PR #42 (`ae94ee9`); migration and Worker (`6de66ca1`) on Staging 2026-11-29, image upload confirmed on the Infinix Note 50s | P1, P2 (Production) |
 | S6 | high | Retrying a payment while its link was still valid answered without `amount_minor` and `currency`, which the app and the contract require. Found by the isolation run; fixed in `onair-backend` PR #45 (`d358c44`), Worker `3fab0ba3` on Staging 2026-11-29, suite rerun passed | P2 (Production) |
 | S7 | low | Staging’s `common_update_profile` needs the name and the language together; the app sends one (006 U7), so changing the name and syncing the language fail. Found 2026-12-01 on the capture walk | 006 U7 |
@@ -192,7 +191,7 @@ S5 was fixed afterwards.
 | notification | foreign_id | no_state_change | 2026-11-29 Staging: pass | `review_favorite_notification_isolation_staging_test.dart::A cannot read or mark B’s notifications` |
 | support_case | foreign_id | refused_no_data | 2026-11-29 Staging: pass | `support_isolation_staging_test.dart::A cannot read B’s case by id or in a list` |
 | support_case | foreign_id (reply) | no_state_change | 2026-11-29 Staging: pass | `support_isolation_staging_test.dart::A cannot reply to B’s case` |
-| profile | incomplete_account_action | no_state_change | 2026-11-29 Staging probe: refused; codes differ (S1, S4) | `incomplete_account_staging_test.dart` |
+| profile | incomplete_account_action | no_state_change | 2026-12-05 Staging: pass, 8 of 8 (codes differ, S1) | `incomplete_account_staging_test.dart` |
 | payment | forged_status_link | no_state_change | mock | `payment_return_screen_test.dart::the link cannot turn a failed payment into a success` |
 | booking | malformed_id | rejected_before_request | mock | `link_parser_test.dart::a malformed id opens the not-available screen` |
 
@@ -218,7 +217,7 @@ tool tests and the disclosure check all passed.
 
 | § | Done on 2026-12-01 | Not run, and why |
 |---|---|---|
-| 1 Security | Flutter tests. Obfuscated staging release build: secret scan passed. Sign-out seen on the wire (device unregistered, then logout) | Staging isolation suites: the git-ignored test accounts file is not on this machine; last run 2026-11-29, 12 cases passed. Incomplete-account suite: P4. Release log capture: last run 2026-11-29 |
+| 1 Security | Flutter tests. Obfuscated staging release build: secret scan passed. Sign-out seen on the wire (device unregistered, then logout) | Staging isolation suites: all six suites passed on 2026-12-05 (23 tests: profile 1, payment 4, review/favorite/notification 3, incomplete account 8, booking 1, support 3), run on the Dart VM against Staging with the git-ignored test accounts file (`flutter test` on a temporary copy under `test/`; no phone needed). Release log capture: last run 2026-11-29 |
 | 2 Crash monitoring | Nothing new | Staging run stands (2026-11-30). Production run and the workflow dry run: T038, T039 (P1, P2, P7) |
 | 3 Accessibility | Automated guideline tests (`test/a11y`: 30 passed, and the rest in the full suite) | TalkBack walk stands (2026-11-30). VoiceOver: T044, T047 (iPhone) |
 | 4 Performance | Nothing new | The 2026-12-01 measurements stand ([g6-results.md](../perf/g6-results.md)); later changes are two signed-in guards, a dropped stale reply and one hint text |
@@ -229,8 +228,8 @@ tool tests and the disclosure check all passed.
 
 | SC | Result | Evidence, or what blocks it |
 |---|---|---|
-| SC-001 every §11 row recorded and signed off, no open `high` | **Not met** | Every row has a status and evidence. S4 is open and `high`; six `high` rows blocked; not signed off |
-| SC-002 isolation cases refused on Staging | Met | [Isolation cases](#isolation-cases), 2026-11-29; forged and malformed links are refused in the app before any request. The extra incomplete-account suite waits on P4 |
+| SC-001 every §11 row recorded and signed off, no open `high` | **Not met** | Every row has a status and evidence. S4 is fixed (2026-12-04); five `high` rows blocked; not signed off |
+| SC-002 isolation cases refused on Staging | Met | [Isolation cases](#isolation-cases), rerun in full on 2026-12-05 (23 tests, including the incomplete-account suite); forged and malformed links are refused in the app before any request |
 | SC-003 no secret in the artifact, no personal data in logs or crash reports | **Partly** | Local builds clean (2026-12-01); log capture clean for the walked journeys (2026-11-29), stay actions not walked (004 server); crash reports clean (T038). No CI release artifact yet (T039, P7) |
 | SC-004 test crashes readable within 15 minutes on the pilot build | **Not met** | Staging: both arrived readable, arrival time not measured. Pilot build: P1, P2, P7 (T038) |
 | SC-005 screen reader completes the journey on Android and iOS | **Not met** | TalkBack walked by script, nobody listened ([g6-accessibility.md](../qa/g6-accessibility.md)); VoiceOver not run (T044, T047) |

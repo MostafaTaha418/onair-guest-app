@@ -7,6 +7,7 @@ import 'package:on_air/core/api/generated/models/entity_type.dart';
 import 'package:on_air/core/api/generated/models/mime_type.dart';
 import 'package:on_air/core/api/generated/models/v1_uploads_sign_request_body.dart';
 import 'package:on_air/core/errors/api_error.dart';
+import 'package:on_air/core/errors/error_mapper.dart';
 import 'package:on_air/core/files/image_sanitizer.dart';
 import 'package:on_air/core/files/private_file_store.dart';
 import 'package:uuid/uuid.dart';
@@ -56,8 +57,14 @@ final class GeneratedUploadSigner implements UploadSigner {
         sizeBytes: request.sizeBytes,
       ),
     );
+    // A support draft always gets an attachment id; the contract only makes it
+    // optional because other entity types are signed with a storage key.
+    final attachmentId = response.attachmentId;
+    if (attachmentId == null) {
+      throw AppFailure(ErrorMapper.fromCode('INTERNAL'));
+    }
     return UploadSignResponse(
-      attachmentId: response.attachmentId,
+      attachmentId: attachmentId,
       uploadUrl: Uri.parse(response.uploadUrl),
     );
   }

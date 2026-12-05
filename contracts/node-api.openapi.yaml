@@ -89,6 +89,33 @@ paths:
           $ref: '#/components/responses/Error'
         '429':
           $ref: '#/components/responses/Error'
+  /v1/account/password:
+    post:
+      operationId: changePassword
+      summary: Change the password of an email account (006 U8)
+      description: |
+        Verifies the current password, sets the new one, ends every other session of the
+        account and notifies it (account.password_changed). After 5 wrong current passwords in
+        15 minutes the answer is 429 with details.retry_at. Request bodies are never logged.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [current_password, new_password]
+              properties:
+                current_password: { type: string, minLength: 1, maxLength: 128 }
+                new_password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '204': { description: Password changed; other sessions ended }
+        '400': { $ref: '#/components/responses/Error' }   # PASSWORD_WEAK, VALIDATION_FAILED
+        '401': { $ref: '#/components/responses/Error' }   # UNAUTHENTICATED, PASSWORD_INCORRECT
+        '403': { $ref: '#/components/responses/Error' }   # ACTION_NOT_ALLOWED (no password), ACCOUNT_SUSPENDED
+        '429': { $ref: '#/components/responses/Error' }   # RATE_LIMITED (details.retry_at)
   /v1/guest/bookings/start-payment:
     post:
       operationId: startBookingPayment
@@ -170,11 +197,34 @@ paths:
   /v1/uploads/sign:
     post:
       operationId: signUpload
-      summary: Get a short-lived signed PUT URL for a private attachment
+      summary: Get a short-lived PUT URL for a private file
       description: |
-        Checks permission with `common_authorize_upload` (guest: own support case, own case
-        message, damage claim on own booking). Limits on type and size come from
-        `platform_settings.upload_limits`. Images should have EXIF removed by the app first.
+        Checks permission with `common_authorize_upload`. Implemented for
+        `verification_document` (entity_id = workspace_id, needs `workspace.manage`) and
+        `support_draft` (entity_id = the app's draft id, active account) and
+        `property_media` (entity_id = property_id, needs `properties.manage`, an archived
+        property is ACTION_NOT_ALLOWED; jpeg, png or webp); the other
+        entity types return VALIDATION_FAILED until they are built.
+        Limits on type and size come from `app_config.upload_limits`
+        (image_mb 10, pdf_mb 15). Images should have EXIF removed by the app first.
+
+        Upload: `PUT upload_url` with the returned `headers` and the raw file as the body.
+        The link is valid for 15 minutes.
+
+        - verification_document: pass `storage_key` to `partner_add_verification_document`;
+          the link stops working once the key is attached to a document.
+        - property_media: after the PUT the service stores the original privately and makes
+          the 320 / 720 / 1440 wide WebP sizes (never enlarged); pass `storage_key` to
+          `partner_add_property_media(p_property_id, p_storage_key, p_idempotency_key)`,
+          which returns the photo with its `variants` and `blurhash` (null for now).
+          An unreadable photo is VALIDATION_FAILED; missing storage or Images binding is
+          STORAGE_NOT_CONFIGURED (503).
+        - support_draft: pass `attachment_id` in `p_attachment_ids` of
+          `common_create_support_case` / `common_reply_support_case` with the same draft id.
+          The link stops working once the file is stored. At most `max_files` (5) stored
+          files per draft; a draft never sent is deleted after 24 hours. A rejected file is
+          `ATTACHMENT_REJECTED` with `details.reason` = too_large, type_not_allowed or
+          too_many; an incomplete account is `PROFILE_INCOMPLETE`.
       parameters:
         - $ref: '#/components/parameters/RequestId'
       requestBody:
@@ -188,12 +238,13 @@ paths:
               properties:
                 entity_type:
                   type: string
-                  enum: [support_case, case_message, damage_claim, support_draft]
+                  enum: [verification_document, support_draft, property_media, support_case, case_message, damage_claim]
                 entity_id:
                   type: string
                   format: uuid
                 mime_type:
                   type: string
+                  description: verification_document accepts image/jpeg, image/png, application/pdf; support_draft also image/webp; property_media accepts the three images.
                   enum: [image/jpeg, image/png, image/webp, application/pdf]
                 size_bytes:
                   type: integer
@@ -205,17 +256,26 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [attachment_id, upload_url, expires_at]
+                required: [upload_url, storage_key, expires_at, headers]
                 properties:
-                  attachment_id:
-                    type: string
-                    format: uuid
                   upload_url:
                     type: string
                     format: uri
+                  storage_key:
+                    type: string
+                    description: Pass to partner_add_verification_document after the PUT succeeds.
+                  attachment_id:
+                    type: string
+                    format: uuid
+                    description: support_draft only. Pass in p_attachment_ids after the PUT succeeds.
                   expires_at:
                     type: string
                     format: date-time
+                  headers:
+                    type: object
+                    description: Headers the PUT must send (content-type).
+                    additionalProperties:
+                      type: string
         '400':
           $ref: '#/components/responses/Error'
         '401':
@@ -226,6 +286,12 @@ paths:
     get:
       operationId: getFileUrl
       summary: Get a short-lived signed GET URL for a private attachment the caller may read
+      description: |
+        `common_authorize_download('attachment', id)`: an unsent draft is readable by its
+        uploader only; a support message file by the case opener (participant messages)
+        and `support.handle`; damage claim evidence by the booking guest, `damage.manage`
+        and `support.handle`. Anything else, including a file that never arrived, is
+        NOT_FOUND. The link is valid for 5 minutes and every issued link is audited.
       parameters:
         - $ref: '#/components/parameters/RequestId'
         - name: attachmentId
@@ -252,41 +318,6 @@ paths:
         '401':
           $ref: '#/components/responses/Error'
         '404':
-          $ref: '#/components/responses/Error'
-  /v1/account/password:
-    post:
-      operationId: changePassword
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/RequestId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [current_password, new_password]
-              properties:
-                current_password:
-                  type: string
-                  minLength: 1
-                  maxLength: 128
-                new_password:
-                  type: string
-                  minLength: 8
-                  maxLength: 128
-      responses:
-        '204':
-          description: Password changed; other sessions ended
-        '400':
-          $ref: '#/components/responses/Error'
-        '401':
-          $ref: '#/components/responses/Error'
-        '403':
-          $ref: '#/components/responses/Error'
-        '429':
           $ref: '#/components/responses/Error'
 components:
   securitySchemes:
@@ -329,7 +360,7 @@ components:
         channel:
           type: string
           enum: [email, whatsapp]
-          description: Where the code went (S005 A8).
+          description: Where the code went.
         masked_target:
           type: string
           description: >-

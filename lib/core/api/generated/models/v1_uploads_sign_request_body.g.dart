@@ -25,10 +25,12 @@ Map<String, dynamic> _$V1UploadsSignRequestBodyToJson(
 };
 
 const _$EntityTypeEnumMap = {
+  EntityType.verificationDocument: 'verification_document',
+  EntityType.supportDraft: 'support_draft',
+  EntityType.propertyMedia: 'property_media',
   EntityType.supportCase: 'support_case',
   EntityType.caseMessage: 'case_message',
   EntityType.damageClaim: 'damage_claim',
-  EntityType.supportDraft: 'support_draft',
   EntityType.$unknown: r'$unknown',
 };
 

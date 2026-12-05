@@ -12,7 +12,7 @@ part 'otp_sent.g.dart';
 @Freezed()
 abstract class OtpSent with _$OtpSent {
   const factory OtpSent({
-    /// Where the code went (S005 A8).
+    /// Where the code went.
     required OtpSentChannel channel,
 
     /// Masked destination: the email for `email`, the phone for `whatsapp` (e.g. "+20 10•• ••• 678").

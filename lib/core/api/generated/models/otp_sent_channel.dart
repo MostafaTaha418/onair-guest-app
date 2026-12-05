@@ -4,7 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-/// Where the code went (S005 A8).
+/// Where the code went.
 @JsonEnum()
 enum OtpSentChannel {
   @JsonValue('email')

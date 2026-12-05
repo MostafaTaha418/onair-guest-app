@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PostV1UploadsSignResponse {
 
-@JsonKey(name: 'attachment_id') String get attachmentId;@JsonKey(name: 'upload_url') String get uploadUrl;@JsonKey(name: 'expires_at') DateTime get expiresAt;
+@JsonKey(name: 'upload_url') String get uploadUrl;/// Pass to partner_add_verification_document after the PUT succeeds.
+@JsonKey(name: 'storage_key') String get storageKey;@JsonKey(name: 'expires_at') DateTime get expiresAt;/// Headers the PUT must send (content-type).
+ Map<String, String> get headers;/// support_draft only. Pass in p_attachment_ids after the PUT succeeds.
+@JsonKey(name: 'attachment_id') String? get attachmentId;
 /// Create a copy of PostV1UploadsSignResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +31,16 @@ $PostV1UploadsSignResponseCopyWith<PostV1UploadsSignResponse> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostV1UploadsSignResponse&&(identical(other.attachmentId, attachmentId) || other.attachmentId == attachmentId)&&(identical(other.uploadUrl, uploadUrl) || other.uploadUrl == uploadUrl)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostV1UploadsSignResponse&&(identical(other.uploadUrl, uploadUrl) || other.uploadUrl == uploadUrl)&&(identical(other.storageKey, storageKey) || other.storageKey == storageKey)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&const DeepCollectionEquality().equals(other.headers, headers)&&(identical(other.attachmentId, attachmentId) || other.attachmentId == attachmentId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,attachmentId,uploadUrl,expiresAt);
+int get hashCode => Object.hash(runtimeType,uploadUrl,storageKey,expiresAt,const DeepCollectionEquality().hash(headers),attachmentId);
 
 @override
 String toString() {
-  return 'PostV1UploadsSignResponse(attachmentId: $attachmentId, uploadUrl: $uploadUrl, expiresAt: $expiresAt)';
+  return 'PostV1UploadsSignResponse(uploadUrl: $uploadUrl, storageKey: $storageKey, expiresAt: $expiresAt, headers: $headers, attachmentId: $attachmentId)';
 }
 
 
@@ -48,7 +51,7 @@ abstract mixin class $PostV1UploadsSignResponseCopyWith<$Res>  {
   factory $PostV1UploadsSignResponseCopyWith(PostV1UploadsSignResponse value, $Res Function(PostV1UploadsSignResponse) _then) = _$PostV1UploadsSignResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'attachment_id') String attachmentId,@JsonKey(name: 'upload_url') String uploadUrl,@JsonKey(name: 'expires_at') DateTime expiresAt
+@JsonKey(name: 'upload_url') String uploadUrl,@JsonKey(name: 'storage_key') String storageKey,@JsonKey(name: 'expires_at') DateTime expiresAt, Map<String, String> headers,@JsonKey(name: 'attachment_id') String? attachmentId
 });
 
 
@@ -65,12 +68,14 @@ class _$PostV1UploadsSignResponseCopyWithImpl<$Res>
 
 /// Create a copy of PostV1UploadsSignResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? attachmentId = null,Object? uploadUrl = null,Object? expiresAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uploadUrl = null,Object? storageKey = null,Object? expiresAt = null,Object? headers = null,Object? attachmentId = freezed,}) {
   return _then(_self.copyWith(
-attachmentId: null == attachmentId ? _self.attachmentId : attachmentId // ignore: cast_nullable_to_non_nullable
-as String,uploadUrl: null == uploadUrl ? _self.uploadUrl : uploadUrl // ignore: cast_nullable_to_non_nullable
+uploadUrl: null == uploadUrl ? _self.uploadUrl : uploadUrl // ignore: cast_nullable_to_non_nullable
+as String,storageKey: null == storageKey ? _self.storageKey : storageKey // ignore: cast_nullable_to_non_nullable
 as String,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,attachmentId: freezed == attachmentId ? _self.attachmentId : attachmentId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -155,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'attachment_id')  String attachmentId, @JsonKey(name: 'upload_url')  String uploadUrl, @JsonKey(name: 'expires_at')  DateTime expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'upload_url')  String uploadUrl, @JsonKey(name: 'storage_key')  String storageKey, @JsonKey(name: 'expires_at')  DateTime expiresAt,  Map<String, String> headers, @JsonKey(name: 'attachment_id')  String? attachmentId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PostV1UploadsSignResponse() when $default != null:
-return $default(_that.attachmentId,_that.uploadUrl,_that.expiresAt);case _:
+return $default(_that.uploadUrl,_that.storageKey,_that.expiresAt,_that.headers,_that.attachmentId);case _:
   return orElse();
 
 }
@@ -176,10 +181,10 @@ return $default(_that.attachmentId,_that.uploadUrl,_that.expiresAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'attachment_id')  String attachmentId, @JsonKey(name: 'upload_url')  String uploadUrl, @JsonKey(name: 'expires_at')  DateTime expiresAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'upload_url')  String uploadUrl, @JsonKey(name: 'storage_key')  String storageKey, @JsonKey(name: 'expires_at')  DateTime expiresAt,  Map<String, String> headers, @JsonKey(name: 'attachment_id')  String? attachmentId)  $default,) {final _that = this;
 switch (_that) {
 case _PostV1UploadsSignResponse():
-return $default(_that.attachmentId,_that.uploadUrl,_that.expiresAt);case _:
+return $default(_that.uploadUrl,_that.storageKey,_that.expiresAt,_that.headers,_that.attachmentId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +201,10 @@ return $default(_that.attachmentId,_that.uploadUrl,_that.expiresAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'attachment_id')  String attachmentId, @JsonKey(name: 'upload_url')  String uploadUrl, @JsonKey(name: 'expires_at')  DateTime expiresAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'upload_url')  String uploadUrl, @JsonKey(name: 'storage_key')  String storageKey, @JsonKey(name: 'expires_at')  DateTime expiresAt,  Map<String, String> headers, @JsonKey(name: 'attachment_id')  String? attachmentId)?  $default,) {final _that = this;
 switch (_that) {
 case _PostV1UploadsSignResponse() when $default != null:
-return $default(_that.attachmentId,_that.uploadUrl,_that.expiresAt);case _:
+return $default(_that.uploadUrl,_that.storageKey,_that.expiresAt,_that.headers,_that.attachmentId);case _:
   return null;
 
 }
@@ -211,12 +216,24 @@ return $default(_that.attachmentId,_that.uploadUrl,_that.expiresAt);case _:
 @JsonSerializable()
 
 class _PostV1UploadsSignResponse implements PostV1UploadsSignResponse {
-  const _PostV1UploadsSignResponse({@JsonKey(name: 'attachment_id') required this.attachmentId, @JsonKey(name: 'upload_url') required this.uploadUrl, @JsonKey(name: 'expires_at') required this.expiresAt});
+  const _PostV1UploadsSignResponse({@JsonKey(name: 'upload_url') required this.uploadUrl, @JsonKey(name: 'storage_key') required this.storageKey, @JsonKey(name: 'expires_at') required this.expiresAt, required final  Map<String, String> headers, @JsonKey(name: 'attachment_id') this.attachmentId}): _headers = headers;
   factory _PostV1UploadsSignResponse.fromJson(Map<String, dynamic> json) => _$PostV1UploadsSignResponseFromJson(json);
 
-@override@JsonKey(name: 'attachment_id') final  String attachmentId;
 @override@JsonKey(name: 'upload_url') final  String uploadUrl;
+/// Pass to partner_add_verification_document after the PUT succeeds.
+@override@JsonKey(name: 'storage_key') final  String storageKey;
 @override@JsonKey(name: 'expires_at') final  DateTime expiresAt;
+/// Headers the PUT must send (content-type).
+ final  Map<String, String> _headers;
+/// Headers the PUT must send (content-type).
+@override Map<String, String> get headers {
+  if (_headers is EqualUnmodifiableMapView) return _headers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_headers);
+}
+
+/// support_draft only. Pass in p_attachment_ids after the PUT succeeds.
+@override@JsonKey(name: 'attachment_id') final  String? attachmentId;
 
 /// Create a copy of PostV1UploadsSignResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +248,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostV1UploadsSignResponse&&(identical(other.attachmentId, attachmentId) || other.attachmentId == attachmentId)&&(identical(other.uploadUrl, uploadUrl) || other.uploadUrl == uploadUrl)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostV1UploadsSignResponse&&(identical(other.uploadUrl, uploadUrl) || other.uploadUrl == uploadUrl)&&(identical(other.storageKey, storageKey) || other.storageKey == storageKey)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&const DeepCollectionEquality().equals(other._headers, _headers)&&(identical(other.attachmentId, attachmentId) || other.attachmentId == attachmentId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,attachmentId,uploadUrl,expiresAt);
+int get hashCode => Object.hash(runtimeType,uploadUrl,storageKey,expiresAt,const DeepCollectionEquality().hash(_headers),attachmentId);
 
 @override
 String toString() {
-  return 'PostV1UploadsSignResponse(attachmentId: $attachmentId, uploadUrl: $uploadUrl, expiresAt: $expiresAt)';
+  return 'PostV1UploadsSignResponse(uploadUrl: $uploadUrl, storageKey: $storageKey, expiresAt: $expiresAt, headers: $headers, attachmentId: $attachmentId)';
 }
 
 
@@ -251,7 +268,7 @@ abstract mixin class _$PostV1UploadsSignResponseCopyWith<$Res> implements $PostV
   factory _$PostV1UploadsSignResponseCopyWith(_PostV1UploadsSignResponse value, $Res Function(_PostV1UploadsSignResponse) _then) = __$PostV1UploadsSignResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'attachment_id') String attachmentId,@JsonKey(name: 'upload_url') String uploadUrl,@JsonKey(name: 'expires_at') DateTime expiresAt
+@JsonKey(name: 'upload_url') String uploadUrl,@JsonKey(name: 'storage_key') String storageKey,@JsonKey(name: 'expires_at') DateTime expiresAt, Map<String, String> headers,@JsonKey(name: 'attachment_id') String? attachmentId
 });
 
 
@@ -268,12 +285,14 @@ class __$PostV1UploadsSignResponseCopyWithImpl<$Res>
 
 /// Create a copy of PostV1UploadsSignResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? attachmentId = null,Object? uploadUrl = null,Object? expiresAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uploadUrl = null,Object? storageKey = null,Object? expiresAt = null,Object? headers = null,Object? attachmentId = freezed,}) {
   return _then(_PostV1UploadsSignResponse(
-attachmentId: null == attachmentId ? _self.attachmentId : attachmentId // ignore: cast_nullable_to_non_nullable
-as String,uploadUrl: null == uploadUrl ? _self.uploadUrl : uploadUrl // ignore: cast_nullable_to_non_nullable
+uploadUrl: null == uploadUrl ? _self.uploadUrl : uploadUrl // ignore: cast_nullable_to_non_nullable
+as String,storageKey: null == storageKey ? _self.storageKey : storageKey // ignore: cast_nullable_to_non_nullable
 as String,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,attachmentId: freezed == attachmentId ? _self.attachmentId : attachmentId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

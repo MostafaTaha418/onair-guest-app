@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$V1UploadsSignRequestBody {
 
-@JsonKey(name: 'entity_type') EntityType get entityType;@JsonKey(name: 'entity_id') String get entityId;@JsonKey(name: 'mime_type') MimeType get mimeType;@JsonKey(name: 'size_bytes') int get sizeBytes;
+@JsonKey(name: 'entity_type') EntityType get entityType;@JsonKey(name: 'entity_id') String get entityId;/// verification_document accepts image/jpeg, image/png, application/pdf; support_draft also image/webp; property_media accepts the three images.
+@JsonKey(name: 'mime_type') MimeType get mimeType;@JsonKey(name: 'size_bytes') int get sizeBytes;
 /// Create a copy of V1UploadsSignRequestBody
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -217,6 +218,7 @@ class _V1UploadsSignRequestBody implements V1UploadsSignRequestBody {
 
 @override@JsonKey(name: 'entity_type') final  EntityType entityType;
 @override@JsonKey(name: 'entity_id') final  String entityId;
+/// verification_document accepts image/jpeg, image/png, application/pdf; support_draft also image/webp; property_media accepts the three images.
 @override@JsonKey(name: 'mime_type') final  MimeType mimeType;
 @override@JsonKey(name: 'size_bytes') final  int sizeBytes;
 

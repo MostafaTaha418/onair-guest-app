@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OtpSent {
 
-/// Where the code went (S005 A8).
+/// Where the code went.
  OtpSentChannel get channel;/// Masked destination: the email for `email`, the phone for `whatsapp` (e.g. "+20 10•• ••• 678").
 @JsonKey(name: 'masked_target') String get maskedTarget;@JsonKey(name: 'expires_at') DateTime get expiresAt;@JsonKey(name: 'server_time') DateTime get serverTime;@JsonKey(name: 'next_send_at') DateTime? get nextSendAt;@JsonKey(name: 'blocked_until') DateTime? get blockedUntil;/// Masked email, e.g. "a***@gmail.com"
 @JsonKey(name: 'sent_to_masked') String? get sentToMasked;@JsonKey(name: 'retry_after_seconds') int? get retryAfterSeconds;
@@ -222,7 +222,7 @@ class _OtpSent implements OtpSent {
   const _OtpSent({required this.channel, @JsonKey(name: 'masked_target') required this.maskedTarget, @JsonKey(name: 'expires_at') required this.expiresAt, @JsonKey(name: 'server_time') required this.serverTime, @JsonKey(name: 'next_send_at') this.nextSendAt, @JsonKey(name: 'blocked_until') this.blockedUntil, @JsonKey(name: 'sent_to_masked') this.sentToMasked, @JsonKey(name: 'retry_after_seconds') this.retryAfterSeconds});
   factory _OtpSent.fromJson(Map<String, dynamic> json) => _$OtpSentFromJson(json);
 
-/// Where the code went (S005 A8).
+/// Where the code went.
 @override final  OtpSentChannel channel;
 /// Masked destination: the email for `email`, the phone for `whatsapp` (e.g. "+20 10•• ••• 678").
 @override@JsonKey(name: 'masked_target') final  String maskedTarget;

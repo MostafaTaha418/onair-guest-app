@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+/// verification_document accepts image/jpeg, image/png, application/pdf; support_draft also image/webp; property_media accepts the three images.
 @JsonEnum()
 enum MimeType {
   /// Incorrect name has been replaced. Original name: `image/jpeg`.
