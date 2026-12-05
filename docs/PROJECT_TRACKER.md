@@ -117,7 +117,7 @@
 
 ### اختبارات العزل والأمان (Spec 008 / US1)
 
-- [ ] **GA-08 — تشغيل اختبارات العزل على Staging** `[أنا]` 🔴
+- [x] **GA-08 — تشغيل اختبارات العزل على Staging** `[أنا]` 🔴 · نجح 2026-12-05: الاختبارات الستة كلها خضراء (1+4+3+8+1+3) على Staging الحقيقي، من غير موبايل: نسخة مؤقتة من الملفات في `test/` بـ`TestWidgetsFlutterBinding` و`HttpOverrides.global = null` (عشان الاتصال الحقيقي)، وتتشغّل بـ`flutter test` على الـ VM بملفي `env/staging.json` و`env/staging-test-accounts.json`، وتتمسح بعد التشغيل. ملحوظة: الاختبار الأخير في `incomplete_account` بيطلب حذف حساب C (متوقع).
   - الاختبارات: `payment_isolation_staging_test`، `review_favorite_notification_isolation_staging_test`، `incomplete_account_staging_test`، `booking_isolation_test`، `isolation_test`، `support_isolation_staging_test` (T011–T013، T026).
   - الجاهز: حسابات A/B/C، و`env/staging-test-accounts.json` فيه `SEED_PROPERTY_DEPOSIT_ID`.
   - العقبة: `flutter test` على الموبايل بيمسح التطبيق (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`)، وWindows مفيهوش Visual Studio 2019. الحل: `flutter drive` بنسخة مبنية ومعاد توقيعها مع نسخة احتياطية لبيانات التطبيق واسترجاعها.
@@ -131,8 +131,9 @@
 - [ ] **GA-13 — T118** (spec 001).
 - [ ] **GA-14 — بنود spec 008:** T038 · T039 · T044 · T047 · T060 · T061 · T064 · T066 · T072.
 - [ ] **GA-15 — تحديث `tasks.md` لكل spec و`docs/security/g6-review.md`** `[أنا]` 🟡 · بنتايج التشغيل والتاريخ (الصفوف تفضل `blocked` لحد ما تنجح على Staging).
-- [ ] **GA-16 — مراجعة شكل الـ responses للدوال الجديدة** `[أنا]` 🟡 · تأكدنا من أسماء الدوال والـ parameters (كلها مطابقة)، لكن شكل الـ JSON الراجع (preview الإلغاء، التلف، العرض البديل، `pending_cash`) ما اتراجعش على Staging.
+- [x] **GA-16 — مراجعة شكل الـ responses للدوال الجديدة** `[أنا]` · تمت كاملة 2026-12-05 (التفاصيل تحت). · تأكدنا من أسماء الدوال والـ parameters (كلها مطابقة)، لكن شكل الـ JSON الراجع (preview الإلغاء، التلف، العرض البديل، `pending_cash`) ما اتراجعش على Staging.
   - يتعمل بعد GA-08 بحسابات A/B.
+  - **نتيجة 2026-12-05 (جزئي):** اتراجع على Staging بحسابي A/B (25 حجز، كلها اتحلّلت بالنماذج الحقيقية بدون خطأ): `guest_list_bookings` (التابات الأربعة)، `guest_get_booking`، `guest_preview_cancellation` (`refund_minor`/`non_refundable_minor`/`policy_case`/`preview_token`/`valid_until`/`free_cancellation_until` مطابقة)، وكائنَي `refund` و`cancellation`. الباقي **ما اتراجعش لأن بيانات الـ seed مفيهاش حالة تنفعه**: `pending_cash`، و`damage_claims` وشكل `guest_get_damage_claim`، و`replacement_offer`. اتحلّ في نفس اليوم: `onair-backend/scripts/seed-stay-states.mjs` (تشغّل على Staging مرتين، idempotent) أضاف تحدّي OTP للكاش المعلّق وحجز مطالبة تلف وعرض بديل لمستأجر B، واتراجعت الأشكال التلاتة بنماذج التطبيق الحقيقية من غير أخطاء: `pending_cash` (8 حقول)، و`damage_claims` مع `guest_get_damage_claim`، و`replacement_offer` بالعقار المعروض. ملحوظة: حجز الكاش بقى `abandoned` على Staging فمش بيظهر في القوائم، لكن `guest_get_booking` بالـ id بيرجّعه. سكربت الـ seed لسه مش متعمل له كومت في الباك اند.
 
 ---
 
