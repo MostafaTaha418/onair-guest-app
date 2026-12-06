@@ -17,13 +17,6 @@
 
 ---
 
-## 1) 🔴 دلوقتي — تنظيف وإقفال تجارب 2026-12-02
-
-- [ ] **NOW-07 — ملف حسابات الاختبار على جهازك** `[إنت]` ⚪
-  - `env/staging-test-accounts.json` (git-ignored) فيه إيميلات وكلمة سر حسابات A/B/C. متتحطش في Git ولا تتبعت. لو الجهاز اتغيّر، بيتعمل تاني.
-
----
-
 ## 2) 🔴 واتساب (Meta) — إرسال كود التأكيد الحقيقي
 
 **الوضع:** Staging شغّال بـ `OTP_ECHO=1`. الكود بيرجع للتطبيق ويظهر على الشاشة ومفيش رسالة واتساب بتتبعت. تفعيل الإرسال الفعلي محتاج الخطوات دي بالترتيب.
@@ -317,6 +310,7 @@
 - **مسح حساب نهائيًا مستحيل:** `audit_log` غير قابل للتعديل (trigger `audit_immutable`) وعليه FK من `profiles`، فأي حساب له أثر بيتجهّل (`status=deleted`، إيميل `deleted+<id>@invalid`، الرقم والهوية والجلسات تتشال) بنفس منطق `common_confirm_account_deletion`، ومبيتمسحش من `auth.users`. ينطبق على حسابات الاختبار.
 - **دخول جوجل على Staging مقفول دلوقتي:** شاشة الموافقة في وضع Testing ومفيهاش أي test user (اتمسح آخر واحد 2026-12-06)، فمفيش حساب جوجل هيقدر يدخل. لأي اختبار دخول جوجل جديد: Google Cloud (`onair-staging-5579e`) ← Google Auth Platform ← Audience ← Test users ← Add users، وبعد الاختبار نمسحه. الحل الدايم هو نشر الشاشة (PROD-05).
 - **Staging من غير debug token (2026-12-06):** كل الـ debug tokens اتمسحت من App Check لتطبيق `on_air (android)`. أي نسخة مش جاية من Google Play (زي release المحلية) هتفشل في إرسال كود التأكيد (Play Integrity). لتجربة الإرسال: نسخة debug + token جديد من logcat (انظر ملاحظة App Check فوق) ونمسحه بعدها.
+- **ملفات البيئة وحسابات الاختبار:** `env/staging.json` و`env/staging-test-accounts.json` (إيميلات وكلمة سر حسابات A/B/C) خارج Git بـ`.gitignore` (`/env/*.json`)، والمتتبَّع بس `env/example.json`، ومفيش أثر لهم في تاريخ Git (اتفحص 2026-12-06). متتبعتش ولا تتحط في الدردشة. لو الجهاز اتغيّر بيتعملوا تاني.
 - **القاعدة:** مفيش أي migration أو SQL أو خدمة سيرفر في ريبو التطبيق، كله في `onair-backend`.
 - **الدمج:** PR → الـ action كامل أخضر → ندمج على `develop`. مفيش دمج مباشر. التعديلات المشتركة في `common_*` بتحتاج موافقة (`needs-approval`).
 - **حسابات الاختبار (P4):** A=`test-guest-whatsapp`، B=`test-guest-alternate`، C=`test-guest-incomplete` (كلهم `@seed.onair.test`). كلمة السر في `.env` بتاع الباك اند و`env/staging-test-accounts.json` بس.
