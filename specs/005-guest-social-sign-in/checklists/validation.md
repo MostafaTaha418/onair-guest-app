@@ -1,5 +1,36 @@
 # S005 Validation (T082)
 
+## Device pass of 2026-12-06 (V1–V17, Android, mock mode)
+
+**Device**: Infinix Note 50s, debug build, `staging` flavor in mock mode, driven by Claude over adb
+(English light, plus 0.85× and 1.3× font scale, plus the Arabic journeys of 2026-12-01).
+The email-code screen is `FLAG_SECURE` (screenshots are black; read with `uiautomator dump`), which is intended.
+
+| Scenario | Result |
+|---|---|
+| V1 Google new user → «Confirm your number», gated routes | Pass |
+| V2 number + code → complete, same spot | Pass (partial: the same-spot return was checked from booking, not from every gated route) |
+| V3 wrong code → restart → still phoneless | Host/test only (needs an app relaunch, which resets mock state) |
+| V4 ladder countdowns | Host/test only (9 waits in `mock_otp_server_test`) |
+| V5 request before `next_send_at` | Host/test only |
+| V6 attestation / 7-day block | Host/test only (`attestationFails` hook has no device entry) |
+| V7 attestation failure counts nothing | Pass |
+| V8 number not on WhatsApp notice | Deferred (iOS part in tracker section 10; Android covered by cubit tests) |
+| V9 email registration asks only for the number | Pass |
+| V10 registration finishes after the number step | Pass (Sara, «Welcome to OnAir», back to the booking flow) |
+| V11 legacy account untouched | Pass |
+| V12 one account for the same confirmed email | Pass |
+| V13 Google joins a confirmed-email account | Pass |
+| V14 provider wins over an unconfirmed signup | Pass |
+| V15 account rows (method / phone / change) | Partial (light mode only; dark not re-walked) |
+| V16 sign out everywhere → visitor | Pass |
+| V17 booking verify hands the phone to the WhatsApp step | Partial (Google button double tap checked; other buttons host only) |
+
+### Findings
+1. After a successful change-number from the account screen, a fresh empty «Change phone number» form stays on screen; a second Back returns to the account. Likely `ParentBack` / `pop(true)` stack interaction. Tracked as GA-29.
+2. English sign-out sheet: the cancel button reads "Keep editing" (wrong or reused string). Tracked as GA-30.
+3. Mock only: new Google users see the shared fixture bookings.
+
 ## Device run of 2026-12-01
 
 **Device**: Infinix Note 50s (Android 16), 2026-12-01, `staging` flavor in mock mode, run by Claude

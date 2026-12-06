@@ -942,6 +942,7 @@ Google», the masked phone with «متأكد», and «تغيير» opens `/accou
   - the three new integration tests in mock mode (commands in quickstart §3);
   - then walk quickstart V1–V17 manually in mock mode on one Android emulator and one iOS
     simulator.
+  *Device pass 2026-12-06*: V1–V17 walked on the phone (Android); results and findings in `checklists/validation.md`. iOS simulator part deferred (tracker section 10).
   *Device run 2026-12-01*: the mock integration suites passed on the Infinix Note 50s; `checklists/validation.md` lists the walk cases still host only. iOS not run.
 
   Record results in `specs/005-guest-social-sign-in/checklists/validation.md` (create it): one
