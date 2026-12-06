@@ -73,10 +73,10 @@ phone's font scale (restored to 0.85 afterwards). The phone was also taken offli
 | 5. Cash code: wrong code, right code, receipt | AR light | Pass | Real amount EGP 3,375.00; error in red; receipt. |
 | 5 | EN light | Pass (right code and receipt) | Wrong code was not tried in English. The receipt reads "Cash payment confirmed", amount, "Received by", date, receipt number. |
 | 5. Offline receipt | AR light | Pass | With Wi-Fi and data off: banner «مفيش اتصال بالإنترنت», «عرض الإيصال» opens the saved receipt. |
-| 6. Collector-recorded cash, notification | EN light | Partial | The pending-cash booking opened the English code step from the booking list; the notification tap itself was not repeated in English. The notification list in English reads "Cash payment confirmed" / "Confirm cash payment". |
-| 13. Decline the replacement offer | AR light, EN | Not run | The only offer fixture was declined in the first pass and a relaunch resets the mock. |
-| 4/16. Cash phone label (English, 1.3×) | any | Not reachable | The cash start screen needs a booking with a balance that allows cash. In this mock build the two candidates do not: OA-MOCK004 shows "Pay EGP 0.00" (paid in full, no cash option) and OA-MOCK001 has no pay action. The label stays covered by the `cash_phone_*_320_1_3x` goldens. |
-| 3. Failed remaining payment and double tap | any | Not run | Needs a failure switch the mock does not offer. |
+| 6. Collector-recorded cash, notification | EN light | Partial | The pending-cash booking opened the English code step from the booking list; the notification tap itself was not repeated in English. The notification list in English reads "Cash payment confirmed" / "Confirm cash payment". Completed in the third pass below. |
+| 13. Decline the replacement offer | AR light, EN | Not run | The only offer fixture was declined in the first pass and a relaunch resets the mock. Completed in the third pass below. |
+| 4/16. Cash phone label (English, 1.3×) | any | Not reachable | Looked unreachable because the two bookings tried (OA-MOCK004, OA-MOCK001) do not allow cash. OA-G3020 does; see the third pass below. |
+| 3. Failed remaining payment and double tap | any | Not run | Looked impossible without a failure switch. The mock's own test payment page has «Fail»; see the third pass below. |
 
 Findings from this pass (mock data, not the real server):
 - The debug action «تغيير شروط الإلغاء مرة» subtracts 100 EGP from the refund even when the refund is
@@ -88,6 +88,29 @@ Findings from this pass (mock data, not the real server):
   (normal bidi behaviour inside an LTR line).
 - One of my taps landed on the phone's camera app while the app was in the background; I closed it
   without taking anything. After that the launcher search box held stray text, which I cleared.
+
+### Third device pass, same day (closes the remaining cells)
+
+Same phone and debug build, English, light. The remaining cells were reachable after all: booking
+OA-G3020 (balance EGP 3,375.00, cash allowed) from the Current tab, and OA-G3026 from the
+Cancelled tab. The mock was relaunched, so state was fresh.
+
+| Scenario | Variant | Result | Notes |
+|---|---|---|---|
+| 3. Failed remaining payment | EN light | Pass | «Pay the remaining amount» → «Pay online» → the mock's test payment page → «Fail» → "The payment was not completed. Nothing was charged." with «Try again», which returned to the pay screen. A «Payment not completed» notification was added. |
+| 3. Fast double tap on pay | EN light | Pass | Two taps sent in the same instant by `adb` opened a single test payment page, and after «Fail» and «Try again» there was no second page behind it. |
+| 4. Cash phone label | EN light | Pass | "Mobile number of the person who received the cash" fits on one line. |
+| 4/16. Cash phone label | EN light at 1.3× | Pass | Wraps onto two lines, nothing cut; the amount row, the warning and the bottom button all fit. This is the cell that failed in the first run. |
+| 4. Wrong phone, unauthorized phone | EN light at 1.3× | Pass | `0123` gives "Enter a valid Egyptian mobile number."; `01012345678` gives the "isn't authorized to collect payments" notice and «Contact support». |
+| 13. Decline the replacement offer | EN light | Pass | «No, I want my refund» → "Decline the alternative offer?" → «Confirm» → the card shows "You declined the offer". |
+| 6. Collector records cash, tap the notification | EN light | Pass | Debug «Collector records cash» on OA-G3020 added "Confirm cash payment"; tapping it opened the English code step with the amount EGP 3,375.00 and the collector name. |
+
+Not repeated in this pass: scenarios 3 and 4 in Arabic (light and dark) and at 1.3× in Arabic. They
+stay covered by the earlier walk (screens), the goldens and the unit and widget tests.
+
+Findings from this pass: none new. The test payment page and the pay screen showed no overflow at
+0.85× or 1.3×. With the phone's floating overlay ("Starts at 6:00 PM") on screen, some text was
+partly covered in screenshots; that is a phone overlay, not the app.
 
 ## Run of 2026-11-06
 
