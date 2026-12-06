@@ -125,9 +125,13 @@ final class MockStayServer implements StayRepository {
       return;
     }
     final preview = _previewMap(booking);
-    preview['refund_minor'] = (preview['refund_minor'] as int) - 10000;
+    // Move up to 100 EGP from the refund to the non-refundable part; never
+    // below zero, so a booking that already refunds nothing stays valid.
+    final refund = preview['refund_minor'] as int;
+    final moved = refund < 10000 ? refund : 10000;
+    preview['refund_minor'] = refund - moved;
     preview['non_refundable_minor'] =
-        (preview['non_refundable_minor'] as int) + 10000;
+        (preview['non_refundable_minor'] as int) + moved;
     booking['mock_cancellation_preview'] = preview;
   }
 
