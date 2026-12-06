@@ -25,10 +25,6 @@
   - **متى:** بعد ما تخلّص اختبارات النسخة debug على الموبايل.
   - ملحوظة: الـ token بيسمح بتخطي App Check على Staging لأي جهاز معاه، فميفضلش مسجّل من غير لزوم.
 
-- [ ] **NOW-05 — إيميل `elhawysasa697@gmail.com` كـ test user في شاشة موافقة جوجل** `[إنت/أنا]` 🔴
-  - المكان: Google Cloud (مشروع `onair-staging-5579e`) → Google Auth Platform → Audience → Test users.
-  - يتمسح لما نخلّص الاختبارات، أو يتغيّر لما ننشر الشاشة (PROD-05).
-
 - [ ] **NOW-06 — Google OAuth client secret ظهر في سجل الجلسة** `[إنت]` 🟡
   - الـ secret بتاع الـ Web client (`OnAir Staging Web (Supabase)`) ظهر في نتيجة أداة المتصفح وقت إنشاءه. لو بتعتبر سجل الجلسة مش خاص، اعمل secret جديد من Google Cloud → Clients → الـ client → Add secret، وحطّه في Supabase، وامسح القديم.
   - ملحوظة: مش بيأثر على الـ Client ID العام.
@@ -210,7 +206,7 @@
 - [ ] **PROD-05 — دخول جوجل للإنتاج** `[أنا + إنت]` 🟡
   - نكرر اللي عملناه على Staging في مشروع `onair-production-3team`: شاشة الموافقة، Web client، Android client (بالـ SHA-1 الخاص بـ **Play app signing**)، iOS client. نحط `GOOGLE_SERVER_CLIENT_ID` و`GOOGLE_IOS_CLIENT_ID` في `PRODUCTION_ENV_JSON` (CI secret).
   - **ننشر الشاشة من Testing لـ Published** (وإلا بتشتغل لـ 100 test user بس). النشر ممكن يحتاج مراجعة جوجل لو فيه scopes حساسة (بنستخدم الأساسي بس).
-  - ناتج عن: GA-06، GA-07. ومرتبط بـ NOW-05.
+  - ناتج عن: GA-06، GA-07.
 - [ ] **PROD-06 — Firebase للإنتاج: App Check** `[إنت]` 🟡
   - مشتق منه: IOS-03 (App Check على iOS، Staging أولًا).
   - Play Integrity لـ Android (محتاج ربط Play Console)، وApp Attest لـ iOS. بدونهم إرسال كود التأكيد على الإنتاج هيفشل.
@@ -328,6 +324,7 @@
 - **Meta:** لا تفتح `developers.facebook.com` ولا تعمل شغل حساس على Meta من متصفح آلي. التحقق الأمني بيتفعّل.
 - **الـ Worker:** `npm.cmd` بدل `npm` على PowerShell (سياسة التنفيذ). `npm run deploy:production` بيستبدل الـ vars بالملف.
 - **مسح حساب نهائيًا مستحيل:** `audit_log` غير قابل للتعديل (trigger `audit_immutable`) وعليه FK من `profiles`، فأي حساب له أثر بيتجهّل (`status=deleted`، إيميل `deleted+<id>@invalid`، الرقم والهوية والجلسات تتشال) بنفس منطق `common_confirm_account_deletion`، ومبيتمسحش من `auth.users`. ينطبق على حسابات الاختبار.
+- **دخول جوجل على Staging مقفول دلوقتي:** شاشة الموافقة في وضع Testing ومفيهاش أي test user (اتمسح آخر واحد 2026-12-06)، فمفيش حساب جوجل هيقدر يدخل. لأي اختبار دخول جوجل جديد: Google Cloud (`onair-staging-5579e`) ← Google Auth Platform ← Audience ← Test users ← Add users، وبعد الاختبار نمسحه. الحل الدايم هو نشر الشاشة (PROD-05).
 - **القاعدة:** مفيش أي migration أو SQL أو خدمة سيرفر في ريبو التطبيق، كله في `onair-backend`.
 - **الدمج:** PR → الـ action كامل أخضر → ندمج على `develop`. مفيش دمج مباشر. التعديلات المشتركة في `common_*` بتحتاج موافقة (`needs-approval`).
 - **حسابات الاختبار (P4):** A=`test-guest-whatsapp`، B=`test-guest-alternate`، C=`test-guest-incomplete` (كلهم `@seed.onair.test`). كلمة السر في `.env` بتاع الباك اند و`env/staging-test-accounts.json` بس.
