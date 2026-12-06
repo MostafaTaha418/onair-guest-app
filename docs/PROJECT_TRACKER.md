@@ -31,11 +31,6 @@
   - ملحوظة: النسخة release بتستخدم Play Integrity، فإرسال كود تأكيد رقم جديد منها على Staging هيرجع "مش قادرين نتأكد إن التطبيق أصلي". ده متوقع، وحلّه الـ debug token (NOW-01 بيشيله).
   - ملحوظة فنية: قبل أي بناء release محلي امسح `merged_jni_libs` و`merged_native_libs` و`stripped_native_libs` من `build/app/intermediates` وتأكد إن `libapp.so` جديد (فيه مشكلة معروفة بتغلّف نسخة قديمة).
 
-- [ ] **NOW-03 — رجوع رقم الأدمن على Staging** `[أنا]` 🔴
-  - الوضع: حساب الأدمن (`mostafatahadawod@gmail.com`، platform staff، principal لـ OnAir) رقمه دلوقتي **`+201000009999`** (مؤقت). الرقم الأصلي `+201014867684` بقى **فاضي** بعد تجهيل الحساب التجريبي (2026-12-06، كان NOW-04)، فينفع نرجّعه.
-  - المطلوب: تحديث `profiles.phone_e164` (و`whatsapp_e164` لو مستخدم) للأدمن للرقم الأصلي، والتأكد إن `auth.users.phone` متسق، وإن الدخول لسه شغال.
-  - ملحوظة: حد غيّر الرقم يدويًا من لوحة Supabase أكتر من مرة أثناء التجربة. لو غيّرته بإيدك، قولي.
-
 - [ ] **NOW-05 — إيميل `elhawysasa697@gmail.com` كـ test user في شاشة موافقة جوجل** `[إنت/أنا]` 🔴
   - المكان: Google Cloud (مشروع `onair-staging-5579e`) → Google Auth Platform → Audience → Test users.
   - يتمسح لما نخلّص الاختبارات، أو يتغيّر لما ننشر الشاشة (PROD-05).
