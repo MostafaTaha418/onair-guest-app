@@ -19,11 +19,6 @@
 
 ## 1) 🔴 دلوقتي — تنظيف وإقفال تجارب 2026-12-02
 
-- [ ] **NOW-01 — مسح debug token من Firebase** `[إنت]` 🔴
-  - المكان: Firebase Console (حساب الفريق `support.orderly@gmail.com`، تبويب `u/5` ويتغيّر حسب ترتيب الحسابات في المتصفح) → مشروع `onair-staging-5579e` → App Check → تطبيق `on_air (android)` (`com.onair.guest.staging`) → ⋮ → Manage debug tokens.
-  - **الحالة (2026-12-06):** اتمسح `Infinix X6870 - Google login test 2026-12-02` (ظهرت «Debug token deleted»). **فاضل** `Mostafa - Infinix X6870` (من 2026-11-24، بقى ملوش لازمة لأن بيانات التطبيق اتمسحت). المسح التاني اتمنع من نظام الصلاحيات أثناء الجلسة، فمحتاج موافقتك الصريحة أو تمسحه بإيدك.
-  - ملحوظة: الـ token بيسمح بتخطي App Check على Staging لأي جهاز معاه، فميفضلش مسجّل من غير لزوم. بعد مسح الاتنين، أي نسخة release مش جاية من Google Play هتفشل في إرسال كود التأكيد على Staging (Play Integrity)، وده متوقع. لو احتجنا نجرّب إرسال، بنضيف debug token جديد ونمسحه بعدها.
-
 - [ ] **NOW-06 — Google OAuth client secret ظهر في سجل الجلسة** `[إنت]` 🟡
   - الـ secret بتاع الـ Web client (`OnAir Staging Web (Supabase)`) ظهر في نتيجة أداة المتصفح وقت إنشاءه. لو بتعتبر سجل الجلسة مش خاص، اعمل secret جديد من Google Cloud → Clients → الـ client → Add secret، وحطّه في Supabase، وامسح القديم.
   - ملحوظة: مش بيأثر على الـ Client ID العام.
@@ -324,6 +319,7 @@
 - **الـ Worker:** `npm.cmd` بدل `npm` على PowerShell (سياسة التنفيذ). `npm run deploy:production` بيستبدل الـ vars بالملف.
 - **مسح حساب نهائيًا مستحيل:** `audit_log` غير قابل للتعديل (trigger `audit_immutable`) وعليه FK من `profiles`، فأي حساب له أثر بيتجهّل (`status=deleted`، إيميل `deleted+<id>@invalid`، الرقم والهوية والجلسات تتشال) بنفس منطق `common_confirm_account_deletion`، ومبيتمسحش من `auth.users`. ينطبق على حسابات الاختبار.
 - **دخول جوجل على Staging مقفول دلوقتي:** شاشة الموافقة في وضع Testing ومفيهاش أي test user (اتمسح آخر واحد 2026-12-06)، فمفيش حساب جوجل هيقدر يدخل. لأي اختبار دخول جوجل جديد: Google Cloud (`onair-staging-5579e`) ← Google Auth Platform ← Audience ← Test users ← Add users، وبعد الاختبار نمسحه. الحل الدايم هو نشر الشاشة (PROD-05).
+- **Staging من غير debug token (2026-12-06):** كل الـ debug tokens اتمسحت من App Check لتطبيق `on_air (android)`. أي نسخة مش جاية من Google Play (زي release المحلية) هتفشل في إرسال كود التأكيد (Play Integrity). لتجربة الإرسال: نسخة debug + token جديد من logcat (انظر ملاحظة App Check فوق) ونمسحه بعدها.
 - **القاعدة:** مفيش أي migration أو SQL أو خدمة سيرفر في ريبو التطبيق، كله في `onair-backend`.
 - **الدمج:** PR → الـ action كامل أخضر → ندمج على `develop`. مفيش دمج مباشر. التعديلات المشتركة في `common_*` بتحتاج موافقة (`needs-approval`).
 - **حسابات الاختبار (P4):** A=`test-guest-whatsapp`، B=`test-guest-alternate`، C=`test-guest-incomplete` (كلهم `@seed.onair.test`). كلمة السر في `.env` بتاع الباك اند و`env/staging-test-accounts.json` بس.
