@@ -25,12 +25,6 @@
   - **متى:** بعد ما تخلّص اختبارات النسخة debug على الموبايل.
   - ملحوظة: الـ token بيسمح بتخطي App Check على Staging لأي جهاز معاه، فميفضلش مسجّل من غير لزوم.
 
-- [ ] **NOW-02 — رجوع نسخة staging release على الموبايل** `[أنا]` 🔴 (محتاج الموبايل متوصّل)
-  - الموبايل Infinix X6870 عليه دلوقتي نسخة **debug** فيها سطر مؤقت لطلب الـ App Check token (الكود نفسه اتنضّف).
-  - الأمر: `adb install -r build/app/outputs/flutter-apk/app-staging-release.apk` (نفس مفتاح التوقيع، فبيانات التطبيق بتفضل).
-  - ملحوظة: النسخة release بتستخدم Play Integrity، فإرسال كود تأكيد رقم جديد منها على Staging هيرجع "مش قادرين نتأكد إن التطبيق أصلي". ده متوقع، وحلّه الـ debug token (NOW-01 بيشيله).
-  - ملحوظة فنية: قبل أي بناء release محلي امسح `merged_jni_libs` و`merged_native_libs` و`stripped_native_libs` من `build/app/intermediates` وتأكد إن `libapp.so` جديد (فيه مشكلة معروفة بتغلّف نسخة قديمة).
-
 - [ ] **NOW-05 — إيميل `elhawysasa697@gmail.com` كـ test user في شاشة موافقة جوجل** `[إنت/أنا]` 🔴
   - المكان: Google Cloud (مشروع `onair-staging-5579e`) → Google Auth Platform → Audience → Test users.
   - يتمسح لما نخلّص الاختبارات، أو يتغيّر لما ننشر الشاشة (PROD-05).
