@@ -21,9 +21,8 @@
 
 - [ ] **NOW-01 — مسح debug token من Firebase** `[إنت]` 🔴
   - المكان: Firebase Console (حساب الفريق `support.orderly@gmail.com`، تبويب `u/5` ويتغيّر حسب ترتيب الحسابات في المتصفح) → مشروع `onair-staging-5579e` → App Check → تطبيق `on_air (android)` (`com.onair.guest.staging`) → ⋮ → Manage debug tokens.
-  - المسح: `Infinix X6870 - Google login test 2026-12-02`. وكمان القديم `Mostafa - Infinix X6870` (من 2026-11-24، بقى ملوش لازمة لأن بيانات التطبيق اتمسحت) لو ما بقاش محتاجه.
-  - **متى:** بعد ما تخلّص اختبارات النسخة debug على الموبايل.
-  - ملحوظة: الـ token بيسمح بتخطي App Check على Staging لأي جهاز معاه، فميفضلش مسجّل من غير لزوم.
+  - **الحالة (2026-12-06):** اتمسح `Infinix X6870 - Google login test 2026-12-02` (ظهرت «Debug token deleted»). **فاضل** `Mostafa - Infinix X6870` (من 2026-11-24، بقى ملوش لازمة لأن بيانات التطبيق اتمسحت). المسح التاني اتمنع من نظام الصلاحيات أثناء الجلسة، فمحتاج موافقتك الصريحة أو تمسحه بإيدك.
+  - ملحوظة: الـ token بيسمح بتخطي App Check على Staging لأي جهاز معاه، فميفضلش مسجّل من غير لزوم. بعد مسح الاتنين، أي نسخة release مش جاية من Google Play هتفشل في إرسال كود التأكيد على Staging (Play Integrity)، وده متوقع. لو احتجنا نجرّب إرسال، بنضيف debug token جديد ونمسحه بعدها.
 
 - [ ] **NOW-06 — Google OAuth client secret ظهر في سجل الجلسة** `[إنت]` 🟡
   - الـ secret بتاع الـ Web client (`OnAir Staging Web (Supabase)`) ظهر في نتيجة أداة المتصفح وقت إنشاءه. لو بتعتبر سجل الجلسة مش خاص، اعمل secret جديد من Google Cloud → Clients → الـ client → Add secret، وحطّه في Supabase، وامسح القديم.
