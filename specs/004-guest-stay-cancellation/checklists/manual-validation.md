@@ -32,6 +32,33 @@ Open before T095 is done: scenarios 3, 5 (resend, offline receipt), 6 (notificat
 (decline) on a device, and the cash label (4, 16): it now sits above the field, checked on the PC at
 320 dp and 1.3× (`cash_phone_*_320_1_3x` goldens), not yet on a device.
 
+## Device pass of 2026-12-06 (T095, partial)
+
+**Device**: Infinix Note 50s (Android 16), `staging` flavor debug build in mock mode
+(`env/staging-mock.json`, signed with the upload key), driven over adb by Claude. Mock account
+`legacy@onair.test`. Arabic, dark theme. The 1.3× check set the phone's font scale to 1.3 (its normal
+value is 0.85) and restored it afterwards.
+
+| Scenario | Result on the device | Notes |
+|---|---|---|
+| 5. Cash code: wrong code, resend, right code, receipt | Pass (AR dark; receipt also at 1.3×) | `000000` gave «الكود غير صحيح»; resend cleared the error; `123456` with the statement ticked opened the receipt. The mock has no resend countdown (`retry_after_seconds` is 0), so the countdown itself was not seen. Offline receipt: not run. |
+| 6. Collector records cash, tap the notification | Pass (AR dark) | Debug «المحصّل سجّل كاش» added the notification «أكّد الدفع النقدي»; tapping it opened the code step directly with the collector name and amount. The amount shows EGP 0.00 because the fixture booking OA-G3024 has no remaining balance, not because of a bug in the screen. |
+| 13. Decline the replacement offer | Pass (AR dark, 1.3×) | Dialog «ترفض العرض البديل؟» then confirm; the offer card shows «رفضت العرض». |
+| 3. Failed remaining payment and fast double tap | Not run | The mock has no failure switch outside tests (`failNextWithNetwork` is a test hook), and the real payment page opens in a browser. Still covered only by the PC tests. |
+| 10. Terms change and reconfirmation | Not run | The debug item «تغيير شروط الإلغاء مرة» was not reached at 1.3× (the sheet scrolls). |
+| 4/16. Cash phone label in English and at 1.3× | Not run | |
+| Light theme and English for 5, 6 and 13 | Not run | |
+
+Seen at 1.3× without overflow: «حجوزاتي» list (current and cancelled tabs), booking details with a
+replacement offer, the cash receipt.
+
+Notes for the next pass: `adb input text` drops characters (type two at a time or tap the keyboard
+keys); a relaunch signs the mock account out; hiding the keyboard with the Escape key leaves a black
+area until the next frame. Money is shown as «EGP 600.00» everywhere, the existing format of `Money`.
+
+Still open for T095: scenarios 3 and 10, the cash label (4, 16) in English and at 1.3×, the offline
+receipt, and the light and English variants of 5, 6, 10 and 13.
+
 ## Run of 2026-11-06
 
 **Run date:** 2026-11-06  
