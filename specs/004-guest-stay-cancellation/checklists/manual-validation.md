@@ -59,6 +59,36 @@ area until the next frame. Money is shown as «EGP 600.00» everywhere, the exis
 Still open for T095: scenarios 3 and 10, the cash label (4, 16) in English and at 1.3×, the offline
 receipt, and the light and English variants of 5, 6, 10 and 13.
 
+### Second device pass, same day
+
+Same phone and build. Light theme and English were set from the account tab; 1.3× again by the
+phone's font scale (restored to 0.85 afterwards). The phone was also taken offline with
+`svc wifi/data disable` and brought back.
+
+| Scenario | Variant | Result | Notes |
+|---|---|---|---|
+| 10. Terms change and reconfirmation | AR dark | Pass | Banner «مبلغ الاسترداد اتغير. راجع التفاصيل الجديدة»; the cancel button stays, so the guest must confirm again. |
+| 10 | EN light | Pass | "The refund amount changed. Review the new details." |
+| 10 | EN light at 1.3× | Pass | No overflow; the reason chips wrap onto three rows. |
+| 5. Cash code: wrong code, right code, receipt | AR light | Pass | Real amount EGP 3,375.00; error in red; receipt. |
+| 5 | EN light | Pass (right code and receipt) | Wrong code was not tried in English. The receipt reads "Cash payment confirmed", amount, "Received by", date, receipt number. |
+| 5. Offline receipt | AR light | Pass | With Wi-Fi and data off: banner «مفيش اتصال بالإنترنت», «عرض الإيصال» opens the saved receipt. |
+| 6. Collector-recorded cash, notification | EN light | Partial | The pending-cash booking opened the English code step from the booking list; the notification tap itself was not repeated in English. The notification list in English reads "Cash payment confirmed" / "Confirm cash payment". |
+| 13. Decline the replacement offer | AR light, EN | Not run | The only offer fixture was declined in the first pass and a relaunch resets the mock. |
+| 4/16. Cash phone label (English, 1.3×) | any | Not reachable | The cash start screen needs a booking with a balance that allows cash. In this mock build the two candidates do not: OA-MOCK004 shows "Pay EGP 0.00" (paid in full, no cash option) and OA-MOCK001 has no pay action. The label stays covered by the `cash_phone_*_320_1_3x` goldens. |
+| 3. Failed remaining payment and double tap | any | Not run | Needs a failure switch the mock does not offer. |
+
+Findings from this pass (mock data, not the real server):
+- The debug action «تغيير شروط الإلغاء مرة» subtracts 100 EGP from the refund even when the refund is
+  already 0, so the screen shows "EGP -100.00 refunded" and a dialog «هيترجعلك EGP -100.00». The
+  real server never sends a negative refund, but the mock fixture should clamp at 0
+  (`mock_stay_server.dart:128`).
+- OA-MOCK004 has a zero balance but the pay-remaining screen still opens with "Pay EGP 0.00".
+- In English the collector's Arabic name «أحمد م.» is shown with its final dot on the wrong side
+  (normal bidi behaviour inside an LTR line).
+- One of my taps landed on the phone's camera app while the app was in the background; I closed it
+  without taking anything. After that the launcher search box held stray text, which I cleared.
+
 ## Run of 2026-11-06
 
 **Run date:** 2026-11-06  
