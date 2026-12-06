@@ -233,11 +233,9 @@ final class _SignedInAccount extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Dimens.space8),
-          TextButton(
-            key: const ValueKey('account-change-phone'),
-            onPressed: () => context.push(AppRoutes.accountPhone),
-            style: TextButton.styleFrom(foregroundColor: colors['textAccent']),
-            child: Text(l10n.accountChangePhone),
+          _ChangePhoneButton(
+            label: l10n.accountChangePhone,
+            color: colors['textAccent'],
           ),
         ],
       ),
@@ -273,6 +271,40 @@ final class _SignedInAccount extends StatelessWidget {
     if (url == null || !context.mounted) return;
     await browser.open(url, bookingId: '');
   }
+}
+
+/// «تغيير»: opens the change-number form once. A quick second tap while the
+/// form is open (or opening) must not stack a second form (GA-29).
+final class _ChangePhoneButton extends StatefulWidget {
+  const _ChangePhoneButton({required this.label, required this.color});
+
+  final String label;
+  final Color? color;
+
+  @override
+  State<_ChangePhoneButton> createState() => _ChangePhoneButtonState();
+}
+
+final class _ChangePhoneButtonState extends State<_ChangePhoneButton> {
+  bool _open = false;
+
+  Future<void> _openForm() async {
+    if (_open) return;
+    setState(() => _open = true);
+    try {
+      await context.push<bool>(AppRoutes.accountPhone);
+    } finally {
+      if (mounted) setState(() => _open = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    key: const ValueKey('account-change-phone'),
+    onPressed: _open ? null : _openForm,
+    style: TextButton.styleFrom(foregroundColor: widget.color),
+    child: Text(widget.label),
+  );
 }
 
 final class _AccountHeader extends StatelessWidget {

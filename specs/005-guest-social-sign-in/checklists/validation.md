@@ -27,7 +27,7 @@ The email-code screen is `FLAG_SECURE` (screenshots are black; read with `uiauto
 | V17 booking verify hands the phone to the WhatsApp step | Partial (Google button double tap checked; other buttons host only) |
 
 ### Findings
-1. After a successful change-number from the account screen, a fresh empty «Change phone number» form stays on screen; a second Back returns to the account. Likely `ParentBack` / `pop(true)` stack interaction. Tracked as GA-29.
+1. After a successful change-number from the account screen, a fresh empty «Change phone number» form stays on screen; a second Back returns to the account. Likely `ParentBack` / `pop(true)` stack interaction. **Fixed 2026-12-06 (GA-29)**: the cause was a double tap on «تغيير» stacking two forms (the button had no guard), not `ParentBack`. The button now opens one form at a time; `test/app/router/account_phone_change_stack_test.dart` pins it (real router, double tap, full change flow).
 2. English sign-out sheet: the cancel button reads "Keep editing" (wrong or reused string). Tracked as GA-30.
 3. Mock only: new Google users see the shared fixture bookings.
 
