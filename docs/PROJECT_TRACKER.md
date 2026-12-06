@@ -1,7 +1,7 @@
 # OnAir — سجل المتابعة الرئيسي (Master Tracker)
 
 > **ده المرجع الدايم للشغل.** أي حاجة لسه ناقصة أو معلّقة أو اتعملت نصها بتتسجّل هنا. لو خلصت خالص بتتمسح (التاريخ بيفضل في Git).
-> آخر تحديث: **2026-12-03**
+> آخر تحديث: **2026-12-06**
 
 ## قواعد الاستخدام (الزم تتبّع دي)
 
@@ -110,10 +110,6 @@
 - [x] **GA-02 — إنشاء حساب جديد بالبريد + تأكيد الرقم (بالـ echo)** `[أنا + إنت]` 🔴 · نجح 2026-12-04 (حسابين تجريبيين): كود البريد وصل في حوالي دقيقة من `OnAir` عبر `support.orderly@gmail.com`، وكود الواتساب ظهر في كارت الاختبار. الحساب المعلّق `ga-test-mx942bp4@seed.onair.test` لسه موجود على Staging (يتنضف مع NOW-04).
 - [x] **GA-03 — تغيير كلمة السر** `[أنا + إنت]` 🔴 · نجح 2026-12-04: الكلمة القديمة اتقفلت (400) والجديدة اشتغلت (200) على Staging، والجهاز فضل مسجّل. لقينا إن السيرفر بيلغي كل الجلسات بما فيها جلسة الجهاز الحالي (Supabase admin update)، فاتصلح بتسجيل دخول صامت في التطبيق بعد النجاح (`SupabaseAccountRepository.signInAgain`).
 - [x] **GA-04 — حذف الحساب من التطبيق** `[أنا + إنت]` 🔴 · نجح 2026-12-04 بعد إصلاحين: (1) الباك اند: رد إرسال الكود بالإيميل كان ناقص (BE-20)، (2) التطبيق: كان بيعرض «انتهت الجلسة» بدل شاشة الحذف (`expectingSessionEnd`). بعد الإصلاح: كود الإيميل، تأكيد الحذف، العودة للرئيسية كزائر، والدخول بالحساب بيرجع `invalid_credentials`.
-- [ ] **GA-06 — دخول جوجل على iOS** `[أنا + إنت]` 🟡 · `GOOGLE_IOS_CLIENT_ID` فاضي. محتاج iOS OAuth client (الـ bundle `com.onair.guest.staging`).
-  - ملحوظة: دخول جوجل على Android نجح كامل (اختيار الحساب → Supabase أنشأ المستخدم).
-- [ ] **GA-07 — Sign in with Apple** `[إنت]` 🟡 · محتاج M12 (Services ID و.p8 وتفعيل الـ capability).
-  - مشتق منه: IOS-01 (حساب Apple Developer والمعرّفات) وIOS-04 (ربط الدخول في التطبيق واختباره).
 
 ### اختبارات العزل والأمان (Spec 008 / US1)
 
@@ -274,31 +270,7 @@
 
 ---
 
-## 7-ج) iOS و Apple
-
-> **اللي ثابت دلوقتي:** الـ CI بيبني iOS ويشغّله على simulator فقط. مفيش جهاز iPhone حقيقي ولا حساب Apple Developer لسه.
-
-- [ ] **IOS-01 — حساب Apple Developer وكل المعرّفات** `[إنت]` 🟡
-  - المطلوب: حساب مطوّر مدفوع، Team ID، App IDs (staging وإنتاج)، Services ID لـ Sign in with Apple ومفتاح `.p8`، مفتاح APNs، وتفعيل الـ capabilities: Sign in with Apple وPush وAssociated Domains.
-  - ملحوظة: قيم `IOS_APPLE_ID` و`IOS_APPLE_ID_STAGING` فاضية في إعدادات الـ Worker لحد ما الحساب يتفتح. مرتبط بـ PROD-08 (App Store Connect).
-- [ ] **IOS-02 — اختبار التطبيق على iPhone حقيقي من MacBook** `[إنت + أنا]` 🟡
-  - المطلوب: Mac عليه Xcode، iPhone متوصّل، توقيع بالحساب من IOS-01، وتشغيل المسارات الأساسية: الدخول، الحجز، الدفع، الإقامة، الإشعارات، الروابط.
-  - ناتج عن: GA-06. بدونه ما نقدرش نقفل أي بند iOS تحت.
-- [ ] **IOS-03 — App Check على iOS (App Attest)** `[أنا + إنت]` 🟡
-  - المطلوب: تسجيل تطبيق iOS في مشروع Firebase للـ Staging ثم الإنتاج، `GoogleService-Info.plist`، تفعيل App Attest، وdebug provider للاختبار على Staging بنفس أسلوب Android.
-  - ناتج عن: PROD-06. بدونه إرسال كود التأكيد من iOS هيفشل لما الإنفاذ يتفعّل.
-- [ ] **IOS-04 — ربط Sign in with Apple في التطبيق واختباره** `[أنا + إنت]` 🟡
-  - المطلوب: ضبط مزوّد Apple في Supabase (Services ID والمفتاح)، تفعيل الـ capability، تعديل التدفق في التطبيق، اختباره على جهاز حقيقي (IOS-02) بما فيه إخفاء الإيميل.
-  - ناتج عن: GA-07. ملحوظة: App Store بيشترط Sign in with Apple طالما فيه دخول بجوجل.
-- [ ] **IOS-05 — إشعارات iOS (APNs)** `[أنا + إنت]` 🟡
-  - المطلوب: رفع مفتاح APNs لمشروع Firebase، تفعيل Push وBackground Modes، طلب الإذن في التطبيق، وتسجيل توكن الجهاز في الباك اند.
-  - ناتج عن: PAY-05.
-- [ ] **IOS-06 — روابط iOS (Universal Links)** `[أنا + إنت]` 🟡
-  - الوضع: روابط التطبيق اتظبطت على Android بس.
-  - المطلوب: ملف `apple-app-site-association` على الدومين (PROD-07)، Associated Domains في التطبيق، وملء `IOS_APPLE_ID(_STAGING)` على الـ Worker، واختبار فتح رابط من الرسائل والبريد.
-  - ناتج عن: PROD-07. مرتبط بـ WEB-04 (استضافة الملف).
-
-## 7-د) الإشعارات والاسترداد
+## 7-ج) الإشعارات والاسترداد
 
 - [ ] **PUSH-01 — اختبار الإشعارات وإرسال لأجهزة أو مستخدمين محددين** `[أنا + إنت]` 🟡
   - المطلوب: طريقة آمنة على Staging نختار بيها الجهاز أو المستخدم (بالـ user id أو التوكن) ونبعتله إشعار تجريبي، ونراجع إن الإشعار بيوصل في الخلفية وعند الإغلاق وعلى Android وiOS.
@@ -355,3 +327,35 @@
 - **الدمج:** PR → الـ action كامل أخضر → ندمج على `develop`. مفيش دمج مباشر. التعديلات المشتركة في `common_*` بتحتاج موافقة (`needs-approval`).
 - **حسابات الاختبار (P4):** A=`test-guest-whatsapp`، B=`test-guest-alternate`، C=`test-guest-incomplete` (كلهم `@seed.onair.test`). كلمة السر في `.env` بتاع الباك اند و`env/staging-test-accounts.json` بس.
 - **أرقام مرجعية (مش أسرار):** Supabase Staging `popadthwlumlkizmauak` · Firebase Staging `onair-staging-5579e` (رقم `33057694373`) · Firebase Production `onair-production-3team` · Meta Business `1120393297547563` · Messaging account OnAir `1894019278702202` · Phone Number ID `1528570003665233` · Test Messaging Account القديم `1500161248643618`.
+
+---
+
+## 10) 🍎 iOS و Apple — مؤجّل لحد بعد نزول Android
+
+> **القرار (2026-12-06):** ننزّل Android الأول. لو السوق شغّال، نرجع نظبط اللي iOS محتاجه وننزّل بيه بعدين. كل بنود iOS اتجمعت هنا في آخر الملف وأولويتها ⚪. بنود فوق ليها جزء iOS (GA-11 وPAY-05 وPROD-05..08 وPUSH-01) بنكمّل فيها جزء Android بس، وجزء iOS بيتعمل من البنود هنا.
+> **اللي ثابت دلوقتي:** الـ CI بيبني iOS ويشغّله على simulator فقط. مفيش جهاز iPhone حقيقي ولا حساب Apple Developer لسه.
+
+- [ ] **GA-06 — دخول جوجل على iOS** `[أنا + إنت]` ⚪ · `GOOGLE_IOS_CLIENT_ID` فاضي. محتاج iOS OAuth client (الـ bundle `com.onair.guest.staging`).
+  - ملحوظة: دخول جوجل على Android نجح كامل (اختيار الحساب → Supabase أنشأ المستخدم).
+- [ ] **GA-07 — Sign in with Apple** `[إنت]` ⚪ · محتاج M12 (Services ID و.p8 وتفعيل الـ capability).
+  - مشتق منه: IOS-01 (حساب Apple Developer والمعرّفات) وIOS-04 (ربط الدخول في التطبيق واختباره).
+
+- [ ] **IOS-01 — حساب Apple Developer وكل المعرّفات** `[إنت]` ⚪
+  - المطلوب: حساب مطوّر مدفوع، Team ID، App IDs (staging وإنتاج)، Services ID لـ Sign in with Apple ومفتاح `.p8`، مفتاح APNs، وتفعيل الـ capabilities: Sign in with Apple وPush وAssociated Domains.
+  - ملحوظة: قيم `IOS_APPLE_ID` و`IOS_APPLE_ID_STAGING` فاضية في إعدادات الـ Worker لحد ما الحساب يتفتح. مرتبط بـ PROD-08 (App Store Connect).
+- [ ] **IOS-02 — اختبار التطبيق على iPhone حقيقي من MacBook** `[إنت + أنا]` ⚪
+  - المطلوب: Mac عليه Xcode، iPhone متوصّل، توقيع بالحساب من IOS-01، وتشغيل المسارات الأساسية: الدخول، الحجز، الدفع، الإقامة، الإشعارات، الروابط.
+  - ناتج عن: GA-06. بدونه ما نقدرش نقفل أي بند iOS تحت.
+- [ ] **IOS-03 — App Check على iOS (App Attest)** `[أنا + إنت]` ⚪
+  - المطلوب: تسجيل تطبيق iOS في مشروع Firebase للـ Staging ثم الإنتاج، `GoogleService-Info.plist`، تفعيل App Attest، وdebug provider للاختبار على Staging بنفس أسلوب Android.
+  - ناتج عن: PROD-06. بدونه إرسال كود التأكيد من iOS هيفشل لما الإنفاذ يتفعّل.
+- [ ] **IOS-04 — ربط Sign in with Apple في التطبيق واختباره** `[أنا + إنت]` ⚪
+  - المطلوب: ضبط مزوّد Apple في Supabase (Services ID والمفتاح)، تفعيل الـ capability، تعديل التدفق في التطبيق، اختباره على جهاز حقيقي (IOS-02) بما فيه إخفاء الإيميل.
+  - ناتج عن: GA-07. ملحوظة: App Store بيشترط Sign in with Apple طالما فيه دخول بجوجل.
+- [ ] **IOS-05 — إشعارات iOS (APNs)** `[أنا + إنت]` ⚪
+  - المطلوب: رفع مفتاح APNs لمشروع Firebase، تفعيل Push وBackground Modes، طلب الإذن في التطبيق، وتسجيل توكن الجهاز في الباك اند.
+  - ناتج عن: PAY-05.
+- [ ] **IOS-06 — روابط iOS (Universal Links)** `[أنا + إنت]` ⚪
+  - الوضع: روابط التطبيق اتظبطت على Android بس.
+  - المطلوب: ملف `apple-app-site-association` على الدومين (PROD-07)، Associated Domains في التطبيق، وملء `IOS_APPLE_ID(_STAGING)` على الـ Worker، واختبار فتح رابط من الرسائل والبريد.
+  - ناتج عن: PROD-07. مرتبط بـ WEB-04 (استضافة الملف).
