@@ -83,6 +83,9 @@ final class _FaqScreenState extends State<FaqScreen> {
     final l10n = AppLocalizations.of(context);
     if (state.noResults) {
       return ListView(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: Dimens.screenSide,
+        ),
         children: [
           const SizedBox(height: 96),
           const Center(child: Icon(Icons.search_off, size: 56)),

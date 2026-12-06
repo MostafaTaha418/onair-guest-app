@@ -40,6 +40,27 @@ to the accessibility tree. «خروج» on a signed-in device did not say which 
 (finding 8), checked by a widget test, not walked again.
 **VoiceOver on iPhone is open**, so T101 stays open.
 
+
+## Device pass of 2026-12-06 (T106 leftovers, Android, mock mode)
+
+Infinix Note 50s, debug build 3002 (re-signed with the upload key), English light, driven over adb.
+
+| # | Result |
+|---|---|
+| V1 | Pass with a PDF: one case SC-1043 «Other» with the PDF attached, landing on the case. First try found a mock-only bug (below) |
+| V2 | Pass: a 31 MB noise photo is refused with «The file is larger than 10 MB» (a compressible photo is covered by T102). The PDF picker lists PDFs only, so a `.docx` cannot be chosen |
+| V9 | Pass: typing «refund» keeps two questions; a nonsense word shows «No results» and «New case» |
+| V19 | Pass for the new-case Send: a double tap made exactly one case (list went from 2 to 3) |
+| V3 | Still open: needs airplane mode on the phone (a phone setting, ask first) |
+| V8 | Not possible in mock mode (no real push) |
+| V10, V11 (tablet, no number), V18 (wrong code) | Host only, as before |
+| V20 | TalkBack done 2026-12-01; VoiceOver is iOS (tracker section 10) |
+
+### Findings
+1. **Mock only, fixed**: in the app's own mock mode (`bootstrap.dart`) uploads were not registered with the support server, so creating a case with any attachment failed with NOT_FOUND, shown as «This property is currently unavailable». The test helper wired it, the app did not. Fixed: `_MockUploadSigner` now reports each upload to `MockSupportServer.registerDraftAttachment`.
+2. **Fixed**: the FAQ «No results» «New case» button spanned the screen edge to edge; the list now has the side padding.
+3. **Open (GA-31)**: every case creation shows a red debug screen «No Overlay widget found. RawTooltip» for about a second before the new case appears (reproduced twice, also without attachments). The widget in the error is an `IconButton` with a tooltip inside a `TextField` suffix (the password eye in the sign-in screen is the only such widget in the app); likely a sign-in route still mounted under the stack while `pushReplacement` runs. Debug builds only so far; not checked in release.
+
 ## Case list and photo preparation (T102)
 
 See [docs/perf/g6-results.md](../../../docs/perf/g6-results.md#support-case-list-and-photo-preparation-006-t102).

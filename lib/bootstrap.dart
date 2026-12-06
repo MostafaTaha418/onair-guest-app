@@ -540,24 +540,32 @@ _Backend _mockBackend() {
     mockSupport: support,
     account: accountServer,
     mockAccount: accountServer,
-    uploader: const PrivateFileUploader(
-      signer: _MockUploadSigner(),
-      putClient: _MockRawPutClient(),
+    uploader: PrivateFileUploader(
+      signer: _MockUploadSigner(onSigned: support.registerDraftAttachment),
+      putClient: const _MockRawPutClient(),
     ),
     pushes: pushes,
     permission: FakeNotificationPermission(),
   );
 }
 
+/// Signs uploads in mock mode and records each one against its draft, like the
+/// real sign endpoint does server-side, so [MockSupportServer.createCase]
+/// accepts the draft's attachments instead of answering NOT_FOUND.
 final class _MockUploadSigner implements UploadSigner {
-  const _MockUploadSigner();
+  const _MockUploadSigner({required this.onSigned});
+
+  final void Function(String draftId, String attachmentId) onSigned;
 
   @override
-  Future<UploadSignResponse> sign(UploadSignRequest request) async =>
-      UploadSignResponse(
-        attachmentId: 'mock-${DateTime.now().microsecondsSinceEpoch}',
-        uploadUrl: Uri.parse('https://mock.invalid/upload'),
-      );
+  Future<UploadSignResponse> sign(UploadSignRequest request) async {
+    final attachmentId = 'mock-${DateTime.now().microsecondsSinceEpoch}';
+    onSigned(request.entityId, attachmentId);
+    return UploadSignResponse(
+      attachmentId: attachmentId,
+      uploadUrl: Uri.parse('https://mock.invalid/upload'),
+    );
+  }
 }
 
 final class _MockRawPutClient implements RawPutClient {

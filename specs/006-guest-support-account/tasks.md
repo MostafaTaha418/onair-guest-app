@@ -733,6 +733,7 @@ uses.
 - [X] T105 [P] Add a pointer section to `contracts/supabase-backend.md` and `contracts/README.md` linking `specs/006-guest-support-account/contracts/` (U1–U10), like the S005 entry.
 - [ ] T106 Run quickstart.md §3 (analyze, test, the three integration tests) and every V1–V20 scenario in mock mode. Record the results in the PR description. Staging runs follow once U1–U10 are deployed.
   *Run 2026-12-01*: §3 passed; scenario results in `checklists/validation.md`. Open: V2, V3, V8, V19 and the partial rows on a device.
+  *Device pass 2026-12-06*: V1 (with PDF), V2, V9 and V19 (new-case Send) passed on the phone; V3 needs airplane mode (ask first), V8 is not possible in mock mode. Details and findings in `checklists/validation.md`.
 
 ---
 
