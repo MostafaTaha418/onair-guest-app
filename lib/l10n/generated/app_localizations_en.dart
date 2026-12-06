@@ -80,12 +80,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnauthenticated => 'Your session ended. Sign in again.';
 
   @override
-  String get authPhoneCountryNotSupported =>
-      'Only Egyptian mobile numbers are supported. You can sign up with email.';
+  String get authPhoneCountryNotSupported => 'Only Egyptian mobile numbers are supported. You can sign up with email.';
 
   @override
-  String get authOtpInvalid =>
-      'That code is incorrect. Check the message and try again.';
+  String get authOtpInvalid => 'That code is incorrect. Check the message and try again.';
 
   @override
   String get authOtpExpired => 'That code expired. Request a new one.';
@@ -99,8 +97,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorValidationFailed => 'Check the information you entered.';
 
   @override
-  String get authTermsChanged =>
-      'The terms changed. Review and accept them to continue.';
+  String get authTermsChanged => 'The terms changed. Review and accept them to continue.';
 
   @override
   String get authProfileIncomplete => 'Complete your profile to continue.';
@@ -121,8 +118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingGuestsExceeded => 'Too many guests for this property.';
 
   @override
-  String get bookingQuoteExpired =>
-      'The price changed. Review your summary again.';
+  String get bookingQuoteExpired => 'The price changed. Review your summary again.';
 
   @override
   String get propertyNotAvailable => 'This property is currently unavailable.';
@@ -131,8 +127,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorActionNotAllowed => 'This action is unavailable right now.';
 
   @override
-  String get stayCollectorNotAuthorized =>
-      'This person isn\'t authorized to collect payments for this apartment. Don\'t hand over cash; contact OnAir.';
+  String get stayCollectorNotAuthorized => 'This person isn\'t authorized to collect payments for this apartment. Don\'t hand over cash; contact OnAir.';
 
   @override
   String errorUnexpected(String ref) {
@@ -143,8 +138,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNoConnection => 'No internet connection.';
 
   @override
-  String get errorUnexpectedNoRef =>
-      'Something unexpected happened. Please try again.';
+  String get errorUnexpectedNoRef => 'Something unexpected happened. Please try again.';
 
   @override
   String get listSeparator => ', ';
@@ -159,8 +153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authCodeSent => 'We sent a verification code.';
 
   @override
-  String get authRecoverySent =>
-      'If the email is registered, you will receive recovery instructions.';
+  String get authRecoverySent => 'If the email is registered, you will receive recovery instructions.';
 
   @override
   String get notifications => 'Notifications';
@@ -216,8 +209,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewCommentLabel => 'Your comment (optional)';
 
   @override
-  String get reviewCommentHint =>
-      'Tell us about the place, cleanliness and hosting.';
+  String get reviewCommentHint => 'Tell us about the place, cleanliness and hosting.';
 
   @override
   String reviewCommentCounter(int count, int max) {
@@ -246,19 +238,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewBackToBooking => 'Back to booking';
 
   @override
-  String get reviewCheckoutNotConfirmed =>
-      'You can rate the stay once your check-out is confirmed.';
+  String get reviewCheckoutNotConfirmed => 'You can rate the stay once your check-out is confirmed.';
 
   @override
   String get reviewAlreadySubmitted => 'You have already reviewed this stay.';
 
   @override
-  String get reviewCommentTooLong =>
-      'Your comment is too long. Shorten it and try again.';
+  String get reviewCommentTooLong => 'Your comment is too long. Shorten it and try again.';
 
   @override
-  String get reviewCommentTooShort =>
-      'Your comment is too short. Add more or leave it empty.';
+  String get reviewCommentTooShort => 'Your comment is too short. Add more or leave it empty.';
 
   @override
   String get accountEmpty => 'Your account details will appear here.';
@@ -270,8 +259,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authRegisterTitle => 'Create your account';
 
   @override
-  String get authPhoneInvalid =>
-      'Enter a valid 11-digit Egyptian mobile number.';
+  String get authPhoneInvalid => 'Enter a valid 11-digit Egyptian mobile number.';
 
   @override
   String get authEmailComingSoon => 'Email sign-up is coming soon.';
@@ -354,8 +342,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authCodeIncomplete => 'Enter all 6 digits of the code.';
 
   @override
-  String get authPasswordRule =>
-      'At least 8 characters with a letter and a number';
+  String get authPasswordRule => 'At least 8 characters with a letter and a number';
 
   @override
   String get authPasswordWeak => 'Weak';
@@ -373,8 +360,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authRecoveryTitle => 'Recover your password';
 
   @override
-  String get authRecoveryDescription =>
-      'Enter your email and we will send a recovery code.';
+  String get authRecoveryDescription => 'Enter your email and we will send a recovery code.';
 
   @override
   String get authNewPasswordTitle => 'New password';
@@ -443,8 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeUpcomingConfirmed => 'Confirmed';
 
   @override
-  String get homeEmpty =>
-      'No apartments to show right now. Try a different destination or dates.';
+  String get homeEmpty => 'No apartments to show right now. Try a different destination or dates.';
 
   @override
   String homeSectionError(String section) {
@@ -548,8 +533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortNewest => 'Newest';
 
   @override
-  String get searchNoResults =>
-      'No apartments are available for these criteria.';
+  String get searchNoResults => 'No apartments are available for these criteria.';
 
   @override
   String get searchNoResultsHint => 'Try changing the dates or filters.';
@@ -558,8 +542,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchDatesNeededHint => 'Choose dates to be able to book.';
 
   @override
-  String get searchDatesDropped =>
-      'The dates in the link have passed. Choose new dates.';
+  String get searchDatesDropped => 'The dates in the link have passed. Choose new dates.';
 
   @override
   String get searchChooseDates => 'Choose dates';
@@ -634,12 +617,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarRangeInvalid => 'This range includes unavailable nights.';
 
   @override
-  String get calendarRangeNotLoaded =>
-      'Availability for a month in this range is still loading. Try again in a moment.';
+  String get calendarRangeNotLoaded => 'Availability for a month in this range is still loading. Try again in a moment.';
 
   @override
-  String get calendarRangeLoadFailed =>
-      'Availability for a month in this range failed to load. Open that month and tap retry.';
+  String get calendarRangeLoadFailed => 'Availability for a month in this range failed to load. Open that month and tap retry.';
 
   @override
   String calendarNightsSelected(int count) {
@@ -753,12 +734,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get policyAfterDeadline =>
-      'If you cancel after that and before the stay, you lose only the deposit and get the rest back.';
+  String get policyAfterDeadline => 'If you cancel after that and before the stay, you lose only the deposit and get the rest back.';
 
   @override
-  String get policyFullyPaidLate =>
-      'If the booking is fully paid and you cancel more than 24 hours after check-in time, it is not refundable.';
+  String get policyFullyPaidLate => 'If the booking is fully paid and you cancel more than 24 hours after check-in time, it is not refundable.';
 
   @override
   String get propertyAvailability => 'Availability';
@@ -801,8 +780,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookNow => 'Book now';
 
   @override
-  String get propertyTermsUpdated =>
-      'The terms were updated. Review them before booking.';
+  String get propertyTermsUpdated => 'The terms were updated. Review them before booking.';
 
   @override
   String get propertyShare => 'Share';
@@ -822,30 +800,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryEmpty => 'This property has no photos.';
 
   @override
-  String get errorAccountSuspended =>
-      'Your account is suspended. Please contact support.';
+  String get errorAccountSuspended => 'Your account is suspended. Please contact support.';
 
   @override
-  String get authPhoneAlreadyUsed =>
-      'This number is already used by another account.';
+  String get authPhoneAlreadyUsed => 'This number is already used by another account.';
 
   @override
-  String get bookingPolicyOutOfBounds =>
-      'The price is not fixed for these dates. Try other dates or contact support.';
+  String get bookingPolicyOutOfBounds => 'The price is not fixed for these dates. Try other dates or contact support.';
 
   @override
   String get errorConflict => 'The data changed. Refresh and try again.';
 
   @override
-  String get bookingStateChanged =>
-      'The booking status changed. Please refresh.';
+  String get bookingStateChanged => 'The booking status changed. Please refresh.';
 
   @override
   String get errorDuplicateOperation => 'This operation was already done.';
 
   @override
-  String get paymentVerificationIssue =>
-      'There is an issue verifying the payment. Our team will contact you.';
+  String get paymentVerificationIssue => 'There is an issue verifying the payment. Our team will contact you.';
 
   @override
   String get close => 'Close';
@@ -860,8 +833,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingPickCheckOut => 'Pick your check-out day';
 
   @override
-  String get bookingRangeHasUnavailable =>
-      'This range includes an unavailable day. Choose other dates.';
+  String get bookingRangeHasUnavailable => 'This range includes an unavailable day. Choose other dates.';
 
   @override
   String bookingNightsCount(String count) {
@@ -892,8 +864,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bookingStartFromProperty =>
-      'Start the booking from the apartment page.';
+  String get bookingStartFromProperty => 'Start the booking from the apartment page.';
 
   @override
   String get bookingSummaryTitle => 'Booking summary';
@@ -922,15 +893,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingPolicyTitle => 'Terms and cancellation policy';
 
   @override
-  String get bookingSummaryOwnerNotice =>
-      'Your request goes to the owner after payment. If they decline or do not reply within 24 hours, you get a full refund.';
+  String get bookingSummaryOwnerNotice => 'Your request goes to the owner after payment. If they decline or do not reply within 24 hours, you get a full refund.';
 
   @override
   String get bookingGoToPayment => 'Go to payment';
 
   @override
-  String get paymentReturnHint =>
-      'If you finished paying, tap here so we can check it.';
+  String get paymentReturnHint => 'If you finished paying, tap here so we can check it.';
 
   @override
   String get paymentCheckStatus => 'Check payment';
@@ -939,16 +908,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentVerifying => 'Verifying your payment…';
 
   @override
-  String get paymentVerifyingBody =>
-      'This can take a few minutes. We will notify you once it is confirmed.';
+  String get paymentVerifyingBody => 'This can take a few minutes. We will notify you once it is confirmed.';
 
   @override
-  String get paymentSuccessTitle =>
-      'Payment received and your request was sent to the owner';
+  String get paymentSuccessTitle => 'Payment received and your request was sent to the owner';
 
   @override
-  String get paymentSuccessBody =>
-      'The dates are held for you until the owner replies.';
+  String get paymentSuccessBody => 'The dates are held for you until the owner replies.';
 
   @override
   String ownerDeadlineCountdown(String time) {
@@ -973,8 +939,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentTryAgain => 'Try again';
 
   @override
-  String get paymentConflictTitle =>
-      'These dates were booked before your payment completed';
+  String get paymentConflictTitle => 'These dates were booked before your payment completed';
 
   @override
   String paymentConflictBody(String amount) {
@@ -985,12 +950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentFindOtherDates => 'Find other dates';
 
   @override
-  String get paymentTimeoutTitle =>
-      'We have not received payment confirmation yet';
+  String get paymentTimeoutTitle => 'We have not received payment confirmation yet';
 
   @override
-  String get paymentTimeoutBody =>
-      'Don\'t worry and don\'t pay again. We will notify you once it is confirmed.';
+  String get paymentTimeoutBody => 'Don\'t worry and don\'t pay again. We will notify you once it is confirmed.';
 
   @override
   String get paymentResumeCheckout => 'Return to checkout';
@@ -1020,8 +983,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyTitle => 'Confirm your details';
 
   @override
-  String get verifyIntro =>
-      'Before your first booking we confirm your email and mobile number with a code sent to your email.';
+  String get verifyIntro => 'Before your first booking we confirm your email and mobile number with a code sent to your email.';
 
   @override
   String get verifyEmailCodeHint => 'Enter the code sent to your email';
@@ -1112,12 +1074,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingStatusUnknown => 'Booking update';
 
   @override
-  String get bookingMsgPaymentPending =>
-      'Payment is not completed yet. Complete it to send your request to the owner.';
+  String get bookingMsgPaymentPending => 'Payment is not completed yet. Complete it to send your request to the owner.';
 
   @override
-  String get bookingMsgPaymentVerifying =>
-      'We are verifying your payment. This can take minutes; we will notify you once confirmed.';
+  String get bookingMsgPaymentVerifying => 'We are verifying your payment. This can take minutes; we will notify you once confirmed.';
 
   @override
   String bookingMsgAwaitingOwner(String deadline) {
@@ -1125,8 +1085,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bookingMsgAwaitingOwnerNoDeadline =>
-      'Paid and sent to the owner. The dates are held for you until they reply.';
+  String get bookingMsgAwaitingOwnerNoDeadline => 'Paid and sent to the owner. The dates are held for you until they reply.';
 
   @override
   String get bookingMsgConfirmed => 'Your booking is confirmed!';
@@ -1140,8 +1099,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingMsgCheckedIn => 'Enjoy your stay.';
 
   @override
-  String get bookingMsgCompleted =>
-      'Your stay is complete. Tell us how it went!';
+  String get bookingMsgCompleted => 'Your stay is complete. Tell us how it went!';
 
   @override
   String get bookingMsgCompletedNoReview => 'Your stay is complete.';
@@ -1160,8 +1118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingMsgCancelled => 'The booking was cancelled.';
 
   @override
-  String get bookingMsgNoShow =>
-      'A no-show was recorded. Contact support with any questions.';
+  String get bookingMsgNoShow => 'A no-show was recorded. Contact support with any questions.';
 
   @override
   String bookingMsgConflict(String amount) {
@@ -1169,12 +1126,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bookingMsgAbandoned =>
-      'The payment was not completed and nothing was charged.';
+  String get bookingMsgAbandoned => 'The payment was not completed and nothing was charged.';
 
   @override
-  String get bookingMsgUnknown =>
-      'There is an update on your booking. Contact support with any questions.';
+  String get bookingMsgUnknown => 'There is an update on your booking. Contact support with any questions.';
 
   @override
   String get bookingCode => 'Booking number';
@@ -1270,8 +1225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refundStageVerified => 'Received';
 
   @override
-  String get refundProblemHint =>
-      'There is an issue with the refund. The OnAir team is on it; you can contact support.';
+  String get refundProblemHint => 'There is an issue with the refund. The OnAir team is on it; you can contact support.';
 
   @override
   String get unfinishedPaymentBanner => 'You have an unfinished payment.';
@@ -1280,15 +1234,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unfinishedPaymentOpen => 'View';
 
   @override
-  String get quoteChangedNotice =>
-      'The price was updated. Review the new amounts before paying.';
+  String get quoteChangedNotice => 'The price was updated. Review the new amounts before paying.';
 
   @override
   String get quoteConfirmNew => 'Confirm new amounts';
 
   @override
-  String get termsChangedNotice =>
-      'The terms were updated. Review and accept them to continue.';
+  String get termsChangedNotice => 'The terms were updated. Review and accept them to continue.';
 
   @override
   String get termsAcceptNew => 'I accept the new terms';
@@ -1378,8 +1330,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsEmpty => 'No notifications yet.';
 
   @override
-  String get notificationsOffNotice =>
-      'Notifications are off. Turn them on to know as soon as the owner replies.';
+  String get notificationsOffNotice => 'Notifications are off. Turn them on to know as soon as the owner replies.';
 
   @override
   String get notificationsOpenSettings => 'Open settings';
@@ -1388,8 +1339,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushPermissionTitle => 'Turn on notifications';
 
   @override
-  String get pushPermissionBody =>
-      'So you know as soon as the owner replies to your request.';
+  String get pushPermissionBody => 'So you know as soon as the owner replies to your request.';
 
   @override
   String get pushPermissionEnable => 'Turn on';
@@ -1418,8 +1368,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBookingRequestReceivedTitle => 'Request sent';
 
   @override
-  String get notifBookingRequestReceivedBody =>
-      'The owner replies within 24 hours. Tap for details.';
+  String get notifBookingRequestReceivedBody => 'The owner replies within 24 hours. Tap for details.';
 
   @override
   String get notifBookingConfirmedTitle => 'Booking confirmed';
@@ -1431,22 +1380,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBookingRejectedTitle => 'Request declined';
 
   @override
-  String get notifBookingRejectedBody =>
-      'You will get a full refund. Tap for details.';
+  String get notifBookingRejectedBody => 'You will get a full refund. Tap for details.';
 
   @override
   String get notifBookingExpiredTitle => 'No reply in time';
 
   @override
-  String get notifBookingExpiredBody =>
-      'You will get a full refund. Tap for details.';
+  String get notifBookingExpiredBody => 'You will get a full refund. Tap for details.';
 
   @override
   String get notifBookingPaymentConflictTitle => 'Dates taken first';
 
   @override
-  String get notifBookingPaymentConflictBody =>
-      'You will get a full refund. Tap for details.';
+  String get notifBookingPaymentConflictBody => 'You will get a full refund. Tap for details.';
 
   @override
   String get notifBookingCancelledByGuestTitle => 'Booking cancelled';
@@ -1455,8 +1401,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBookingCancelledByGuestBody => 'Tap for details.';
 
   @override
-  String get notifBookingCancelledByPlatformTitle =>
-      'Booking cancelled by OnAir';
+  String get notifBookingCancelledByPlatformTitle => 'Booking cancelled by OnAir';
 
   @override
   String get notifBookingCancelledByPlatformBody => 'Tap for details.';
@@ -1525,8 +1470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifStayHostHandoverConfirmedTitle => 'Owner confirmed handover';
 
   @override
-  String get notifStayHostHandoverConfirmedBody =>
-      'Confirm you received the apartment.';
+  String get notifStayHostHandoverConfirmedBody => 'Confirm you received the apartment.';
 
   @override
   String get notifStayCheckedInTitle => 'Your stay started';
@@ -1598,15 +1542,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifAccountPhoneChangedTitle => 'Mobile number changed';
 
   @override
-  String get notifAccountPhoneChangedBody =>
-      'If this wasn\'t you, contact support.';
+  String get notifAccountPhoneChangedBody => 'If this wasn\'t you, contact support.';
 
   @override
   String get notifAccountPasswordChangedTitle => 'Password changed';
 
   @override
-  String get notifAccountPasswordChangedBody =>
-      'If this wasn\'t you, contact support.';
+  String get notifAccountPasswordChangedBody => 'If this wasn\'t you, contact support.';
 
   @override
   String get notifGenericTitle => 'You have a new update';
@@ -1615,20 +1557,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifGenericBody => 'Tap for details.';
 
   @override
-  String get stayCashNotAllowed =>
-      'Cash payment isn\'t available for this apartment.';
+  String get stayCashNotAllowed => 'Cash payment isn\'t available for this apartment.';
 
   @override
-  String get stayCashAmountChanged =>
-      'The remaining amount changed. Check the new amount.';
+  String get stayCashAmountChanged => 'The remaining amount changed. Check the new amount.';
 
   @override
-  String get stayRemainingNotPaid =>
-      'Pay the remaining amount before receiving the apartment.';
+  String get stayRemainingNotPaid => 'Pay the remaining amount before receiving the apartment.';
 
   @override
-  String get cancellationTermsChanged =>
-      'The refund amount changed. Review the new details.';
+  String get cancellationTermsChanged => 'The refund amount changed. Review the new details.';
 
   @override
   String get claimAlreadyAnswered => 'This claim was already answered.';
@@ -1675,28 +1613,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bookingMsgWaitingHandover =>
-      'You confirmed. Waiting for the owner to confirm the handover.';
+  String get bookingMsgWaitingHandover => 'You confirmed. Waiting for the owner to confirm the handover.';
 
   @override
-  String get bookingMsgHostHandedOver =>
-      'The owner confirmed the handover. Confirm you received the apartment.';
+  String get bookingMsgHostHandedOver => 'The owner confirmed the handover. Confirm you received the apartment.';
 
   @override
-  String get bookingMsgWaitingCheckout =>
-      'You confirmed leaving. Waiting for the owner to confirm receiving the apartment.';
+  String get bookingMsgWaitingCheckout => 'You confirmed leaving. Waiting for the owner to confirm receiving the apartment.';
 
   @override
-  String get bookingMsgCancelledByGuest =>
-      'You cancelled this booking. Refund details are below.';
+  String get bookingMsgCancelledByGuest => 'You cancelled this booking. Refund details are below.';
 
   @override
-  String get bookingMsgCancelledByPlatform =>
-      'OnAir cancelled this booking. Refund details are below.';
+  String get bookingMsgCancelledByPlatform => 'OnAir cancelled this booking. Refund details are below.';
 
   @override
-  String get bookingMsgReopened =>
-      'Your booking was reopened. Pay the remaining amount before check-in.';
+  String get bookingMsgReopened => 'Your booking was reopened. Pay the remaining amount before check-in.';
 
   @override
   String get ackTitleCheckin => 'Apartment handover';
@@ -1725,8 +1657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkinSheetTitle => 'Did you actually receive the apartment?';
 
   @override
-  String get checkinSheetBody =>
-      'Confirm only if you received the apartment and the keys.';
+  String get checkinSheetBody => 'Confirm only if you received the apartment and the keys.';
 
   @override
   String get checkinSheetConfirm => 'Yes, I received it';
@@ -1735,8 +1666,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutSheetTitle => 'Did you leave the apartment?';
 
   @override
-  String get checkoutSheetBody =>
-      'Confirm after you leave the apartment and hand over the keys.';
+  String get checkoutSheetBody => 'Confirm after you leave the apartment and hand over the keys.';
 
   @override
   String get checkoutSheetConfirm => 'Yes, I left';
@@ -1751,8 +1681,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remainingTitle => 'Pay the remaining amount';
 
   @override
-  String get remainingNote =>
-      'The remaining amount must be paid before you receive the apartment.';
+  String get remainingNote => 'The remaining amount must be paid before you receive the apartment.';
 
   @override
   String get remainingDueLabel => 'Due by';
@@ -1781,8 +1710,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remainingPaidBody => 'Your booking is now fully paid.';
 
   @override
-  String get remainingFailedBody =>
-      'The payment wasn\'t completed and nothing was charged. You can try again.';
+  String get remainingFailedBody => 'The payment wasn\'t completed and nothing was charged. You can try again.';
 
   @override
   String get cashTitle => 'Confirm a cash payment';
@@ -1794,8 +1722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cashAmountLocked => 'Amount, not editable';
 
   @override
-  String get cashPhoneLabel =>
-      'Mobile number of the person who received the cash';
+  String get cashPhoneLabel => 'Mobile number of the person who received the cash';
 
   @override
   String get cashPhoneHint => '01xxxxxxxxx';
@@ -1879,8 +1806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cancelReasonNoRefund =>
-      'No refund, because the booking is fully paid and more than 24 hours have passed since the scheduled check-in.';
+  String get cancelReasonNoRefund => 'No refund, because the booking is fully paid and more than 24 hours have passed since the scheduled check-in.';
 
   @override
   String get cancelReasonTitle => 'Reason (optional)';
@@ -1921,8 +1847,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get claimsSectionTitle => 'Damage claims';
 
   @override
-  String get claimProtection =>
-      'No amount will be deducted without your agreement or a decision from OnAir.';
+  String get claimProtection => 'No amount will be deducted without your agreement or a decision from OnAir.';
 
   @override
   String get claimAmount => 'Amount claimed';
@@ -2105,8 +2030,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPhoneNewTitle => 'Change phone number';
 
   @override
-  String get confirmPhoneSubtitle =>
-      'We\'ll send a code to this number on WhatsApp to make sure it\'s yours.';
+  String get confirmPhoneSubtitle => 'We\'ll send a code to this number on WhatsApp to make sure it\'s yours.';
 
   @override
   String get confirmPhoneEmailLabel => 'Your account';
@@ -2121,8 +2045,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPhoneLeaveTitle => 'Leave registration?';
 
   @override
-  String get confirmPhoneLeaveBody =>
-      'If you leave, your registration won\'t be completed.';
+  String get confirmPhoneLeaveBody => 'If you leave, your registration won\'t be completed.';
 
   @override
   String get confirmPhoneLeaveConfirm => 'Leave';
@@ -2161,8 +2084,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsappEditNumber => 'Change number';
 
   @override
-  String get whatsappNotOnWhatsApp =>
-      'This number isn\'t on WhatsApp. Use a number that has WhatsApp.';
+  String get whatsappNotOnWhatsApp => 'This number isn\'t on WhatsApp. Use a number that has WhatsApp.';
 
   @override
   String get whatsappContactSupport => 'Contact support';
@@ -2176,12 +2098,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get otpBlockedNoDate =>
-      'Code sending is paused for now. Contact support if you need help.';
+  String get otpBlockedNoDate => 'Code sending is paused for now. Contact support if you need help.';
 
   @override
-  String get authRateLimitedNoTime =>
-      'Too many attempts. Try again in a little while.';
+  String get authRateLimitedNoTime => 'Too many attempts. Try again in a little while.';
 
   @override
   String whatsappNotSentYet(String phone) {
@@ -2189,12 +2109,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get otpAttestationFailed =>
-      'We couldn\'t verify this app. Update it from the store and try again.';
+  String get otpAttestationFailed => 'We couldn\'t verify this app. Update it from the store and try again.';
 
   @override
-  String get otpTemporarilyUnavailable =>
-      'The service is busy right now. Try again shortly.';
+  String get otpTemporarilyUnavailable => 'The service is busy right now. Try again shortly.';
 
   @override
   String get otpAttemptsExceeded => 'Too many attempts. Request a new code.';
@@ -2236,8 +2154,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportSubtitle => 'We\'re here to help';
 
   @override
-  String get supportHeroBody =>
-      'Open a new case or follow your existing ones — the OnAir team will reply shortly.';
+  String get supportHeroBody => 'Open a new case or follow your existing ones — the OnAir team will reply shortly.';
 
   @override
   String supportCaseNumber(Object code) {
@@ -2358,8 +2275,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportOpenNewCase => 'Open a new case';
 
   @override
-  String get supportResolvedNotice =>
-      'This case was resolved. Still need help? Reply here and we\'ll reopen it.';
+  String get supportResolvedNotice => 'This case was resolved. Still need help? Reply here and we\'ll reopen it.';
 
   @override
   String get supportCaseNotFound => 'This case isn\'t available';
@@ -2399,8 +2315,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get supportAttachmentRejectedType =>
-      'This type isn\'t allowed. Photos or PDF only';
+  String get supportAttachmentRejectedType => 'This type isn\'t allowed. Photos or PDF only';
 
   @override
   String supportAttachmentRejectedTooMany(int count) {
@@ -2470,8 +2385,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountCrashReports => 'Send crash reports';
 
   @override
-  String get accountCrashReportsHint =>
-      'Helps us fix problems. May be linked to a booking';
+  String get accountCrashReportsHint => 'Helps us fix problems. May be linked to a booking';
 
   @override
   String get settingsThemeSystem => 'System';
@@ -2504,6 +2418,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSignOutConfirm => 'Sign out of your account?';
 
   @override
+  String get accountSignOutCancel => 'Cancel';
+
+  @override
   String get accountDelete => 'Delete account';
 
   @override
@@ -2525,15 +2442,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountPasswordMismatch => 'Passwords don\'t match';
 
   @override
-  String get accountPasswordSameAsOld =>
-      'Choose a password different from the current one';
+  String get accountPasswordSameAsOld => 'Choose a password different from the current one';
 
   @override
   String get accountPasswordIncorrect => 'Current password is incorrect';
 
   @override
-  String get accountPasswordChanged =>
-      'Password changed, and other devices were signed out';
+  String get accountPasswordChanged => 'Password changed, and other devices were signed out';
 
   @override
   String get accountDevices => 'Signed-in devices';
@@ -2561,12 +2476,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountEndOthers => 'Sign out of all other devices';
 
   @override
-  String get accountEndOthersConfirm =>
-      'You\'ll be signed out everywhere except this device';
+  String get accountEndOthersConfirm => 'You\'ll be signed out everywhere except this device';
 
   @override
-  String get accountSessionIsCurrent =>
-      'This is your current device. Use \"Sign out\"';
+  String get accountSessionIsCurrent => 'This is your current device. Use \"Sign out\"';
 
   @override
   String get prefsDeviceBlocked => 'Device notifications are off for this app';
@@ -2590,8 +2503,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefsSaveFailed => 'Couldn\'t save the change';
 
   @override
-  String get prefsUnavailable =>
-      'Notification settings aren\'t available right now. Try again shortly';
+  String get prefsUnavailable => 'Notification settings aren\'t available right now. Try again shortly';
 
   @override
   String get notifCategoryBooking => 'Bookings';
@@ -2621,12 +2533,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteTitle => 'Delete account';
 
   @override
-  String get deleteWhatGoes =>
-      'We\'ll erase your personal data: name, email, phone, favorites and preferences';
+  String get deleteWhatGoes => 'We\'ll erase your personal data: name, email, phone, favorites and preferences';
 
   @override
-  String get deleteWhatStays =>
-      'Past bookings and payments stay on record without your personal data, as the law requires';
+  String get deleteWhatStays => 'Past bookings and payments stay on record without your personal data, as the law requires';
 
   @override
   String get deleteFinal => 'Deletion is final and can\'t be undone';
@@ -2667,8 +2577,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteDone => 'Your account was deleted';
 
   @override
-  String get accountHasActiveBookings =>
-      'You can\'t delete your account while a booking or refund is still active';
+  String get accountHasActiveBookings => 'You can\'t delete your account while a booking or refund is still active';
 
   @override
   String get exitConfirmHint => 'Press back again to exit';

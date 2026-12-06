@@ -2496,6 +2496,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountSignOutConfirm => 'تخرج من حسابك؟';
 
   @override
+  String get accountSignOutCancel => 'إلغاء';
+
+  @override
   String get accountDelete => 'حذف الحساب';
 
   @override

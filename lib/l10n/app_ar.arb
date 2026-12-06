@@ -1345,6 +1345,7 @@
   "accountPrivacy": "سياسة الخصوصية",
   "accountSignOut": "تسجيل الخروج",
   "accountSignOutConfirm": "تخرج من حسابك؟",
+  "accountSignOutCancel": "إلغاء",
   "accountDelete": "حذف الحساب",
   "accountVisitorTitle": "سجّل دخولك عشان تتابع حجوزاتك",
   "accountChangePassword": "تغيير كلمة المرور",

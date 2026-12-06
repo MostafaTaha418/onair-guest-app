@@ -498,7 +498,7 @@ final class _SignOutRowState extends State<_SignOutRow> {
         title: l10n.accountSignOutConfirm,
         body: '',
         confirmLabel: l10n.accountSignOut,
-        cancelLabel: l10n.supportKeepEditing,
+        cancelLabel: l10n.accountSignOutCancel,
         onConfirm: () => Navigator.of(sheetContext).pop(true),
       ),
     );

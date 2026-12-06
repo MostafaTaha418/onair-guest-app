@@ -1045,6 +1045,7 @@
   "accountPrivacy": "Privacy policy",
   "accountSignOut": "Sign out",
   "accountSignOutConfirm": "Sign out of your account?",
+  "accountSignOutCancel": "Cancel",
   "accountDelete": "Delete account",
   "accountVisitorTitle": "Sign in to manage your bookings",
   "accountChangePassword": "Change password",

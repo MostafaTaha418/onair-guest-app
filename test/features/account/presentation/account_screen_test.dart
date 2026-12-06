@@ -282,6 +282,8 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(coordinator.calls, 0); // only after the sheet confirms
+    // GA-30: the cancel button says «Cancel», not a support-form string.
+    expect(find.text(l10n.accountSignOutCancel), findsOneWidget);
     await tester.tap(find.text(l10n.accountSignOut).last);
     await tester.pumpAndSettle();
     expect(coordinator.calls, 1);
