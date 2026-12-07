@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:on_air/core/config/app_config.dart';
 import 'package:on_air/core/push/push_messages.dart';
+import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/features/notifications/presentation/in_app_notification_banner.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
 
@@ -97,8 +98,49 @@ void main() {
       onDismiss: () => dismissed = true,
     );
 
-    await tester.tap(find.byTooltip(l10n.close));
+    await tester.tap(find.bySemanticsLabel(l10n.close));
     await tester.pump();
+    expect(dismissed, isTrue);
+  });
+
+  // GA-31: in the app the banner sits in MaterialApp's `builder`, above the
+  // Navigator, so there is no Overlay for a tooltip to use.
+  testWidgets('outside the Navigator the close button needs no Overlay', (
+    tester,
+  ) async {
+    var dismissed = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: OnAirTheme.light,
+        home: const SizedBox.shrink(),
+        builder: (context, child) => Stack(
+          children: [
+            child ?? const SizedBox(),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: InAppNotificationBanner(
+                message: const PushMessage(
+                  type: 'payment.failed',
+                  targetId: 'x',
+                ),
+                onOpen: (_) {},
+                onDismiss: () => dismissed = true,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel(l10n.close), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(l10n.close));
     expect(dismissed, isTrue);
   });
 }

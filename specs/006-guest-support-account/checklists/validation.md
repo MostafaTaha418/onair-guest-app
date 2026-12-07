@@ -59,7 +59,7 @@ Infinix Note 50s, debug build 3002 (re-signed with the upload key), English ligh
 ### Findings
 1. **Mock only, fixed**: in the app's own mock mode (`bootstrap.dart`) uploads were not registered with the support server, so creating a case with any attachment failed with NOT_FOUND, shown as «This property is currently unavailable». The test helper wired it, the app did not. Fixed: `_MockUploadSigner` now reports each upload to `MockSupportServer.registerDraftAttachment`.
 2. **Fixed**: the FAQ «No results» «New case» button spanned the screen edge to edge; the list now has the side padding.
-3. **Open (GA-31)**: every case creation shows a red debug screen «No Overlay widget found. RawTooltip» for about a second before the new case appears (reproduced twice, also without attachments). The widget in the error is an `IconButton` with a tooltip inside a `TextField` suffix (the password eye in the sign-in screen is the only such widget in the app); likely a sign-in route still mounted under the stack while `pushReplacement` runs. Debug builds only so far; not checked in release.
+3. **Fixed (GA-31, 2026-12-07)**: the red debug screen «No Overlay widget found. RawTooltip» came from the in-app notification banner, not the sign-in screen: it is drawn in `MaterialApp.builder`, above the Navigator, so the tooltip on its close button had no Overlay. The tooltip was replaced by the icon's semantic label; `in_app_banner_test.dart` covers the banner outside the Navigator (it failed with the same RawTooltip error before the fix).
 
 ## Case list and photo preparation (T102)
 

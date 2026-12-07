@@ -100,9 +100,11 @@ final class _InAppNotificationBannerState
                       ],
                     ),
                   ),
+                  // No tooltip: the banner sits above the Navigator (app.dart),
+                  // where no Overlay exists for one to open in (GA-31). The
+                  // icon's label names the button for TalkBack.
                   IconButton(
-                    tooltip: l10n.close,
-                    icon: const Icon(AppIcons.close),
+                    icon: Icon(AppIcons.close, semanticLabel: l10n.close),
                     onPressed: widget.onDismiss,
                   ),
                 ],
