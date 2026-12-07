@@ -67,14 +67,6 @@
 
 ## 3) تطبيق المستأجر (Guest App) — `D:\flutter\on_air`
 
-### اختبارات العزل والأمان (Spec 008 / US1)
-
-- [x] **GA-08 — تشغيل اختبارات العزل على Staging** `[أنا]` 🔴 · نجح 2026-12-05: الاختبارات الستة كلها خضراء (1+4+3+8+1+3) على Staging الحقيقي، من غير موبايل: نسخة مؤقتة من الملفات في `test/` بـ`TestWidgetsFlutterBinding` و`HttpOverrides.global = null` (عشان الاتصال الحقيقي)، وتتشغّل بـ`flutter test` على الـ VM بملفي `env/staging.json` و`env/staging-test-accounts.json`، وتتمسح بعد التشغيل. ملحوظة: الاختبار الأخير في `incomplete_account` بيطلب حذف حساب C (متوقع).
-  - الاختبارات: `payment_isolation_staging_test`، `review_favorite_notification_isolation_staging_test`، `incomplete_account_staging_test`، `booking_isolation_test`، `isolation_test`، `support_isolation_staging_test` (T011–T013، T026).
-  - الجاهز: حسابات A/B/C، و`env/staging-test-accounts.json` فيه `SEED_PROPERTY_DEPOSIT_ID`.
-  - العقبة: `flutter test` على الموبايل بيمسح التطبيق (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`)، وWindows مفيهوش Visual Studio 2019. الحل: `flutter drive` بنسخة مبنية ومعاد توقيعها مع نسخة احتياطية لبيانات التطبيق واسترجاعها.
-  - ناتج عن: NOW-02.
-
 ### قصر تطبيق الجيست على حسابات «مستأجر» فقط
 
 - [ ] **GA-22 — حساب واحد للجيست والشريك، مع منع الأدمن/الموظفين من تطبيق الجيست** `[أنا + إنت + طارق]` 🔴
