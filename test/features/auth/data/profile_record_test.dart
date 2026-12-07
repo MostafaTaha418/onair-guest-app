@@ -80,4 +80,67 @@ void main() {
     expect(record.acceptedTermsVersion, isNull);
     expect(record.acceptedTermsAt, isNull);
   });
+  group('role scoped state (backend #103 and #104)', () {
+    test('an active platform workspace member is platform staff', () {
+      final record = ProfileRecord.fromJson(const {
+        'profile_status': 'active',
+        'workspaces': [
+          {'kind': 'platform', 'status': 'active'},
+        ],
+      });
+      expect(record.isPlatformStaff, isTrue);
+    });
+
+    test('partner workspaces and inactive platform members are not staff', () {
+      final partner = ProfileRecord.fromJson(const {
+        'profile_status': 'active',
+        'workspaces': [
+          {'kind': 'office', 'status': 'active'},
+        ],
+      });
+      final suspended = ProfileRecord.fromJson(const {
+        'profile_status': 'active',
+        'workspaces': [
+          {'kind': 'platform', 'status': 'suspended'},
+        ],
+      });
+      expect(partner.isPlatformStaff, isFalse);
+      expect(suspended.isPlatformStaff, isFalse);
+      expect(ProfileRecord.fromJson(const {}).isPlatformStaff, isFalse);
+    });
+
+    test('a suspended or deleted guest role limits only this app', () {
+      expect(
+        ProfileRecord.fromJson(const {
+          'profile_status': 'active',
+          'guest_status': 'suspended',
+        }).status,
+        AccountStatus.suspended,
+      );
+      expect(
+        ProfileRecord.fromJson(const {
+          'profile': {'status': 'active', 'guest_status': 'deleted'},
+        }).status,
+        AccountStatus.deleted,
+      );
+      expect(
+        ProfileRecord.fromJson(const {
+          'profile_status': 'active',
+          'guest_status': 'active',
+          'partner_status': 'suspended',
+        }).status,
+        AccountStatus.active,
+      );
+    });
+
+    test('an incomplete account stays incomplete whatever the guest role', () {
+      expect(
+        ProfileRecord.fromJson(const {
+          'profile_status': 'incomplete',
+          'guest_status': 'active',
+        }).status,
+        AccountStatus.incomplete,
+      );
+    });
+  });
 }

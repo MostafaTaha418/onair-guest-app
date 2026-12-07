@@ -44,6 +44,8 @@ enum ErrorCode {
   passwordIncorrect,
   passwordWeak,
   accountHasActiveBookings,
+  staffAccountNotAllowed,
+  cannotBookOwnProperty,
   checkoutNotConfirmed,
   alreadyReviewed,
   commentTooLong,

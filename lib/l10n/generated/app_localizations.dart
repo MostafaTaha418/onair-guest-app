@@ -1454,6 +1454,18 @@ abstract class AppLocalizations {
   /// **'الحساب موقوف. تواصل مع خدمة العملاء.'**
   String get errorAccountSuspended;
 
+  /// No description provided for @authStaffAccountNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب الإدارة لا يمكنه استخدام تطبيق المستأجر. استخدم حساب مستأجر.'**
+  String get authStaffAccountNotAllowed;
+
+  /// No description provided for @errorCannotBookOwnProperty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حجز العقار الخاص بك'**
+  String get errorCannotBookOwnProperty;
+
   /// No description provided for @authPhoneAlreadyUsed.
   ///
   /// In ar, this message translates to:
@@ -4625,8 +4637,20 @@ abstract class AppLocalizations {
   /// No description provided for @deleteWhatGoes.
   ///
   /// In ar, this message translates to:
-  /// **'هنمسح بياناتك الشخصية: الاسم والبريد والرقم والمفضلة والتفضيلات'**
+  /// **'هنمسح بيانات حساب المستأجر: المفضلة والأجهزة المسجّلة. ولو مفيش حساب شريك بنفس البريد هنمسح كمان الاسم والبريد والرقم والتفضيلات'**
   String get deleteWhatGoes;
+
+  /// No description provided for @deleteScopeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحذف هنا لحساب المستأجر بس. لو عندك حساب شريك (مالك عقار أو مكتب) بنفس البريد، هيفضل زي ما هو وتقدر تدخل بيه في تطبيق الشركاء'**
+  String get deleteScopeNote;
+
+  /// No description provided for @accountGuestDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحذف حساب المستأجر ده. تواصل مع خدمة العملاء لو عايز ترجّعه.'**
+  String get accountGuestDeleted;
 
   /// No description provided for @deleteWhatStays.
   ///

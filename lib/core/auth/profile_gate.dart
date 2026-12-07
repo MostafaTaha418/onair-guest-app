@@ -8,4 +8,12 @@ abstract final class ProfileGate {
   static Stream<void> get events => _controller.stream;
 
   static void notify() => _controller.add(null);
+
+  static final _staffController = StreamController<void>.broadcast();
+
+  /// A `guest_*` call answered `STAFF_ACCOUNT_NOT_ALLOWED`: the session
+  /// belongs to platform staff and AuthCubit ends it (backend #103).
+  static Stream<void> get staffEvents => _staffController.stream;
+
+  static void notifyStaff() => _staffController.add(null);
 }

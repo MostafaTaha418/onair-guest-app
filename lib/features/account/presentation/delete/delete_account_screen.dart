@@ -152,6 +152,7 @@ final class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               const SizedBox(height: Dimens.space16),
               _bullet(context, l10n.deleteWhatGoes),
               _bullet(context, l10n.deleteWhatStays),
+              _bullet(context, l10n.deleteScopeNote),
               _bullet(context, l10n.deleteFinal),
               const SizedBox(height: Dimens.space16),
               MergeSemantics(

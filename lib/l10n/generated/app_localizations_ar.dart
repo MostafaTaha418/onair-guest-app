@@ -829,6 +829,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorAccountSuspended => 'الحساب موقوف. تواصل مع خدمة العملاء.';
 
   @override
+  String get authStaffAccountNotAllowed =>
+      'حساب الإدارة لا يمكنه استخدام تطبيق المستأجر. استخدم حساب مستأجر.';
+
+  @override
+  String get errorCannotBookOwnProperty => 'لا يمكن حجز العقار الخاص بك';
+
+  @override
   String get authPhoneAlreadyUsed => 'الرقم ده مستخدم في حساب تاني.';
 
   @override
@@ -2615,7 +2622,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteWhatGoes =>
-      'هنمسح بياناتك الشخصية: الاسم والبريد والرقم والمفضلة والتفضيلات';
+      'هنمسح بيانات حساب المستأجر: المفضلة والأجهزة المسجّلة. ولو مفيش حساب شريك بنفس البريد هنمسح كمان الاسم والبريد والرقم والتفضيلات';
+
+  @override
+  String get deleteScopeNote =>
+      'الحذف هنا لحساب المستأجر بس. لو عندك حساب شريك (مالك عقار أو مكتب) بنفس البريد، هيفضل زي ما هو وتقدر تدخل بيه في تطبيق الشركاء';
+
+  @override
+  String get accountGuestDeleted =>
+      'اتحذف حساب المستأجر ده. تواصل مع خدمة العملاء لو عايز ترجّعه.';
 
   @override
   String get deleteWhatStays =>

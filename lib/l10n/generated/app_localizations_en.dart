@@ -826,6 +826,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account is suspended. Please contact support.';
 
   @override
+  String get authStaffAccountNotAllowed =>
+      'Admin accounts can\'t use the guest app. Sign in with a guest account instead.';
+
+  @override
+  String get errorCannotBookOwnProperty => 'You can\'t book your own property';
+
+  @override
   String get authPhoneAlreadyUsed =>
       'This number is already used by another account.';
 
@@ -2625,7 +2632,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteWhatGoes =>
-      'We\'ll erase your personal data: name, email, phone, favorites and preferences';
+      'We\'ll erase your guest account data: favorites and registered devices. If no partner account uses the same email, we also erase your name, email, phone and preferences';
+
+  @override
+  String get deleteScopeNote =>
+      'This deletes your guest account only. A partner account (property or office owner) on the same email stays as it is, and you can still sign in to the partner app';
+
+  @override
+  String get accountGuestDeleted =>
+      'This guest account was deleted. Contact support if you want it back.';
 
   @override
   String get deleteWhatStays =>

@@ -11,6 +11,7 @@ final class ProfileRecord {
     // A missing payload or field is `unknown`: the server decides, and only
     // an explicit 'incomplete' enters «أكّد رقمك» (review fix 6).
     this.status = AccountStatus.unknown,
+    this.isPlatformStaff = false,
     this.authProviders = const {},
     this.hasPassword = true,
     this.hasPasswordKnown = false,
@@ -37,12 +38,28 @@ final class ProfileRecord {
     };
     final rawStatus =
         json['profile_status'] as String? ?? nestedProfile['status'] as String?;
-    final status = AccountStatus.fromJson(rawStatus);
-    if (status == AccountStatus.unknown && rawStatus != null) {
+    final accountStatus = AccountStatus.fromJson(rawStatus);
+    if (accountStatus == AccountStatus.unknown && rawStatus != null) {
       _log.warning('profiles.status is not recognized by this build');
     }
+    // One account serves the guest and the partner apps; each role has its own
+    // state (backend #104). `profiles.status` stays the whole-account state
+    // (incomplete / suspended), so a guest role that is suspended or deleted
+    // is surfaced here the same way: the tenant app shows its suspended
+    // screen while the partner role keeps working.
+    final guestStatus = AccountStatus.fromJson(
+      json['guest_status'] as String? ??
+          nestedProfile['guest_status'] as String?,
+    );
+    final status =
+        accountStatus == AccountStatus.active &&
+            (guestStatus == AccountStatus.suspended ||
+                guestStatus == AccountStatus.deleted)
+        ? guestStatus
+        : accountStatus;
     return ProfileRecord(
       status: status,
+      isPlatformStaff: _hasActivePlatformMembership(json['workspaces']),
       authProviders:
           ((json['auth_providers'] as List<dynamic>?) ?? const <dynamic>[])
               .whereType<String>()
@@ -81,6 +98,12 @@ final class ProfileRecord {
   }
 
   final AccountStatus status;
+
+  /// An active member of the platform workspace (admin or dashboard staff).
+  /// Such accounts cannot use the tenant app (backend #103); the server
+  /// refuses every `guest_*` call with `STAFF_ACCOUNT_NOT_ALLOWED`, and this
+  /// flag lets the app sign them out right after sign-in.
+  final bool isPlatformStaff;
   final Set<AuthProvider> authProviders;
   final bool hasPassword;
 
@@ -95,6 +118,15 @@ final class ProfileRecord {
   final String? acceptedTermsVersion;
   final DateTime? acceptedTermsAt;
 }
+
+bool _hasActivePlatformMembership(Object? workspaces) =>
+    workspaces is List &&
+    workspaces.any(
+      (item) =>
+          item is Map &&
+          item['kind'] == 'platform' &&
+          item['status'] == 'active',
+    );
 
 abstract interface class ProfileSource {
   Future<ProfileRecord> loadOwnProfile(String userId);

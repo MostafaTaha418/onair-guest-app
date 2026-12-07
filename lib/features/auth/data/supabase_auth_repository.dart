@@ -317,6 +317,7 @@ final class SupabaseAuthRepository implements AuthRepository {
   Future<GuestAccount?> _accountFor(PhoneAuthUser? user) async {
     if (user == null) return null;
     final profile = await _profiles.loadOwnProfile(user.id);
+    if (profile.isPlatformStaff) throw const AuthStaffAccountNotAllowed();
     return GuestAccount(
       id: user.id,
       status: profile.status,

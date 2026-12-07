@@ -144,5 +144,42 @@ void main() {
 
       expect(events, hasLength(2));
     });
+
+    test(
+      'ACCOUNT_SUSPENDED refreshes the account so the router moves',
+      () async {
+        final events = <void>[];
+        final subscription = ProfileGate.events.listen(events.add);
+        addTearDown(subscription.cancel);
+
+        ErrorMapper.fromCode('ACCOUNT_SUSPENDED');
+        await pumpEventQueue();
+
+        expect(events, hasLength(1));
+      },
+    );
+
+    test('the staff code reaches only the staff channel', () async {
+      final gate = <void>[];
+      final staff = <void>[];
+      final gateSubscription = ProfileGate.events.listen(gate.add);
+      final staffSubscription = ProfileGate.staffEvents.listen(staff.add);
+      addTearDown(gateSubscription.cancel);
+      addTearDown(staffSubscription.cancel);
+
+      final error = ErrorMapper.fromCode('STAFF_ACCOUNT_NOT_ALLOWED');
+      await pumpEventQueue();
+
+      expect(error.code, ErrorCode.staffAccountNotAllowed);
+      expect(error.messageKey, 'authStaffAccountNotAllowed');
+      expect(gate, isEmpty);
+      expect(staff, hasLength(1));
+    });
+
+    test('CANNOT_BOOK_OWN_PROPERTY has its own message', () {
+      final error = ErrorMapper.fromCode('CANNOT_BOOK_OWN_PROPERTY');
+      expect(error.code, ErrorCode.cannotBookOwnProperty);
+      expect(error.messageKey, 'errorCannotBookOwnProperty');
+    });
   });
 }

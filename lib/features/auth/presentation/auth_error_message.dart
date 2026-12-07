@@ -16,6 +16,7 @@ String authErrorMessage(
     ),
   ),
   AuthNetworkFailure() => l10n.errorNoConnection,
+  AuthStaffAccountNotAllowed() => l10n.authStaffAccountNotAllowed,
   AuthRequestRejected(code: 'INVALID_CREDENTIALS') =>
     l10n.authInvalidCredentials,
   AuthRequestRejected(code: 'PHONE_COUNTRY_NOT_SUPPORTED') =>

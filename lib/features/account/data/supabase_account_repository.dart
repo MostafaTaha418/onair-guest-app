@@ -40,7 +40,12 @@ final class SupabaseAccountRepository implements AccountRepository {
 
   @override
   Future<DeletionRequest> requestDeletion() => _guard(() async {
-    final response = await _rpc('common_request_account_deletion', {});
+    // One account serves the guest and the partner apps; the tenant app only
+    // ever deletes its own role (backend #104), so the scope is explicit. The
+    // server erases the shared identity only when no other role uses it.
+    final response = await _rpc('common_request_account_deletion', {
+      'p_scope': 'guest',
+    });
     return DeletionRequest.fromJson(_asMap(response));
   });
 

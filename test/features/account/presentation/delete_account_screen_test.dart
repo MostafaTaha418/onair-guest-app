@@ -159,6 +159,8 @@ void main() {
     expect(find.text(l10n.deleteWhatStays), findsOneWidget);
     expect(find.text(l10n.deleteFinal), findsOneWidget);
     expect(find.text(l10n.deleteUnderstand), findsOneWidget);
+    // Backend #104: the deletion is scoped to the guest role.
+    expect(find.text(l10n.deleteScopeNote), findsOneWidget);
   });
 
   testWidgets('«احذف حسابي» stays disabled until the box is checked', (

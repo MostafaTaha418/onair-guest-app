@@ -47,10 +47,17 @@ final class SignedIn extends AuthState {
   final bool isComplete;
 }
 
-final class SessionEnded extends AuthState {
+class SessionEnded extends AuthState {
   const SessionEnded(this.returnTo);
 
   final String? returnTo;
+}
+
+/// The signed-in account is platform staff, which the tenant app refuses
+/// (backend #103). It ends like an expired session (the router sends the
+/// guest to sign-in) but the notice names the real reason.
+final class StaffAccountRejected extends SessionEnded {
+  const StaffAccountRejected() : super(null);
 }
 
 final class SigningOut extends AuthState {

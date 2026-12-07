@@ -49,6 +49,8 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.termsChanged: 'TERMS_CHANGED',
   ErrorCode.profileIncomplete: 'PROFILE_INCOMPLETE',
   ErrorCode.accountHasActiveBookings: 'ACCOUNT_HAS_ACTIVE_BOOKINGS',
+  ErrorCode.staffAccountNotAllowed: 'STAFF_ACCOUNT_NOT_ALLOWED',
+  ErrorCode.cannotBookOwnProperty: 'CANNOT_BOOK_OWN_PROPERTY',
   ErrorCode.caseClosed: 'CASE_CLOSED',
   ErrorCode.attachmentRejected: 'ATTACHMENT_REJECTED',
   ErrorCode.sessionRevoked: 'SESSION_REVOKED',

@@ -35,6 +35,7 @@ final class BookingFlowState {
     required this.quoting,
     required this.termsChanged,
     required this.needsVerification,
+    this.ownProperty = false,
     this.property,
     this.stay,
     this.quote,
@@ -59,8 +60,15 @@ final class BookingFlowState {
   /// Set when the guest's email or phone is unconfirmed (US2).
   final bool needsVerification;
 
+  /// The server refused the booking because the guest owns, created or works
+  /// at this property (`CANNOT_BOOK_OWN_PROPERTY`, backend #102). Nothing the
+  /// guest changes here (dates, guests) can lift it, so the continue and pay
+  /// buttons stay off and the message stays up; no retry runs by itself.
+  final bool ownProperty;
+
   bool get canContinue =>
       load == FlowLoad.ready &&
+      !ownProperty &&
       stay != null &&
       guests >= 1 &&
       guests <= property!.maxGuests &&
@@ -68,7 +76,8 @@ final class BookingFlowState {
       !quoting;
 
   /// US6: payment is allowed only with a confirmed quote.
-  bool get canPay => quote != null && pendingChange == null && !termsChanged;
+  bool get canPay =>
+      quote != null && pendingChange == null && !termsChanged && !ownProperty;
 
   BookingFlowState copyWith({
     FlowLoad? load,
@@ -83,6 +92,7 @@ final class BookingFlowState {
     Object? pendingChange = _unset,
     bool? termsChanged,
     bool? needsVerification,
+    bool? ownProperty,
   }) => BookingFlowState(
     load: load ?? this.load,
     property: property ?? this.property,
@@ -98,6 +108,7 @@ final class BookingFlowState {
         : pendingChange as QuoteChange?,
     termsChanged: termsChanged ?? this.termsChanged,
     needsVerification: needsVerification ?? this.needsVerification,
+    ownProperty: ownProperty ?? this.ownProperty,
   );
 }
 
@@ -216,7 +227,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       state.copyWith(
         stay: stay,
         quote: null,
-        error: null,
+        error: state.ownProperty ? state.error : null,
         pendingChange: null,
       ),
     );
@@ -231,7 +242,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       state.copyWith(
         guests: clamped,
         quote: null,
-        error: null,
+        error: state.ownProperty ? state.error : null,
         pendingChange: null,
       ),
     );
@@ -259,7 +270,15 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       return true;
     } on AppFailure catch (failure) {
       if (isClosed) return false;
-      emit(state.copyWith(quoting: false, error: failure.error));
+      emit(
+        state.copyWith(
+          quoting: false,
+          error: failure.error,
+          ownProperty: failure.error.code == ErrorCode.cannotBookOwnProperty
+              ? true
+              : null,
+        ),
+      );
       if (failure.error.code == ErrorCode.datesUnavailable) {
         await _reloadUnavailable();
       }
@@ -310,8 +329,12 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         ),
       );
       _scheduleExpiryRefresh(next);
-    } on AppFailure {
-      // The previous quote stays; the payment start re-checks the server.
+    } on AppFailure catch (failure) {
+      if (failure.error.code == ErrorCode.cannotBookOwnProperty && !isClosed) {
+        _expiryTimer?.cancel();
+        emit(state.copyWith(ownProperty: true, error: failure.error));
+      }
+      // Otherwise the previous quote stays; the payment start re-checks.
     }
   }
 
@@ -326,6 +349,11 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
   Future<void> onPaymentError(ApiError error) async {
     if (error.code == ErrorCode.quoteExpired) {
       await refreshQuote();
+    } else if (error.code == ErrorCode.cannotBookOwnProperty) {
+      // The first check missed it (backend #102 guards `start_booking` too):
+      // stop here, no new quote and no retry.
+      _expiryTimer?.cancel();
+      emit(state.copyWith(ownProperty: true, error: error));
     } else if (error.code == ErrorCode.propertyNotAvailable) {
       // AC-003: the apartment is gone; this booking branch cannot continue.
       _expiryTimer?.cancel();

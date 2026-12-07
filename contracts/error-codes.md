@@ -30,6 +30,8 @@ lists the codes the Guest App can receive and the ARB key for each.
 | `TERMS_CHANGED` | G0 | `authTermsChanged` | الشروط اتحدّثت. راجعها ووافق عليها للمتابعة. | no |
 | `PROFILE_INCOMPLETE` | G0 (legacy) | `authProfileIncomplete` | كمّل بياناتك للمتابعة. | no |
 | `ACCOUNT_HAS_ACTIVE_BOOKINGS` *(new)* | G4 | `accountHasActiveBookings` | مينفعش تحذف الحساب وعندك حجز أو استرداد لسه شغال. | no |
+| `STAFF_ACCOUNT_NOT_ALLOWED` *(new, backend #103)* | 2026-12 | `authStaffAccountNotAllowed` | حساب الإدارة لا يمكنه استخدام تطبيق المستأجر. استخدم حساب مستأجر. | no |
+| `CANNOT_BOOK_OWN_PROPERTY` *(new, backend #102)* | 2026-12 | `errorCannotBookOwnProperty` | لا يمكن حجز العقار الخاص بك | no |
 | `CASE_CLOSED` *(new)* | G4 | `supportCaseClosed` | الحالة دي اتقفلت. | no |
 | `ATTACHMENT_REJECTED` *(new; `details.reason`: `too_large` / `type_not_allowed` / `too_many`)* | G4 | `supportAttachmentRejectedTooLarge` / `supportAttachmentRejectedType` / `supportAttachmentRejectedTooMany` | الملف أكبر من المسموح. / النوع ده مش مسموح. صور أو PDF بس. / وصلت للحد المسموح للملفات. | no |
 | `SESSION_REVOKED` *(new)* | G4 | `errorUnauthenticated` | انتهت الجلسة. سجّل الدخول مرة أخرى. | no |
@@ -64,6 +66,17 @@ lists the codes the Guest App can receive and the ARB key for each.
 `ACCOUNT_HAS_ACTIVE_BOOKINGS` in G4 carries `details.blockers`, an array of deletion blockers
 (`booking`, `refund`, or `damage_claim`) with each blocker's `id` and display `code`. The app maps
 those details to localized blocker rows and never relies on the message text.
+
+`STAFF_ACCOUNT_NOT_ALLOWED` (any `guest_*` call by an active `platform_staff` account) ends the
+session: AuthCubit signs out and shows the message. The app also reads `common_get_my_context()`
+after every sign-in and refuses a member of an active `platform` workspace before any screen opens.
+`CANNOT_BOOK_OWN_PROPERTY` (quote, payment start, review) turns the continue/pay buttons off for
+that property with no automatic retry; `ended` members and ordinary guests are not affected.
+
+One account serves the guest and the partner apps (backend #104): `profiles.guest_status` and
+`partner_status` (`active|suspended|deleted`) come back from `common_get_my_context()`, and a
+suspended or deleted guest role shows the suspended screen here without touching the partner role.
+`common_request_account_deletion(p_scope)` is always sent with `'guest'` by this app.
 
 **Uniform-message rule (FR-028):**
 - A failed email/password sign-in always uses `authInvalidCredentials` ("البريد أو كلمة المرور

@@ -322,7 +322,9 @@ final class _LoginScreenState extends State<LoginScreen> {
             container: true,
             liveRegion: true,
             child: Text(
-              l10n.authSocialFailed,
+              social.errorKey == 'authStaffAccountNotAllowed'
+                  ? l10n.authStaffAccountNotAllowed
+                  : l10n.authSocialFailed,
               key: const ValueKey('social-auth-error'),
               style: TextStyle(color: context.colors.errorText),
             ),

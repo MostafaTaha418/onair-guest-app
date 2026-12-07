@@ -35,12 +35,23 @@ final class AuthCubit extends Cubit<AuthState> {
     // a null account or through the SessionListener's sign-out events.
     _subscription = _repository.authStateChanges.listen(
       _onExternalAccount,
-      onError: (Object _, StackTrace _) {},
+      onError: (Object error, StackTrace _) {
+        // A staff session that restored or refreshed while the guest was
+        // already in the app. While a sign-in is in flight the sign-in call
+        // itself reports it, so nothing happens here.
+        if (error is AuthStaffAccountNotAllowed && state is SignedIn) {
+          unawaited(_rejectStaff());
+        }
+      },
     );
     // The server is the gate's authority: `PROFILE_INCOMPLETE` /
     // `PHONE_NOT_VERIFIED` from any call refresh the account so the router
     // can redirect to «أكّد رقمك» (research R9).
     _gateSubscription = ProfileGate.events.listen((_) => _onProfileGate());
+    // A `guest_*` call said `STAFF_ACCOUNT_NOT_ALLOWED` (backend #103).
+    _staffSubscription = ProfileGate.staffEvents.listen((_) {
+      if (state is SignedIn) unawaited(_rejectStaff());
+    });
   }
 
   /// Error codes for the code screen when verification could not complete.
@@ -54,6 +65,8 @@ final class AuthCubit extends Cubit<AuthState> {
   final SignOutCoordinator _signOutCoordinator;
   late final StreamSubscription<GuestAccount?> _subscription;
   late final StreamSubscription<void> _gateSubscription;
+  late final StreamSubscription<void> _staffSubscription;
+  bool _rejectingStaff = false;
   Future<void>? _refreshFuture;
   DateTime? _lastRefreshAt;
 
@@ -72,6 +85,9 @@ final class AuthCubit extends Cubit<AuthState> {
     GuestAccount? account;
     try {
       account = await _repository.restoreSession();
+    } on AuthStaffAccountNotAllowed {
+      await _rejectStaff();
+      return;
     } on Object {
       // Offline start with a stored session: leave the splash as a visitor.
       // The session stays stored; the next auth event signs the guest back in.
@@ -100,6 +116,8 @@ final class AuthCubit extends Cubit<AuthState> {
         } else {
           _emitAccount(account);
         }
+      } on AuthStaffAccountNotAllowed {
+        await _rejectStaff();
       } on Object {
         // Same rule as restore: a failed reload keeps the session alive.
       } finally {
@@ -145,6 +163,12 @@ final class AuthCubit extends Cubit<AuthState> {
       _emitAccount(result.account);
     } on SocialSignInCancelled {
       // The guest closed the sheet: no message (FR-005).
+    } on AuthStaffAccountNotAllowed {
+      await _discardSession();
+      social.value = const SocialSignInUiState(
+        errorKey: 'authStaffAccountNotAllowed',
+      );
+      return;
     } on Object {
       social.value = const SocialSignInUiState(errorKey: 'authSocialFailed');
       return;
@@ -201,6 +225,8 @@ final class AuthCubit extends Cubit<AuthState> {
       if (!isClosed) emit(RateLimited(current.challenge, error.until));
     } on AuthNetworkFailure {
       if (!isClosed) emit(CodeSent(current.challenge, errorCode: networkError));
+    } on AuthStaffAccountNotAllowed {
+      await _rejectStaff();
     } on Object {
       if (!isClosed) {
         emit(CodeSent(current.challenge, errorCode: unexpectedError));
@@ -234,6 +260,10 @@ final class AuthCubit extends Cubit<AuthState> {
     } on AuthVerificationRequired catch (required) {
       // Unconfirmed email (FR-027): continue on the code screen.
       if (!isClosed) emit(CodeSent(required.challenge));
+    } on AuthStaffAccountNotAllowed {
+      // The login screen shows the message; the session must not stay.
+      await _discardSession();
+      rethrow;
     }
   }
 
@@ -281,7 +311,12 @@ final class AuthCubit extends Cubit<AuthState> {
 
   Future<void> setNewPassword(String password) async {
     if (state is! RecoveryVerified) return;
-    _emitAccount(await _repository.setNewPassword(password));
+    try {
+      _emitAccount(await _repository.setNewPassword(password));
+    } on AuthStaffAccountNotAllowed {
+      await _discardSession();
+      rethrow;
+    }
   }
 
   void resumeCodeEntry() {
@@ -322,6 +357,34 @@ final class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  /// Drops a staff session without touching the UI state: the sign-in call
+  /// that found it reports the reason itself.
+  Future<void> _discardSession() async {
+    try {
+      await _repository.signOut();
+    } on Object {
+      // The session is unusable for the guest app either way.
+    }
+  }
+
+  /// Platform staff cannot use the tenant app (backend #103): end the session
+  /// on purpose (not an expired one) and tell the guest why.
+  Future<void> _rejectStaff() async {
+    if (isClosed || _rejectingStaff) return;
+    _rejectingStaff = true;
+    expectingSessionEnd = true;
+    try {
+      await _signOutCoordinator.signOut();
+    } on Object {
+      await _discardSession();
+    } finally {
+      _providerFullName = null;
+      expectingSessionEnd = false;
+      _rejectingStaff = false;
+    }
+    if (!isClosed) emit(const StaffAccountRejected());
+  }
+
   void _onExternalAccount(GuestAccount? account) {
     if (isClosed || state is AuthUnknown) return;
     // Verifying the recovery code signs the user in, so Supabase emits a
@@ -358,6 +421,7 @@ final class AuthCubit extends Cubit<AuthState> {
   Future<void> close() async {
     await _subscription.cancel();
     await _gateSubscription.cancel();
+    await _staffSubscription.cancel();
     // Harnesses may close the same cubit twice (harness + test teardown).
     if (!isClosed) {
       social.dispose();

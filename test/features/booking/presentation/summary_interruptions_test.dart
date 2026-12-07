@@ -421,4 +421,44 @@ void main() {
     );
     expect(payAgain.onPressed, isNotNull);
   });
+  testWidgets('CANNOT_BOOK_OWN_PROPERTY says why and keeps pay off', (
+    tester,
+  ) async {
+    final listings = FakeListingsRepository()
+      ..propertyResponses.add(_property(property1f, 'mock-terms-1'))
+      ..unavailableNightsResponses.add(<DateOnly>{});
+    flow.nextStartFailure = AppFailure(
+      ErrorMapper.fromCode('CANNOT_BOOK_OWN_PROPERTY'),
+    );
+    await pumpSummary(tester, listings: listings);
+
+    await tester.tap(find.byKey(const ValueKey('summary-pay')));
+    await tester.pumpAndSettle();
+
+    expect(flow.startCalls, 1);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('summary-own-property')),
+        matching: find.text(l10n.errorCannotBookOwnProperty),
+        matchRoot: true,
+      ),
+      findsOneWidget,
+    );
+    final pay = tester.widget<FlowButton>(
+      find.byKey(const ValueKey('summary-pay')),
+    );
+    expect(pay.onPressed, isNull);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('summary-pay')),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsNothing,
+    );
+
+    // No automatic retry: the start is never called again.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(flow.startCalls, 1);
+  });
 }

@@ -405,6 +405,10 @@ final class _PayBarState extends State<_PayBar> {
               // US2: the server stopped the payment — verify on top of the
               // summary, then retry with the same attempt key.
               unawaited(_verifyThenPay(quote));
+            } else if (code == ErrorCode.cannotBookOwnProperty) {
+              // Backend #102: the pay button turns off and the reason shows
+              // above it; nothing retries.
+              unawaited(widget.flowCubit.onPaymentError(state.error));
             } else if (code == ErrorCode.quoteExpired ||
                 code == ErrorCode.termsChanged ||
                 code == ErrorCode.propertyNotAvailable) {
@@ -425,8 +429,45 @@ final class _PayBarState extends State<_PayBar> {
               final online = context.watch<ConnectivityCubit>().state.isOnline;
               final cooldown = _cooldownSeconds;
               final base = Theme.of(context).textTheme.bodyMedium!;
+              final ownPropertyError = flow.ownProperty
+                  ? flow.error ??
+                        const ApiError(
+                          code: ErrorCode.cannotBookOwnProperty,
+                          messageKey: 'errorCannotBookOwnProperty',
+                        )
+                  : null;
               return FlowActionBar(
-                child: flow.pendingChange != null
+                child: ownPropertyError != null
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Semantics(
+                            container: true,
+                            liveRegion: true,
+                            child: Text(
+                              key: const ValueKey('summary-own-property'),
+                              apiErrorMessage(ownPropertyError, l10n),
+                              textAlign: TextAlign.center,
+                              style: flowText(
+                                context,
+                                base: base,
+                                size: 14,
+                                weight: FontWeight.w600,
+                                color: context.colors.errorText,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: Dimens.space12),
+                          FlowButton(
+                            key: const ValueKey('summary-pay'),
+                            label: l10n.bookingGoToPayment,
+                            minHeight: 52,
+                            textSize: 16,
+                            onPressed: null,
+                          ),
+                        ],
+                      )
+                    : flow.pendingChange != null
                     ? FlowButton(
                         key: const ValueKey('quote-confirm-new'),
                         label: l10n.quoteConfirmNew,

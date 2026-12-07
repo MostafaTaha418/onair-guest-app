@@ -231,6 +231,57 @@ void main() {
     await cubit.close();
   });
 
+  test('CANNOT_BOOK_OWN_PROPERTY turns continue off and stays off', () async {
+    final cubit = buildCubit(
+      initialStay: _threeNights(),
+      initialGuests: 2,
+      today: DateOnly(2026, 11, 1),
+    );
+    await cubit.load();
+    flow.nextQuoteError = 'CANNOT_BOOK_OWN_PROPERTY';
+    final ok = await cubit.requestQuote();
+    expect(ok, isFalse);
+    expect(cubit.state.error!.code, ErrorCode.cannotBookOwnProperty);
+    expect(cubit.state.ownProperty, isTrue);
+    expect(cubit.state.quoting, isFalse);
+    expect(cubit.state.canContinue, isFalse);
+    expect(cubit.state.canPay, isFalse);
+
+    // Other dates or guests cannot lift it: the message stays too, and a
+    // second request never reaches the server.
+    cubit
+      ..setGuests(3)
+      ..setStay(_threeNights());
+    expect(cubit.state.ownProperty, isTrue);
+    expect(cubit.state.error!.code, ErrorCode.cannotBookOwnProperty);
+    expect(cubit.state.canContinue, isFalse);
+    expect(await cubit.requestQuote(), isFalse);
+    await cubit.close();
+  });
+
+  test(
+    'CANNOT_BOOK_OWN_PROPERTY at payment start closes the pay path',
+    () async {
+      final cubit = buildCubit(
+        initialStay: _threeNights(),
+        initialGuests: 2,
+        today: DateOnly(2026, 11, 1),
+      );
+      await cubit.load();
+      expect(await cubit.requestQuote(), isTrue);
+      expect(cubit.state.canPay, isTrue);
+
+      await cubit.onPaymentError(
+        ErrorMapper.fromCode('CANNOT_BOOK_OWN_PROPERTY'),
+      );
+
+      expect(cubit.state.ownProperty, isTrue);
+      expect(cubit.state.canPay, isFalse);
+      expect(cubit.state.error!.code, ErrorCode.cannotBookOwnProperty);
+      await cubit.close();
+    },
+  );
+
   test('GUESTS_EXCEEDED shows the error without reloading', () async {
     final cubit = buildCubit(
       initialStay: _threeNights(),

@@ -206,6 +206,35 @@ void main() {
       },
     );
 
+    test('a platform staff account is refused on every path', () async {
+      final profiles = _Profiles();
+      when(() => profiles.loadOwnProfile(any())).thenAnswer(
+        (_) async => const ProfileRecord(
+          status: AccountStatus.active,
+          isPlatformStaff: true,
+        ),
+      );
+      const staff = PhoneAuthUser(id: 'staff', email: 's@x.com');
+      when(() => auth.currentUser).thenReturn(staff);
+      when(
+        () => auth.signInWithEmailPassword(any(), any()),
+      ).thenAnswer((_) async => staff);
+      final staffRepository = SupabaseAuthRepository(auth, profiles);
+
+      await expectLater(
+        staffRepository.signInEmail('s@x.com', 'password1'),
+        throwsA(isA<AuthStaffAccountNotAllowed>()),
+      );
+      await expectLater(
+        staffRepository.restoreSession(),
+        throwsA(isA<AuthStaffAccountNotAllowed>()),
+      );
+      await expectLater(
+        staffRepository.refreshAccount(),
+        throwsA(isA<AuthStaffAccountNotAllowed>()),
+      );
+    });
+
     test('wrong credentials map to the uniform domain error', () async {
       when(
         () => auth.signInWithEmailPassword(any(), any()),

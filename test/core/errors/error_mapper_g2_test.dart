@@ -73,6 +73,8 @@ void main() {
       ErrorCode.otpInvalid: () => l10n.authOtpInvalid,
       ErrorCode.otpExpired: () => l10n.authOtpExpired,
       ErrorCode.actionNotAllowed: () => l10n.errorActionNotAllowed,
+      ErrorCode.staffAccountNotAllowed: () => l10n.authStaffAccountNotAllowed,
+      ErrorCode.cannotBookOwnProperty: () => l10n.errorCannotBookOwnProperty,
     };
     for (final entry in cases.entries) {
       expect(

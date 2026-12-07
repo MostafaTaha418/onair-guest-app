@@ -115,7 +115,11 @@ final class _SessionListenerState extends State<SessionListener> {
       if (!context.mounted || state is! SessionEnded) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).errorUnauthenticated),
+          content: Text(
+            state is StaffAccountRejected
+                ? AppLocalizations.of(context).authStaffAccountNotAllowed
+                : AppLocalizations.of(context).errorUnauthenticated,
+          ),
         ),
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {

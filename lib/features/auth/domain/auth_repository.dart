@@ -30,6 +30,13 @@ final class AuthVerificationRequired implements Exception {
   final CodeChallenge challenge;
 }
 
+/// The account belongs to the platform staff (admin or dashboard), which the
+/// tenant app refuses (`STAFF_ACCOUNT_NOT_ALLOWED`, backend #103). The caller
+/// ends the session; no account is ever returned.
+final class AuthStaffAccountNotAllowed implements Exception {
+  const AuthStaffAccountNotAllowed();
+}
+
 /// The auth server could not be reached (no connection, timeout). Never
 /// mapped to "wrong code" or "wrong password".
 final class AuthNetworkFailure implements Exception {

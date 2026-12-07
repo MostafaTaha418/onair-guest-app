@@ -488,4 +488,110 @@ void main() {
       expect: () => [isA<SigningOut>(), isA<SignedOut>()],
     );
   });
+  group('platform staff accounts (backend #103)', () {
+    late _SignOutCoordinator coordinator;
+
+    setUp(() {
+      coordinator = _SignOutCoordinator();
+      when(coordinator.signOut).thenAnswer((_) async {});
+      when(() => repository.signOut()).thenAnswer((_) async {});
+    });
+
+    blocTest<AuthCubit, AuthState>(
+      'a restored staff session ends with the staff notice',
+      build: () {
+        when(
+          () => repository.restoreSession(),
+        ).thenThrow(const AuthStaffAccountNotAllowed());
+        return AuthCubit(repository, signOutCoordinator: coordinator);
+      },
+      act: (cubit) => cubit.restore(),
+      expect: () => [isA<StaffAccountRejected>()],
+      verify: (_) => verify(coordinator.signOut).called(1),
+    );
+
+    blocTest<AuthCubit, AuthState>(
+      'a refresh that finds staff signs out and says why',
+      build: () {
+        when(
+          () => repository.restoreSession(),
+        ).thenAnswer((_) async => complete);
+        when(
+          () => repository.refreshAccount(),
+        ).thenThrow(const AuthStaffAccountNotAllowed());
+        return AuthCubit(repository, signOutCoordinator: coordinator);
+      },
+      act: (cubit) async {
+        await cubit.restore();
+        await cubit.refreshAccount();
+      },
+      expect: () => [isA<SignedIn>(), isA<StaffAccountRejected>()],
+      verify: (_) => verify(coordinator.signOut).called(1),
+    );
+
+    test('email sign-in as staff drops the session and rethrows', () async {
+      when(() => repository.restoreSession()).thenAnswer((_) async => null);
+      when(
+        () => repository.signInEmail(any(), any()),
+      ).thenThrow(const AuthStaffAccountNotAllowed());
+      final cubit = AuthCubit(repository, signOutCoordinator: coordinator);
+      addTearDown(cubit.close);
+      await cubit.restore();
+
+      await expectLater(
+        cubit.signInEmail('staff@example.com', 'password1'),
+        throwsA(isA<AuthStaffAccountNotAllowed>()),
+      );
+
+      expect(cubit.state, isA<SignedOut>());
+      verify(() => repository.signOut()).called(1);
+    });
+
+    test('a social sign-in as staff shows the staff message', () async {
+      when(() => repository.restoreSession()).thenAnswer((_) async => null);
+      when(
+        () => repository.signInWithGoogle(),
+      ).thenThrow(const AuthStaffAccountNotAllowed());
+      final cubit = AuthCubit(repository, signOutCoordinator: coordinator);
+      addTearDown(cubit.close);
+      await cubit.restore();
+
+      await cubit.signInWithGoogle();
+
+      expect(cubit.state, isA<SignedOut>());
+      expect(cubit.social.value.errorKey, 'authStaffAccountNotAllowed');
+      expect(cubit.social.value.busy, isNull);
+      verify(() => repository.signOut()).called(1);
+    });
+
+    test('STAFF_ACCOUNT_NOT_ALLOWED from any call ends the session', () async {
+      when(() => repository.restoreSession()).thenAnswer((_) async => complete);
+      final cubit = AuthCubit(repository, signOutCoordinator: coordinator);
+      addTearDown(cubit.close);
+      await cubit.restore();
+      final states = <AuthState>[];
+      final subscription = cubit.stream.listen(states.add);
+      addTearDown(subscription.cancel);
+
+      ProfileGate.notifyStaff();
+      ProfileGate.notifyStaff();
+      await pumpEventQueue();
+
+      expect(states, [isA<StaffAccountRejected>()]);
+      verify(coordinator.signOut).called(1);
+    });
+
+    test('the staff event is ignored when nobody is signed in', () async {
+      when(() => repository.restoreSession()).thenAnswer((_) async => null);
+      final cubit = AuthCubit(repository, signOutCoordinator: coordinator);
+      addTearDown(cubit.close);
+      await cubit.restore();
+
+      ProfileGate.notifyStaff();
+      await pumpEventQueue();
+
+      expect(cubit.state, isA<SignedOut>());
+      verifyNever(coordinator.signOut);
+    });
+  });
 }

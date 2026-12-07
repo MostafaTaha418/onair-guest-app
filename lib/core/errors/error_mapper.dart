@@ -132,6 +132,14 @@ abstract final class ErrorMapper {
       ErrorCode.accountHasActiveBookings,
       'accountHasActiveBookings',
     ),
+    'STAFF_ACCOUNT_NOT_ALLOWED': (
+      ErrorCode.staffAccountNotAllowed,
+      'authStaffAccountNotAllowed',
+    ),
+    'CANNOT_BOOK_OWN_PROPERTY': (
+      ErrorCode.cannotBookOwnProperty,
+      'errorCannotBookOwnProperty',
+    ),
     'CHECKOUT_NOT_CONFIRMED': (
       ErrorCode.checkoutNotConfirmed,
       'reviewCheckoutNotConfirmed',
@@ -155,9 +163,18 @@ abstract final class ErrorMapper {
     // The server is the gate's authority: these two codes mean the session's
     // account state changed, so AuthCubit re-reads it and the router can
     // redirect (research R9).
+    // `ACCOUNT_SUSPENDED` also means the account state changed: since backend
+    // #104 a role can be suspended on its own, and the router must reach the
+    // suspended screen without a restart.
     if (mapping.$1 == ErrorCode.profileIncomplete ||
-        mapping.$1 == ErrorCode.phoneNotVerified) {
+        mapping.$1 == ErrorCode.phoneNotVerified ||
+        mapping.$1 == ErrorCode.accountSuspended) {
       ProfileGate.notify();
+    }
+    // Platform staff cannot use this app: any `guest_*` call that says so ends
+    // the session through AuthCubit (backend #103).
+    if (mapping.$1 == ErrorCode.staffAccountNotAllowed) {
+      ProfileGate.notifyStaff();
     }
     if (mapping.$1 == ErrorCode.internal) {
       reporter.record(

@@ -6,6 +6,8 @@ import 'package:on_air/design_system/components/state_views.dart';
 import 'package:on_air/design_system/icons/app_icons.dart';
 import 'package:on_air/design_system/theme/on_air_theme.dart';
 import 'package:on_air/design_system/tokens/dimens.dart';
+import 'package:on_air/features/auth/domain/account_enums.dart';
+import 'package:on_air/features/auth/domain/auth_state.dart';
 import 'package:on_air/features/auth/presentation/auth_cubit.dart';
 import 'package:on_air/features/support/presentation/widgets/call_support_button.dart';
 import 'package:on_air/l10n/generated/app_localizations.dart';
@@ -17,13 +19,22 @@ import 'package:on_air/l10n/generated/app_localizations.dart';
 final class AccountSuspendedScreen extends StatelessWidget {
   const AccountSuspendedScreen({super.key});
 
+  /// A guest role the guest deleted from this app (backend #104): the
+  /// partner role, if any, still works, but this app cannot bring it back yet.
+  bool _deleted(BuildContext context) {
+    final state = context.watch<AuthCubit>().state;
+    return state is SignedIn && state.account.status == AccountStatus.deleted;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: EmptyView(
         icon: AppIcons.personOutline,
-        message: l10n.errorAccountSuspended,
+        message: _deleted(context)
+            ? l10n.accountGuestDeleted
+            : l10n.errorAccountSuspended,
         action: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

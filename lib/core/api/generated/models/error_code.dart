@@ -61,6 +61,10 @@ enum ErrorCode {
   profileIncomplete('PROFILE_INCOMPLETE'),
   @JsonValue('ACCOUNT_HAS_ACTIVE_BOOKINGS')
   accountHasActiveBookings('ACCOUNT_HAS_ACTIVE_BOOKINGS'),
+  @JsonValue('STAFF_ACCOUNT_NOT_ALLOWED')
+  staffAccountNotAllowed('STAFF_ACCOUNT_NOT_ALLOWED'),
+  @JsonValue('CANNOT_BOOK_OWN_PROPERTY')
+  cannotBookOwnProperty('CANNOT_BOOK_OWN_PROPERTY'),
   @JsonValue('CASE_CLOSED')
   caseClosed('CASE_CLOSED'),
   @JsonValue('ATTACHMENT_REJECTED')

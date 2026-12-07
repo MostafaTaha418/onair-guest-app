@@ -90,6 +90,17 @@ void main() {
     },
   );
 
+  test('the deletion request names the guest role (backend #104)', () async {
+    rpc.response = {'challenge_id': 'c-1', 'masked_email': 'g***@e.com'};
+
+    final request = await repository.requestDeletion();
+
+    final (fn, params) = rpc.calls.single;
+    expect(fn, 'common_request_account_deletion');
+    expect(params, {'p_scope': 'guest'});
+    expect(request.challengeId, 'c-1');
+  });
+
   test('updateProfile sends both RPC parameters when supplied', () async {
     await repository.updateProfile(fullName: 'زائر', locale: 'en');
     final (fn, params) = rpc.calls.single;
