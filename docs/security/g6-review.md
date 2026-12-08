@@ -226,6 +226,17 @@ tool tests and the disclosure check all passed.
 | 5 Store and links | Disclosure check. Local production-flavor bundle: permission and asset audit passed, secret scan passed. Network capture of the signed-in journey | Screenshots and listing: deferred (D-008). Privacy URL: P8. Reviewer account: P3. Links: P5 |
 | 6 Final design | [D-004](../decisions/D-004-pilot-design-reference.md) exists; no screen changed for US6 | |
 
+### Re-run 2026-12-08
+
+Local gate on `docs/tracker-web-ios-items`: `dart format` (one test file reformatted), `flutter analyze` (no issues),
+`flutter test --concurrency=1` (2613 passed), tool tests (72 OK) and `check_privacy_disclosures.py` (match) all passed.
+The hardcoded-styles check found a real miss in `auth_legal_footer.dart` (an inline `FontWeight.w600`); it now uses the
+new `legalLink` text style. `rg` is not installed on this machine, so the script itself did not run; the same pattern
+was searched with the editor's grep, and nothing else outside `lib/design_system` matches.
+Also on 2026-12-08: crash monitoring re-run on Staging (T038, see above) and the spec 001 device checks (V3, V4, V5,
+V10, V19). Sign-off stays **not signed off**: the five blocked `high` rows and the owner's confirmation of the
+`accepted` rows are unchanged. The SC table below is unchanged, with SC-004 now known to arrive readable on Staging.
+
 ## Success criteria (008)
 
 | SC | Result | Evidence, or what blocks it |

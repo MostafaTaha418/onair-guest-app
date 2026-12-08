@@ -286,6 +286,7 @@ reference (clarification 2026-11-29).
   *Run 2026-12-01* and recorded in the review (quickstart table, SC table). Open: **not signed off**,
   since server finding S4 is an open `high` and the sign-off is the project owner's; quickstart §1
   Staging suites were not re-run.
+  *Re-run 2026-12-08*: local gate clean (2613 tests), one styles miss fixed, Staging suites passed 2026-12-05; still not signed off (blocked `high` rows and the owner's sign-off), recorded in `g6-review.md`.
 
 ---
 

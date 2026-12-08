@@ -104,9 +104,8 @@ final class _AuthLegalFooterState extends State<AuthLegalFooter> {
     final base = context.textStyles.legalNote.copyWith(
       color: colors.textSecondary,
     );
-    final link = base.copyWith(
+    final link = context.textStyles.legalLink.copyWith(
       color: colors['textAccent'],
-      fontWeight: FontWeight.w600,
       decoration: TextDecoration.underline,
       decorationColor: colors['textAccent'],
     );

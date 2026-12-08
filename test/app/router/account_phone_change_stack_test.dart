@@ -30,6 +30,7 @@ import '../../helpers/fake_in_app_browser.dart';
 import '../../helpers/fake_listings_repository.dart';
 import '../../helpers/fake_support_repository.dart';
 import '../../helpers/pump_until_found.dart';
+
 final class _ChangeRepository implements PhoneVerificationRepository {
   @override
   Future<String> start(
@@ -123,13 +124,11 @@ void main() {
       await connectivity.close();
       router.dispose();
     });
-    router =
-        createAppRouter(
-            refreshListenable: refresh,
-            authCubit: authCubit,
-            searchCubit: searchCubit,
-          )
-          ..go('/account');
+    router = createAppRouter(
+      refreshListenable: refresh,
+      authCubit: authCubit,
+      searchCubit: searchCubit,
+    )..go('/account');
 
     await tester.pumpWidget(
       MultiRepositoryProvider(
@@ -175,16 +174,28 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await pumpUntilFound(tester, find.byKey(const ValueKey('account-phone-row')));
+    await pumpUntilFound(
+      tester,
+      find.byKey(const ValueKey('account-phone-row')),
+    );
 
     // A quick double tap on «تغيير» must open one form, not two.
     await tester.tap(find.byKey(const ValueKey('account-change-phone')));
     await tester.tap(find.byKey(const ValueKey('account-change-phone')));
-    await pumpUntilFound(tester, find.byKey(const ValueKey('confirm-phone-field')));
-    await tester.enterText(find.byKey(const ValueKey('confirm-phone-field')), '01098765432');
+    await pumpUntilFound(
+      tester,
+      find.byKey(const ValueKey('confirm-phone-field')),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('confirm-phone-field')),
+      '01098765432',
+    );
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('confirm-phone-continue')));
-    await pumpUntilFound(tester, find.byKey(const ValueKey('whatsapp-otp-field')));
+    await pumpUntilFound(
+      tester,
+      find.byKey(const ValueKey('whatsapp-otp-field')),
+    );
     await tester.enterText(
       find.descendant(
         of: find.byKey(const ValueKey('whatsapp-otp-field')),
