@@ -5,9 +5,10 @@ either console yet. **The project owner does not approve it in full** (2026-12-0
 when the app is uploaded to the stores.
 
 It names only features whose server part runs today. It carries no price, offer, rating or count.
-**Left out until their server part ships**: cancellation, cash payment and its receipts, damage claims,
-replacement offers and account deletion (`docs/security/g6-review.md` §11.5-4 and S4). Review the copy
-again when they land.
+**Account deletion is in the copy since 2026-12-08**: it passed end to end on Staging (GA-04, S4).
+**Left out until their server part ships**: cancellation (refunds are off: `REFUNDS_ENABLED=0`, BE-07),
+cash payment and its receipts, damage claims and replacement offers (`docs/security/g6-review.md` §11.5-4).
+Review the copy again when they land.
 
 ## Arabic
 
@@ -42,6 +43,7 @@ OnAir تطبيق لحجز الشقق للإقامة بالأيام.
 محتاج مساعدة؟
 • افتح طلب دعم وارفق صور أو ملفات، وتابع الرد من التطبيق.
 • الأسئلة الشائعة متاحة من الحساب.
+• تقدر تحذف حسابك من التطبيق في أي وقت.
 
 على مزاجك
 • عربي وإنجليزي.
@@ -86,6 +88,7 @@ Everything in one place
 Need help?
 • Open a support case, attach photos or files, and read the reply in the app.
 • Common questions are in your account.
+• You can delete your account from the app at any time.
 
 Your way
 • Arabic and English.
