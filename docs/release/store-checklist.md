@@ -40,7 +40,7 @@ scheduled for later; `Blocked` names what it waits on from
 The app reads `app_config.privacy_url_ar` / `privacy_url_en` and opens the one for the current language
 in the system browser tab, for visitors and signed-in guests
 (`test/features/account/presentation/account_screen_test.dart`, four `… opens that privacy policy`
-cases, 2026-12-01). With an empty value the row does nothing, so it must be set before any submission.
+cases, 2026-12-01; re-run 2026-12-08 with `app_config_test.dart`: 15 of 15 pass). With an empty value the row does nothing, so it must be set before any submission.
 
 Check on the Production testing-track build once P8 lands:
 
