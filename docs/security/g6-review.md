@@ -77,6 +77,8 @@ A temporary staging-only trigger (fake phone, email and quoted name inside the t
 removed afterwards and never committed. Evidence is the device's Crashlytics debug log and the Firebase
 console (`onair-staging-5579e`, viewed the same day).
 
+Re-run 2026-12-08 (non-obfuscated staging release, temporary trigger again removed and never committed): a fatal and a non-fatal report arrived in the console within minutes, with a readable stack (`bootstrap.dart:131`), keys `flavor=staging` and empty `booking_id`/`request_id`, and the message shown as `Bad state: T038 fatal test report` with no personal data. With collection switched off (driven by the trigger through `setEnabled(false)`, not by the Account switch, which a visitor cannot reach and a sign-in was not used for) three launches sent no report and logged no upload request, and the event count stayed flat. The Account switch itself is covered by `crash_reports_row_test.dart`. Note: a first off-run used a stale `libapp.so` (see the local release build caveat) and was discarded.
+
 | Step (Cairo time) | Observed |
 |---|---|
 | Switch on, non-fatal then uncaught error (14:34) | Non-fatal persisted; the fatal reads `StateError: Bad state: T038 crash switch=on phone [phone] mail [email] name [text]`; report sent, `Status Code: 200`; no user id set |
